@@ -301,6 +301,45 @@ async function isRealPhoto(pathname: string): Promise<boolean> {
   return task;
 }
 
+/**
+ * Parse the BFF team DTO: { data: { squad: { players: [ { name, slug,
+ * role, imageUrl, playerGid } ] } } }. Returns null when the squad is
+ * empty (between seasons the site ships an empty list) so the caller can
+ * fall through to the next season/strategy.
+ */
+function entriesFromSquadJson(body: string): RosterEntry[] | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    return null;
+  }
+  const players =
+    (parsed as { data?: { squad?: { players?: unknown } } })?.data?.squad?.players;
+  if (!Array.isArray(players) || players.length === 0) return null;
+
+  const entries: RosterEntry[] = [];
+  for (const raw of players) {
+    const p = raw as { name?: string; slug?: string; role?: string; imageUrl?: string; playerGid?: string };
+    if (!p?.name) continue;
+    entries.push({
+      name: p.name,
+      role: p.role,
+      pathname: p.imageUrl ? pathnameFromUrl(p.imageUrl) : null,
+      href: p.playerGid && p.slug ? `/players/${p.playerGid}/${p.slug}` : undefined,
+    });
+  }
+  return entries.length ? entries : null;
+}
+
+function rosterOf(entries: RosterEntry[]): Roster {
+  const byName = new Map<string, RosterEntry>();
+  for (const e of entries) {
+    if (e.name) byName.set(normKey(e.name), e);
+  }
+  return { at: Date.now(), entries, byName };
+}
+
 /* ------------------------------------------------------------------ */
 /* public API                                                          */
 /* ------------------------------------------------------------------ */
@@ -309,6 +348,17 @@ async function loadRoster(teamId: string): Promise<Roster | null> {
   const slug = SLUGS[teamId];
   if (!slug) return null;
 
+  // 1) BFF team DTO (JSON) — since Dec 2026 the site no longer server-renders
+  //    the squad rail (the HTML has zero /players/ links and the SSR payload
+  //    ships an empty squad). Current season first, then the last published
+  //    seasons: squads are wiped between seasons and republished at the auction.
+  for (const season of ["", "&season=2026", "&season=2025"]) {
+    const body = await getPage(`https://www.iplt20.com/api/bff/cms/teams/${slug}?tab=squad${season}`);
+    const entries = body ? entriesFromSquadJson(body) : null;
+    if (entries) return rosterOf(entries);
+  }
+
+  // 2) legacy markup (pre-Dec 2026): the squad rail rendered on a profile page
   const squadHtml = await getPage(`https://www.iplt20.com/teams/${slug}/squad`);
   const href = squadHtml ? firstProfileHref(squadHtml) : null;
   if (!href) return null;
@@ -321,12 +371,7 @@ async function loadRoster(teamId: string): Promise<Roster | null> {
   if (self?.pathname && !entries.some((e) => e.pathname === self.pathname)) {
     entries.push(self as RosterEntry);
   }
-
-  const byName = new Map<string, RosterEntry>();
-  for (const e of entries) {
-    if (e.name) byName.set(normKey(e.name), e);
-  }
-  return { at: Date.now(), entries, byName };
+  return rosterOf(entries);
 }
 
 async function ensureRoster(teamId: string): Promise<Roster | null> {
