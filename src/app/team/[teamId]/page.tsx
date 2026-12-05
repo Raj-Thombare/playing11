@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPlayers, getTeams, getTrades } from "@/lib/db";
+import { getPlayers, getTeams, getTrades, tryDb } from "@/lib/db";
+import { DbErrorPanel } from "@/components/DbErrorPanel";
 import { TeamWorkspace } from "@/components/TeamWorkspace";
 
 /** read squads, teams and trades from Neon on every request */
@@ -8,7 +9,9 @@ export const dynamic = "force-dynamic";
 
 export default async function TeamPage({ params }: { params: Promise<{ teamId: string }> }) {
   const { teamId } = await params;
-  const [teams, players, trades] = await Promise.all([getTeams(), getPlayers(), getTrades()]);
+  const data = await tryDb(() => Promise.all([getTeams(), getPlayers(), getTrades()]));
+  if (!data.ok) return <DbErrorPanel error={data.error} />;
+  const [teams, players, trades] = data.data;
   const team = teams.find((t) => t.id === teamId.toUpperCase());
   if (!team) notFound();
 

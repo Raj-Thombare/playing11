@@ -52,6 +52,35 @@ async function one<T extends Record<string, unknown> = Record<string, unknown>>(
 }
 
 /* ------------------------------------------------------------------ */
+/* failure handling — pages render a readable panel instead of Next's   */
+/* opaque "Application error" digest when Neon is unreachable           */
+/* ------------------------------------------------------------------ */
+
+export type DbResult<T> = { ok: true; data: T } | { ok: false; error: string };
+
+export function describeDbError(e: unknown): string {
+  const raw = e instanceof Error ? e.message : String(e);
+  if (raw.includes("DATABASE_URL is not set")) {
+    return "DATABASE_URL is not set in this deployment — add it in Vercel → Settings → Environment Variables (Production + Preview), then redeploy.";
+  }
+  // never leak credentials if a driver error embeds the connection string
+  return raw
+    .replace(/postgres(?:ql)?:\/\/[^\s'"]+/gi, "postgresql://[redacted]")
+    .replace(/password=[^\s&'"]+/gi, "password=[redacted]")
+    .slice(0, 400);
+}
+
+/** run a DB read, turning any failure into a message the UI can show */
+export async function tryDb<T>(run: () => Promise<T>): Promise<DbResult<T>> {
+  try {
+    return { ok: true, data: await run() };
+  } catch (e) {
+    console.error("db read failed:", e);
+    return { ok: false, error: describeDbError(e) };
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* validation — the DB must not be able to hand the UI a value the      */
 /* unions in @/data/teams don't allow                                  */
 /* ------------------------------------------------------------------ */

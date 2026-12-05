@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { getPlayers, getSeasonContext, getTeams } from "@/lib/db";
+import { getPlayers, getSeasonContext, getTeams, tryDb } from "@/lib/db";
 import { AuctionBoard } from "@/components/AuctionBoard";
+import { DbErrorPanel } from "@/components/DbErrorPanel";
 import { fmtPrice } from "@/lib/xi";
 
 export const dynamic = "force-dynamic";
@@ -14,11 +15,11 @@ export const metadata = {
 export default async function ReleasedPage() {
   /* the official auction list, read from the DB — not just the
      retention-deadline releases */
-  const [players, teams, seasonContext] = await Promise.all([
-    getPlayers(),
-    getTeams(),
-    getSeasonContext(),
-  ]);
+  const data = await tryDb(() =>
+    Promise.all([getPlayers(), getTeams(), getSeasonContext()])
+  );
+  if (!data.ok) return <DbErrorPanel error={data.error} />;
+  const [players, teams, seasonContext] = data.data;
   const pool = players.filter((p) => p.onAuctionList);
   const overseas = pool.filter((p) => p.overseas).length;
   const value = pool.reduce((sum, p) => sum + p.price, 0);
