@@ -38,6 +38,7 @@ export function StatusBadge({ status, note }: { status: string; note?: string })
     replacement: { bg: "rgba(255,255,255,.08)", fg: "#aab2c3", label: "REPLACEMENT" },
     injured: { bg: "rgba(255,170,60,.16)", fg: "#ffb84d", label: "🩹 INJURED" },
     released: { bg: "rgba(255,90,90,.16)", fg: "#ff7a7a", label: "RELEASED" },
+    "auction-list": { bg: "rgba(150,140,255,.16)", fg: "#b9aeff", label: "AUCTION LIST" },
     retired: { bg: "rgba(255,110,110,.12)", fg: "#ff8a8a", label: "RETIRED" },
   };
   const s = map[status] ?? map.retained;

@@ -410,60 +410,72 @@ const ImpactSlot = memo(function ImpactSlot({
 
   return (
     <div
-      data-drop-impact=""
+      data-drop-impact=''
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className="mt-2 rounded-lg border border-dashed p-2 transition-colors"
+      className='mt-2 rounded-lg border border-dashed p-2 transition-colors'
       style={{
-        borderColor: over ? team.c2 : player ? `${team.c2}77` : "rgba(255,255,255,.18)",
-        background: over ? `${team.c1}33` : player ? "rgba(255,200,60,.06)" : "rgba(255,255,255,.02)",
-      }}
-    >
-      <div className="mb-1.5 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-bold uppercase tracking-widest" style={{ fontFamily: "var(--font-cond)", color: "#ffc75a" }}>
-          ⚡ Impact Player
-        </span>
-        <span className="chip" style={{ color: "rgba(255,255,255,.45)", fontSize: "0.68rem" }}>12th · optional</span>
-        {player && <RoleBadge role={player.role} compact />}
-      </div>
-      <div className="flex items-center gap-2">
+        borderColor: over
+          ? team.c2
+          : player
+            ? `${team.c2}77`
+            : "rgba(255,255,255,.18)",
+        background: over
+          ? `${team.c1}33`
+          : player
+            ? "rgba(255,200,60,.06)"
+            : "rgba(255,255,255,.02)",
+      }}>
+      <div className='flex items-center gap-2'>
         {player ? (
           <>
             <span
               draggable
               data-drag-id={player.id}
-              data-drag-from="slot"
+              data-drag-from='slot'
               onDragStart={(e) => {
                 startDrag(e, { id: player.id, from: "slot" });
                 onDragStart({ id: player.id, from: "slot" });
               }}
               onDragEnd={onDragEnd}
-              className="shrink-0 cursor-grab"
-              title="Drag into any XI slot to promote"
-            >
-              <PlayerPhoto player={player} c1={team.c1} c2={team.c2} ink={team.ink} size={38} />
+              className='shrink-0 cursor-grab'
+              title='Drag into any XI slot to promote'>
+              <PlayerPhoto
+                player={player}
+                c1={team.c1}
+                c2={team.c2}
+                ink={team.ink}
+                size={38}
+              />
             </span>
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-semibold uppercase tracking-wide" style={{ fontFamily: "var(--font-cond)" }}>
+            <div className='min-w-0 flex-1'>
+              <div
+                className='truncate text-sm font-semibold uppercase tracking-wide'
+                style={{ fontFamily: "var(--font-cond)" }}>
                 {player.name}
               </div>
-              <div className="text-[10px] uppercase tracking-wider text-white/45" style={{ fontFamily: "var(--font-cond)" }}>
+              <div
+                className='text-[10px] uppercase tracking-wider text-white/45'
+                style={{ fontFamily: "var(--font-cond)" }}>
                 {ROLE_LABEL[player.role]} · {fmtPrice(player.price)}
               </div>
             </div>
           </>
         ) : (
-          <span className="text-sm text-white/40" style={{ fontFamily: "var(--font-cond)" }}>
-            {over ? "Drop to set impact player" : "Drag a player here to set impact"}
+          <span
+            className='text-sm text-white/40'
+            style={{ fontFamily: "var(--font-cond)" }}>
+            {over
+              ? "Drop to set impact player"
+              : "Drag a player here to set impact"}
           </span>
         )}
         {player && (
           <button
             onClick={() => onSet(null)}
-            title="Clear impact player"
-            className="ml-auto h-11 w-11 shrink-0 rounded-full text-sm text-red-300/70 hover:bg-red-400/10 hover:text-red-300"
-          >
+            title='Clear impact player'
+            className='ml-auto h-11 w-11 shrink-0 rounded-full text-sm text-red-300/70 hover:bg-red-400/10 hover:text-red-300'>
             ✕
           </button>
         )}

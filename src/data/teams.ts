@@ -2,7 +2,16 @@ export type TeamId = "MI" | "CSK" | "RCB" | "KKR" | "DC" | "PBKS" | "RR" | "SRH"
 
 export type Role = "BAT" | "WK" | "AR" | "PACE" | "SPIN";
 
-export type Status = "retained" | "trade-in" | "auction" | "replacement" | "injured" | "retired" | "released";
+export type Status =
+  | "retained"
+  | "trade-in"
+  | "auction"
+  | "replacement"
+  | "injured"
+  | "retired"
+  | "released"
+  /** named on the official auction list but not part of any IPL 2026 squad */
+  | "auction-list";
 
 export interface Stats {
   m: number;      // IPL matches
@@ -16,15 +25,25 @@ export interface Stats {
 export interface Player {
   id: string;
   name: string;
-  team: TeamId;
+  /** current franchise — empty for auction-list players who were not with any
+   *  IPL 2026 squad; filled in only when a franchise buys them */
+  team?: TeamId;
   role: Role;
   country: string;
   overseas: boolean;
-  price: number; // crore
+  price: number; // crore — for auction-list players this is the reserve price
   status: Status;
   note?: string;
   releaseWatch?: string;
   retired?: boolean;
+  /** named on the official TATA IPL 2027 Auction List (BCCI advisory, 3 Dec 2026) */
+  onAuctionList?: boolean;
+  /** capped/uncapped exactly as classified on that official list */
+  capped?: boolean;
+  /** official auction set number (1–39) — the order sets go under the hammer */
+  set?: number;
+  /** official set code from the list, e.g. "BA1" (batters) or "UFA3" (uncapped fast bowlers) */
+  setCode?: string;
   /** previous franchise (trade-in players) — used as a photo-source fallback
    *  when the current team's iplt20.com squad page doesn't list the player yet */
   prevTeam?: TeamId;

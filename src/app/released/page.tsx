@@ -5,15 +5,16 @@ import { AuctionBoard } from "@/components/AuctionBoard";
 import { fmtPrice } from "@/lib/xi";
 
 export const metadata = {
-  title: "Released Players — IPL 2027 Auction Room | IPL XI Builder",
+  title: "Auction List — TATA IPL 2027 Player Auction | IPL XI Builder",
   description:
-    "Every player released by all ten IPL franchises at the 17 Nov 2026 retention deadline — grouped by role and capped/uncapped, with a local what-if auction.",
+    "All 282 players on the official TATA IPL 2027 Auction List (BCCI, 3 Dec 2026) — grouped into the 39 official auction sets, with a local what-if auction.",
 };
 
 export default function ReleasedPage() {
-  const released = PLAYERS.filter((p) => p.status === "released");
-  const overseas = released.filter((p) => p.overseas).length;
-  const value = released.reduce((sum, p) => sum + p.price, 0);
+  /* the official auction list, not just the retention-deadline releases */
+  const pool = PLAYERS.filter((p) => p.onAuctionList);
+  const overseas = pool.filter((p) => p.overseas).length;
+  const value = pool.reduce((sum, p) => sum + p.price, 0);
 
   return (
     <main className='relative min-h-screen'>
@@ -30,14 +31,14 @@ export default function ReleasedPage() {
             ← All Teams
           </Link>
           <span className='chip' style={{ color: "#ff8a8a", borderColor: "rgba(255,138,138,.35)" }}>
-            ● Released · {SEASON_CONTEXT.retentionDeadline}
+            ● Official auction list · 3 Dec 2026
           </span>
         </nav>
 
         {/* hero */}
         <div className='sheen overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#131a2b] via-[#0b0e16] to-[#131a2b] p-6 sm:p-9'>
           <span className='chip' style={{ color: "#ff8a8a", borderColor: "rgba(255,138,138,.4)" }}>
-            🔴 Retention window · 17 Nov 2026
+            🔨 TATA IPL 2027 Player Auction · Goa · {SEASON_CONTEXT.auctionDate}
           </span>
           <h1
             className='mt-4 text-4xl font-extrabold uppercase leading-none tracking-wide sm:text-6xl'
@@ -48,31 +49,34 @@ export default function ReleasedPage() {
               backgroundClip: "text",
               WebkitTextFillColor: "transparent",
             }}>
-            Released Players
+            Auction List
           </h1>
           <p className='mt-3 max-w-2xl text-sm text-white/60 sm:text-base'>
-            All <b className='text-white/85'>{released.length}</b> players let go by the ten franchises at the 2027
-            retention deadline — grouped like an auction pool (batter, keeper, all-rounder, bowlers) with capped /
-            uncapped and overseas / Indian filters. Sell anyone to a franchise and he joins that squad&apos;s XI builder.
+            All <b className='text-white/85'>{pool.length}</b> players on the official TATA IPL 2027 Auction List
+            published by the BCCI on 3 Dec 2026 — grouped in the <b className='text-white/85'>39 official auction
+            sets</b> (Set 1 capped batters → Set 39 uncapped all-rounders), the order they go under the hammer in Goa,
+            with capped / uncapped and overseas / Indian filters at their official reserve prices. Sell anyone to a
+            franchise and he joins that squad&apos;s XI builder.
           </p>
           <div className='mt-5 flex flex-wrap gap-2 text-sm'>
             <span className='plate px-3 py-2' style={{ fontFamily: "var(--font-cond)", color: "#ff8a8a" }}>
-              🔴 {released.length} released
+              🔨 {pool.length} on the list
             </span>
             <span className='plate px-3 py-2' style={{ fontFamily: "var(--font-cond)", color: "#9cc3ff" }}>
               ✈ {overseas} overseas
             </span>
             <span className='plate px-3 py-2' style={{ fontFamily: "var(--font-cond)", color: "#ffc75a" }}>
-              💰 {fmtPrice(value)} of contracts freed
+              💰 {fmtPrice(value)} combined reserve
             </span>
           </div>
         </div>
 
-        <AuctionBoard released={released} />
+        <AuctionBoard pool={pool} />
 
         <p className='mt-8 text-center text-xs text-white/35'>
-          Career stats through IPL 2026 · Retentions &amp; trades verified {SEASON_CONTEXT.retentionDeadline} · Auction
-          picks are saved in this browser only — they are a what-if tool, not official IPL data.
+          Official list released by the BCCI on 3 Dec 2026 · 66 slots (25 overseas) across ten franchises · Career
+          stats through IPL 2026 · Auction picks are saved in this browser only — they are a what-if tool, not official
+          IPL data.
         </p>
       </div>
     </main>

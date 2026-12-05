@@ -89,7 +89,7 @@ function persist(key: string, src: string | null): void {
 }
 
 function cacheKeyOf(player: Player, mode: PhotoMode): string {
-  return `${player.team}|${player.prevTeam ?? ""}|${mode}|${player.name}`;
+  return `${player.team ?? ""}|${player.prevTeam ?? ""}|${mode}|${player.name}`;
 }
 
 function resolvePhoto(player: Player, mode: PhotoMode): Promise<string | null> {
@@ -98,8 +98,10 @@ function resolvePhoto(player: Player, mode: PhotoMode): Promise<string | null> {
   if (cached !== undefined) return Promise.resolve(cached);
   const pending = inflight.get(key);
   if (pending) return pending;
+  // auction-list players with no franchise have no team page to scrape — the
+  // API falls through straight to the avatar instead of guessing a squad
   const task = fetch(
-    `/api/photo?name=${encodeURIComponent(player.name)}&team=${encodeURIComponent(player.team)}` +
+    `/api/photo?name=${encodeURIComponent(player.name)}&team=${encodeURIComponent(player.team ?? "")}` +
       (player.prevTeam ? `&prev=${encodeURIComponent(player.prevTeam)}` : "") +
       `&mode=${mode}`
   )
@@ -218,7 +220,7 @@ export function PlayerPhoto({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cacheKey, player.photo]);
 
-  const avatar = avatarDataUri(player.name, c1, c2, ink, player.team.toUpperCase());
+  const avatar = avatarDataUri(player.name, c1, c2, ink, player.team?.toUpperCase() ?? "");
   const showSrc = player.photo ?? src ?? null;
 
   return (

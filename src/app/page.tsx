@@ -98,8 +98,8 @@ export default function Home() {
             <Link
               href='/released'
               className='plate px-3 py-2 transition-colors hover:border-white/30 hover:bg-white/10'
-              style={{ fontFamily: "var(--font-cond)", color: "#ff8a8a" }}>
-              🔴 View all {PLAYERS.filter((p) => p.status === "released").length} released players →
+              style={{ fontFamily: "var(--font-cond)", color: "#ffc75a" }}>
+              🔨 View all {PLAYERS.filter((p) => p.onAuctionList).length} players on the 2027 auction list →
             </Link>
             <span
               className='plate px-3 py-2'

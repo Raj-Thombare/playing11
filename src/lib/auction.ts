@@ -30,8 +30,9 @@ export function writeAuction(picks: AuctionPicks): void {
   }
 }
 
-/** Indian internationals in the released pool. Overseas players are all
- *  treated as capped (they hold international caps by definition). */
+/** Indian internationals in the released pool — fallback for players with no
+ *  official capped flag. Overseas players are all treated as capped (they hold
+ *  international caps by definition). */
 const INDIAN_CAPPED = new Set([
   "Deepak Chahar",
   "Navdeep Saini",
@@ -43,7 +44,11 @@ const INDIAN_CAPPED = new Set([
   "Avesh Khan",
 ]);
 
+/** Capped/uncapped as published on the official 2027 auction list when we have
+ *  it; otherwise fall back to the heuristic — overseas players all hold caps,
+ *  plus the Indian internationals who were in the released pool. */
 export function isCapped(p: Player): boolean {
+  if (typeof p.capped === "boolean") return p.capped;
   return p.overseas || INDIAN_CAPPED.has(p.name);
 }
 

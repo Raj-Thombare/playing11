@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { Player, TeamId } from "@/data/teams";
+import type { Player, Role, TeamId } from "@/data/teams";
 import { OVERSEAS_CAP, PURSE, TEAMS } from "@/data/teams";
 import { PlayerPhoto } from "./PlayerPhoto";
 import { TeamLogo } from "./TeamLogo";
 import { OverseasChip, RoleBadge } from "./Badges";
-import { fmtPrice, ROLE_LABEL, ROLE_ORDER } from "@/lib/xi";
+import { fmtPrice, ROLE_LABEL } from "@/lib/xi";
 import { isCapped, readAuction, writeAuction, type AuctionPicks } from "@/lib/auction";
 
 type Category = "all" | "capped" | "uncapped" | "overseas" | "indian" | "sold" | "unsold";
@@ -21,10 +21,23 @@ const CATEGORIES: [Category, string][] = [
   ["unsold", "Unsold"],
 ];
 
-/** IPL-style auction room for the released pool: role sections + capped /
- *  overseas filters and a franchise selector for every player. Picks are
- *  stored locally and show up in that franchise's XI builder. */
-export function AuctionBoard({ released }: { released: Player[] }) {
+/** official set code → the role that set sells: BA batters, AL all-rounders,
+ *  WK keepers, FA fast bowlers, SP spinners; a leading "U" = uncapped set */
+const CODE_ROLE: Record<string, Role> = { BA: "BAT", AL: "AR", WK: "WK", FA: "PACE", SP: "SPIN" };
+
+function describeSet(code: string): { role: Role; uncapped: boolean } {
+  const uncapped = code.startsWith("U");
+  const role = CODE_ROLE[code.replace(/^U/, "").slice(0, 2)] ?? "BAT";
+  return { role, uncapped };
+}
+
+const pluralRole = (r: Role) => (r === "SPIN" ? "spinners" : `${ROLE_LABEL[r].toLowerCase()}s`);
+
+/** IPL-style auction room for the official 2027 auction list: players grouped
+ *  in the 39 official sets (Set 1 → Set 39, the order they go under the
+ *  hammer) plus capped / overseas filters and a franchise selector for every
+ *  player. Picks are stored locally and show up in that franchise's XI builder. */
+export function AuctionBoard({ pool }: { pool: Player[] }) {
   const [picks, setPicks] = useState<AuctionPicks>({});
   const [choice, setChoice] = useState<Record<string, TeamId | "">>({});
   const [category, setCategory] = useState<Category>("all");
@@ -42,7 +55,7 @@ export function AuctionBoard({ released }: { released: Player[] }) {
   const teamSummary = useMemo(
     () =>
       TEAMS.map((team) => {
-        const bought = released.filter((p) => picks[p.id]?.team === team.id);
+        const bought = pool.filter((p) => picks[p.id]?.team === team.id);
         const spent = bought.reduce((sum, p) => sum + (picks[p.id]?.price ?? 0), 0);
         return {
           team,
@@ -53,12 +66,12 @@ export function AuctionBoard({ released }: { released: Player[] }) {
           slots: team.rosterSize + bought.length,
         };
       }),
-    [picks, released]
+    [picks, pool]
   );
 
   const visible = useMemo(
     () =>
-      released.filter((p) => {
+      pool.filter((p) => {
         switch (category) {
           case "capped":
             return isCapped(p);
@@ -76,22 +89,41 @@ export function AuctionBoard({ released }: { released: Player[] }) {
             return true;
         }
       }),
-    [released, category, picks]
+    [pool, category, picks]
   );
 
-  const groups = useMemo(
-    () =>
-      ROLE_ORDER.map((role) => ({
-        role,
-        list: visible
-          .filter((p) => p.role === role)
-          .sort((a, b) => b.price - a.price || a.name.localeCompare(b.name)),
-      })).filter((g) => g.list.length),
-    [visible]
-  );
+  /* every set present in the pool, in official order, for the jump bar */
+  const setIndex = useMemo(() => {
+    const bySet = new Map<number, { code: string; count: number }>();
+    for (const p of pool) {
+      if (p.set == null) continue;
+      const e = bySet.get(p.set);
+      if (e) e.count += 1;
+      else bySet.set(p.set, { code: p.setCode ?? "", count: 1 });
+    }
+    return [...bySet.entries()].sort((a, b) => a[0] - b[0]).map(([set, e]) => ({ set, ...e }));
+  }, [pool]);
+
+  /* the visible pool, sectioned by official auction set */
+  const groups = useMemo(() => {
+    const bySet = new Map<number, Player[]>();
+    for (const p of visible) {
+      const s = p.set ?? 0;
+      const arr = bySet.get(s);
+      if (arr) arr.push(p);
+      else bySet.set(s, [p]);
+    }
+    return [...bySet.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([set, list]) => ({
+        set,
+        code: list[0].setCode ?? "",
+        list: [...list].sort((a, b) => b.price - a.price || a.name.localeCompare(b.name)),
+      }));
+  }, [visible]);
 
   const soldCount = Object.keys(picks).length;
-  const soldValue = released.reduce((sum, p) => sum + (picks[p.id]?.price ?? 0), 0);
+  const soldValue = pool.reduce((sum, p) => sum + (picks[p.id]?.price ?? 0), 0);
 
   const sell = (p: Player) => {
     const teamId = choice[p.id];
@@ -139,7 +171,7 @@ export function AuctionBoard({ released }: { released: Player[] }) {
         </div>
         <p className="mt-2 text-[11px] text-white/40">
           Purses start from retained-contract payroll and update as you sell. Sold players appear in that franchise&apos;s
-          XI builder pool — this is a local what-if auction, not official data.
+          XI builder pool — this is a local what-if auction over the official player list, not official IPL data.
         </p>
       </div>
 
@@ -170,29 +202,41 @@ export function AuctionBoard({ released }: { released: Player[] }) {
         </span>
       </div>
 
-      {/* role jump links */}
-      <div className="flex flex-wrap gap-2">
-        {ROLE_ORDER.map((role) => (
-          <a
-            key={role}
-            href={`#auction-${role}`}
-            className="chip transition-colors hover:border-white/30 hover:text-white/90"
-            style={{ fontFamily: "var(--font-cond)" }}>
-            {ROLE_LABEL[role]}s
-            <span className="text-white/40">{released.filter((p) => p.role === role).length}</span>
-          </a>
-        ))}
+      {/* set jump links — official order the sets go under the hammer */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span
+          className="mr-1 text-[10px] uppercase tracking-widest text-white/40"
+          style={{ fontFamily: "var(--font-cond)" }}>
+          Sets
+        </span>
+        {setIndex.map(({ set, code, count }) => {
+          const { role, uncapped } = describeSet(code);
+          return (
+            <a
+              key={set}
+              href={`#auction-set-${set}`}
+              title={`Set ${set} · ${code} · ${uncapped ? "Uncapped" : "Capped"} ${pluralRole(role)}`}
+              className="chip transition-colors hover:border-white/30 hover:text-white/90"
+              style={{ fontFamily: "var(--font-cond)" }}>
+              {set}
+              <span className="text-white/40">{count}</span>
+            </a>
+          );
+        })}
       </div>
 
-      {/* role-grouped pool */}
+      {/* set-grouped pool */}
       <div className="space-y-5">
-        {groups.map(({ role, list }) => (
-          <section key={role} id={`auction-${role}`} className="plate overflow-hidden" style={{ scrollMarginTop: 16 }}>
-            <div className="flex items-center gap-3 border-b border-white/10 px-4 py-2.5">
-              <RoleBadge role={role} />
+        {groups.map(({ set, code, list }) => (
+          <section key={set} id={`auction-set-${set}`} className="plate overflow-hidden" style={{ scrollMarginTop: 16 }}>
+            <div className="flex flex-wrap items-center gap-3 border-b border-white/10 px-4 py-2.5">
+              <RoleBadge role={describeSet(code).role} />
               <h2 className="plate-head text-base font-bold text-white/85" style={{ fontFamily: "var(--font-display)" }}>
-                {ROLE_LABEL[role]}s
+                Set {set} <span className="text-white/45">· {code}</span>
               </h2>
+              <span className="chip">
+                {describeSet(code).uncapped ? "Uncapped" : "Capped"} {pluralRole(describeSet(code).role)}
+              </span>
               <span className="chip ml-auto">{list.length} available</span>
             </div>
             <div className="grid gap-2 p-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -212,7 +256,7 @@ export function AuctionBoard({ released }: { released: Player[] }) {
                           {p.overseas && <span className="text-[10px] text-sky-300">✈</span>}
                         </div>
                         <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] uppercase tracking-wider text-white/45" style={{ fontFamily: "var(--font-cond)" }}>
-                          <span>ex-{p.team}</span>
+                          <span>{p.team ? `ex-${p.team}` : "no IPL 2026 team"}</span>
                           <span>·</span>
                           <span className="font-bold text-amber-200/85">{fmtPrice(p.price)}</span>
                           <span className="chip" style={{ fontSize: "0.65rem", padding: "0.05rem 0.4rem" }}>
