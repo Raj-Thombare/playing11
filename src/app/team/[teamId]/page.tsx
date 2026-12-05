@@ -1,19 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PLAYERS } from "@/data/players";
-import { TRADES, teamById } from "@/data/teams";
+import { getPlayers, getTeams, getTrades } from "@/lib/db";
 import { TeamWorkspace } from "@/components/TeamWorkspace";
 
-export function generateStaticParams() {
-  return ["MI", "CSK", "RCB", "KKR", "DC", "PBKS", "RR", "SRH", "GT", "LSG"].map((teamId) => ({ teamId }));
-}
+/** read squads, teams and trades from Neon on every request */
+export const dynamic = "force-dynamic";
 
 export default async function TeamPage({ params }: { params: Promise<{ teamId: string }> }) {
   const { teamId } = await params;
-  const team = teamById(teamId.toUpperCase());
+  const [teams, players, trades] = await Promise.all([getTeams(), getPlayers(), getTrades()]);
+  const team = teams.find((t) => t.id === teamId.toUpperCase());
   if (!team) notFound();
 
-  const squad = PLAYERS.filter((p) => p.team === team.id);
+  const squad = players.filter((p) => p.team === team.id);
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16 pt-5 sm:px-6">
@@ -26,7 +25,7 @@ export default async function TeamPage({ params }: { params: Promise<{ teamId: s
         </Link>
         <span className="chip" style={{ color: "#ffc75a" }}>Squads: 17 Nov 2026 · Auction list: 3 Dec 2026</span>
       </nav>
-      <TeamWorkspace team={team} squad={squad} trades={TRADES} />
+      <TeamWorkspace team={team} squad={squad} trades={trades} players={players} />
     </div>
   );
 }

@@ -103,6 +103,7 @@ function resolvePhoto(player: Player, mode: PhotoMode): Promise<string | null> {
   const task = fetch(
     `/api/photo?name=${encodeURIComponent(player.name)}&team=${encodeURIComponent(player.team ?? "")}` +
       (player.prevTeam ? `&prev=${encodeURIComponent(player.prevTeam)}` : "") +
+      (player.id ? `&id=${encodeURIComponent(player.id)}` : "") +
       `&mode=${mode}`
   )
     .then((r) => r.json())

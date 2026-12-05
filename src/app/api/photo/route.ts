@@ -1,13 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { officialPhoto } from "@/lib/iplPhotos";
+import { getPhoto, upsertPhoto } from "@/lib/db";
 
 /**
  * Player photo resolution.
  *
- *   GET /api/photo?name=…&team=MI&prev=PBKS&mode=ipl → { src, source } (JSON)
- *   GET /api/photo?img=player/8903/1854/1.png        → image bytes (proxy)
+ *   GET /api/photo?name=…&team=MI&prev=PBKS&id=…&mode=ipl → { src, source } (JSON)
+ *   GET /api/photo?img=player/8903/1854/1.png             → image bytes (proxy)
  *
  * Photo policy (strict IPL):
+ *   - The DB (`player_photos`) is the store of record: a player's verdict
+ *     (official pathname / wikipedia url / none) is scraped once, written
+ *     to the DB, and every later request reads the DB back. Only a missing
+ *     or stale (>12h) row triggers a scrape — scrape → store → fetch.
  *   - mode "ipl" (default): ONLY official IPLT20.com headshots, served from
  *     the player's own team page (team-specific CDN paths). If the current
  *     team's squad page doesn't list the player yet (recently traded players,
@@ -16,6 +21,8 @@ import { officialPhoto } from "@/lib/iplPhotos";
  *     src is null and the UI shows the team avatar.
  *   - mode "wiki": opt-in fallback — official photo first (current team,
  *     then previous team), Wikipedia next.
+ *   - image bytes are never stored in Postgres: `img=` proxies them from
+ *     the iplt20.com CDN.
  */
 
 const cache = new Map<string, { src: string | null; source: string; at: number }>();
@@ -59,6 +66,19 @@ async function tryWiki(title: string): Promise<string | null> {
   }
 }
 
+/** the same title variants the old resolve path tried, in order */
+async function wikiFor(name: string): Promise<string | null> {
+  const variants: string[] = [name];
+  if (!name.includes("(")) variants.push(`${name} (cricketer)`);
+  const parts = name.split(" ");
+  if (parts.length >= 2) variants.push(`${parts[parts.length - 1]} ${parts.slice(0, -1).join(" ")}`);
+  for (const v of variants) {
+    const wiki = await tryWiki(v);
+    if (wiki) return wiki;
+  }
+  return null;
+}
+
 /* ------------------------- image proxy branch ------------------------- */
 
 async function proxyImage(pathname: string): Promise<NextResponse> {
@@ -91,6 +111,10 @@ async function proxyImage(pathname: string): Promise<NextResponse> {
 
 /* --------------------------- resolve branch --------------------------- */
 
+function json(src: string | null, source: string): NextResponse {
+  return NextResponse.json({ src, source });
+}
+
 export async function GET(req: NextRequest) {
   const params = req.nextUrl.searchParams;
 
@@ -101,41 +125,90 @@ export async function GET(req: NextRequest) {
   const team = (params.get("team") || "").toUpperCase();
   const prev = (params.get("prev") || "").toUpperCase();
   const mode = params.get("mode") === "wiki" ? "wiki" : "ipl";
-  if (!name || !team) return NextResponse.json({ src: null, source: "none" });
+  const id = params.get("id")?.trim() || "";
+  if (!name || (!id && !team)) return json(null, "none");
 
-  const key = `${team}:${prev}:${mode}:${name}`;
+  const key = `${id || `${team}:${prev}`}:${mode}:${name}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < RESOLVE_TTL) {
-    return NextResponse.json({ src: hit.src, source: hit.source });
+    return json(hit.src, hit.source);
+  }
+
+  /* 1) DB-first — the stored verdict wins over any scrape */
+  if (id) {
+    try {
+      const row = await getPhoto(id);
+      const fresh = !!row?.resolvedAt && Date.now() - row.resolvedAt.getTime() < RESOLVE_TTL;
+      if (row && fresh) {
+        if (row.status === "official" && row.official) {
+          const src = `/api/photo?img=${encodeURIComponent(row.official)}`;
+          cache.set(key, { src, source: "IPLT20.com", at: Date.now() });
+          return json(src, "IPLT20.com");
+        }
+        if (row.status === "wiki" && row.wikipedia) {
+          if (mode === "wiki") {
+            cache.set(key, { src: row.wikipedia, source: "Wikipedia", at: Date.now() });
+            return json(row.wikipedia, "Wikipedia");
+          }
+          cache.set(key, { src: null, source: "none", at: Date.now() });
+          return json(null, "none");
+        }
+        // row says "nothing official" — only wiki mode can still add something
+        if (mode !== "wiki") {
+          cache.set(key, { src: null, source: "none", at: Date.now() });
+          return json(null, "none");
+        }
+      }
+      // missing/stale row (or wiki-mode 'none') → fall through to the scrape,
+      // then write the verdict back to the DB
+    } catch (e) {
+      console.error("photo db read failed:", (e as Error).message); // serve anyway
+    }
   }
 
   let result = { src: null as string | null, source: "none" };
+  let officialPath: string | null = null;
 
-  // 1) official IPLT20.com headshot from the player's own team (strict mode always uses this)
-  let pathname = await officialPhoto(team, name);
-  // 2) recently traded players may not be on the new club's squad page yet —
-  //    fall back to the previous franchise's page (photo is branded for that
-  //    club, which is still the official headshot)
-  if (!pathname && prev && prev !== team) {
-    pathname = await officialPhoto(prev, name);
+  if (!team) {
+    // auction-list player with no franchise — nothing official to scrape;
+    // wiki mode can still find a photo (opt-in only)
+    if (mode === "wiki") {
+      const wiki = await wikiFor(name);
+      if (wiki) result = { src: wiki, source: "Wikipedia" };
+    }
+  } else {
+    // 2) official IPLT20.com headshot from the player's own team
+    let pathname = await officialPhoto(team, name);
+    // 3) recently traded players may not be on the new club's squad page yet —
+    //    fall back to the previous franchise's page (photo is branded for that
+    //    club, which is still the official headshot)
+    if (!pathname && prev && prev !== team) {
+      pathname = await officialPhoto(prev, name);
+    }
+    if (pathname) {
+      officialPath = pathname;
+      result = { src: `/api/photo?img=${encodeURIComponent(pathname)}`, source: "IPLT20.com" };
+    } else if (mode === "wiki") {
+      // 4) opt-in Wikipedia fallback
+      const wiki = await wikiFor(name);
+      if (wiki) result = { src: wiki, source: "Wikipedia" };
+    }
   }
-  if (pathname) {
-    result = { src: `/api/photo?img=${encodeURIComponent(pathname)}`, source: "IPLT20.com" };
-  } else if (mode === "wiki") {
-    // 3) opt-in Wikipedia fallback
-    const variants: string[] = [name];
-    if (!name.includes("(")) variants.push(`${name} (cricketer)`);
-    const parts = name.split(" ");
-    if (parts.length >= 2) variants.push(`${parts[parts.length - 1]} ${parts.slice(0, -1).join(" ")}`);
-    for (const v of variants) {
-      const wiki = await tryWiki(v);
-      if (wiki) {
-        result = { src: wiki, source: "Wikipedia" };
-        break;
-      }
+
+  /* 5) scrape → store: persist the verdict so the next request reads the DB */
+  if (id) {
+    try {
+      await upsertPhoto(id, {
+        official: officialPath,
+        wikipedia: result.source === "Wikipedia" ? result.src : null,
+        status:
+          result.source === "IPLT20.com" ? "official" : result.source === "Wikipedia" ? "wiki" : "none",
+      });
+    } catch (e) {
+      console.error("photo db write failed:", (e as Error).message);
     }
   }
 
   cache.set(key, { ...result, at: Date.now() });
-  return NextResponse.json(result);
+  return json(result.src, result.source);
 }

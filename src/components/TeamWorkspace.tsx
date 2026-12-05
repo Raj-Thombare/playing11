@@ -3,7 +3,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Player, Team, Trade } from "@/data/teams";
 import { OVERSEAS_CAP, PURSE } from "@/data/teams";
-import { PLAYERS } from "@/data/players";
 import { auctionPlayer, readAuction } from "@/lib/auction";
 import { PlayerPhoto, getPhotoMode, setPhotoMode, PREF_EVENT, type PhotoMode } from "./PlayerPhoto";
 import { OverseasChip, RoleBadge, StatusBadge } from "./Badges";
@@ -626,10 +625,13 @@ export function TeamWorkspace({
   team,
   squad,
   trades,
+  players,
 }: {
   team: Team;
   squad: Player[]; // full roster incl. retired records
   trades: Trade[];
+  /** every player in the DB — used to rehydrate saved auction picks by id */
+  players: Player[];
 }) {
   /* released players "bought" at the local auction join this franchise's
      pool — they are real Player records with status "auction" */
@@ -640,12 +642,12 @@ export function TeamWorkspace({
       Object.entries(picks)
         .filter(([, pick]) => pick?.team === team.id)
         .map(([id, pick]) => {
-          const p = PLAYERS.find((x) => x.id === id);
+          const p = players.find((x) => x.id === id);
           return p ? auctionPlayer(p, pick) : null;
         })
         .filter((p): p is Player => !!p)
     );
-  }, [team.id]);
+  }, [team.id, players]);
 
   const allSquad = useMemo(() => [...squad, ...auctionPicks], [squad, auctionPicks]);
   const byId = useMemo(() => new Map(allSquad.map((p) => [p.id, p])), [allSquad]);

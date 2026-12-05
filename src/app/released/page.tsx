@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { PLAYERS } from "@/data/players";
-import { SEASON_CONTEXT } from "@/data/teams";
+import { getPlayers, getSeasonContext, getTeams } from "@/lib/db";
 import { AuctionBoard } from "@/components/AuctionBoard";
 import { fmtPrice } from "@/lib/xi";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Auction List — TATA IPL 2027 Player Auction | IPL XI Builder",
@@ -10,9 +11,15 @@ export const metadata = {
     "All 282 players on the official TATA IPL 2027 Auction List (BCCI, 3 Dec 2026) — grouped into the 39 official auction sets, with a local what-if auction.",
 };
 
-export default function ReleasedPage() {
-  /* the official auction list, not just the retention-deadline releases */
-  const pool = PLAYERS.filter((p) => p.onAuctionList);
+export default async function ReleasedPage() {
+  /* the official auction list, read from the DB — not just the
+     retention-deadline releases */
+  const [players, teams, seasonContext] = await Promise.all([
+    getPlayers(),
+    getTeams(),
+    getSeasonContext(),
+  ]);
+  const pool = players.filter((p) => p.onAuctionList);
   const overseas = pool.filter((p) => p.overseas).length;
   const value = pool.reduce((sum, p) => sum + p.price, 0);
 
@@ -38,7 +45,7 @@ export default function ReleasedPage() {
         {/* hero */}
         <div className='sheen overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#131a2b] via-[#0b0e16] to-[#131a2b] p-6 sm:p-9'>
           <span className='chip' style={{ color: "#ff8a8a", borderColor: "rgba(255,138,138,.4)" }}>
-            🔨 TATA IPL 2027 Player Auction · Goa · {SEASON_CONTEXT.auctionDate}
+            🔨 TATA IPL 2027 Player Auction · Goa · {seasonContext.auctionDate}
           </span>
           <h1
             className='mt-4 text-4xl font-extrabold uppercase leading-none tracking-wide sm:text-6xl'
@@ -71,7 +78,7 @@ export default function ReleasedPage() {
           </div>
         </div>
 
-        <AuctionBoard pool={pool} />
+        <AuctionBoard pool={pool} teams={teams} />
 
         <p className='mt-8 text-center text-xs text-white/35'>
           Official list released by the BCCI on 3 Dec 2026 · 66 slots (25 overseas) across ten franchises · Career

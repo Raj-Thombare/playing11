@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { Player, Role, TeamId } from "@/data/teams";
-import { OVERSEAS_CAP, PURSE, TEAMS } from "@/data/teams";
+import type { Player, Role, Team, TeamId } from "@/data/teams";
+import { OVERSEAS_CAP, PURSE } from "@/data/teams";
 import { PlayerPhoto } from "./PlayerPhoto";
 import { TeamLogo } from "./TeamLogo";
 import { OverseasChip, RoleBadge } from "./Badges";
@@ -37,7 +37,7 @@ const pluralRole = (r: Role) => (r === "SPIN" ? "spinners" : `${ROLE_LABEL[r].to
  *  in the 39 official sets (Set 1 → Set 39, the order they go under the
  *  hammer) plus capped / overseas filters and a franchise selector for every
  *  player. Picks are stored locally and show up in that franchise's XI builder. */
-export function AuctionBoard({ pool }: { pool: Player[] }) {
+export function AuctionBoard({ pool, teams }: { pool: Player[]; teams: Team[] }) {
   const [picks, setPicks] = useState<AuctionPicks>({});
   const [choice, setChoice] = useState<Record<string, TeamId | "">>({});
   const [category, setCategory] = useState<Category>("all");
@@ -54,7 +54,7 @@ export function AuctionBoard({ pool }: { pool: Player[] }) {
 
   const teamSummary = useMemo(
     () =>
-      TEAMS.map((team) => {
+      teams.map((team) => {
         const bought = pool.filter((p) => picks[p.id]?.team === team.id);
         const spent = bought.reduce((sum, p) => sum + (picks[p.id]?.price ?? 0), 0);
         return {
@@ -66,7 +66,7 @@ export function AuctionBoard({ pool }: { pool: Player[] }) {
           slots: team.rosterSize + bought.length,
         };
       }),
-    [picks, pool]
+    [picks, pool, teams]
   );
 
   const visible = useMemo(
@@ -129,7 +129,7 @@ export function AuctionBoard({ pool }: { pool: Player[] }) {
     const teamId = choice[p.id];
     if (!teamId) return;
     setPicks((cur) => ({ ...cur, [p.id]: { team: teamId, price: p.price } }));
-    setFlash(`🔨 ${p.name} sold to ${TEAMS.find((t) => t.id === teamId)?.name} for ${fmtPrice(p.price)}`);
+    setFlash(`🔨 ${p.name} sold to ${teams.find((t) => t.id === teamId)?.name} for ${fmtPrice(p.price)}`);
   };
   const unsell = (id: string) => {
     setPicks((cur) => {
@@ -243,7 +243,7 @@ export function AuctionBoard({ pool }: { pool: Player[] }) {
               {list.map((p) => {
                 const pick = picks[p.id];
                 const selected = choice[p.id] ?? pick?.team ?? "";
-                const team = pick ? TEAMS.find((t) => t.id === pick.team) : undefined;
+                const team = pick ? teams.find((t) => t.id === pick.team) : undefined;
                 return (
                   <div key={p.id} className="flex flex-col gap-2 rounded-lg bg-white/[0.035] p-2.5">
                     <div className="flex items-center gap-2.5">
@@ -274,7 +274,7 @@ export function AuctionBoard({ pool }: { pool: Player[] }) {
                         className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/50 px-2 py-1.5 text-xs text-white/85 outline-none focus:border-white/35"
                         style={{ fontFamily: "var(--font-cond)" }}>
                         <option value="">Select franchise…</option>
-                        {TEAMS.map((t) => (
+                        {teams.map((t) => (
                           <option key={t.id} value={t.id}>
                             {t.short} · {t.name}
                           </option>
