@@ -621,6 +621,27 @@ const PlayerRow = memo(function PlayerRow({
 
 /* ==================================================================== */
 
+/* ==================================================================== */
+
+/** official franchise crest stored in team_assets (falls back to the local mark) */
+function Crest({ team }: { team: Team }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <TeamLogo team={team} size={64} />;
+  return (
+    <span className='grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white/10 ring-1 ring-white/20 backdrop-blur-sm'>
+      <img
+        src={`/api/team-card?team=${team.id}&kind=logo`}
+        alt=''
+        aria-hidden='true'
+        width={64}
+        height={64}
+        className='h-14 w-14 object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,.5)]'
+        onError={() => setFailed(true)}
+      />
+    </span>
+  );
+}
+
 export function TeamWorkspace({
   team,
   squad,
@@ -977,15 +998,23 @@ export function TeamWorkspace({
       {/* team header */}
       <div className='relative overflow-hidden rounded-2xl border border-white/10'>
         <div className='absolute inset-0 beams' />
+        {/* official franchise bg art (team_assets → /api/team-card) */}
+        <img
+          src={`/api/team-card?team=${team.id}&kind=bg`}
+          alt=''
+          aria-hidden='true'
+          className='absolute inset-0 h-full w-full object-cover'
+          onError={(e) => (e.currentTarget.style.display = "none")}
+        />
         <div
           className='absolute inset-0'
           style={{
-            background: `linear-gradient(120deg, ${team.c1}e6 0%, ${team.c1}99 45%, transparent 100%)`,
+            background: `linear-gradient(100deg, rgba(8,10,18,.88) 0%, rgba(8,10,18,.55) 45%, rgba(8,10,18,.22) 100%), linear-gradient(120deg, ${team.c1}66 0%, transparent 55%)`,
           }}
         />
         <div className='absolute inset-0 vignette' />
         <div className='relative flex flex-wrap items-center gap-4 p-5 sm:p-7'>
-          <TeamLogo team={team} size={64} />
+          <Crest team={team} />
           <div className='min-w-0'>
             <h1
               className='text-3xl font-bold uppercase leading-none tracking-wide sm:text-4xl'

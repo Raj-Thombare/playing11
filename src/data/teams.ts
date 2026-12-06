@@ -94,7 +94,7 @@ export interface Team {
   titleYears: number[];
   captain?: string;
   captainSince?: string;
-  captainNote: string;   // captaincy status as of 17 Nov 2026
+  captainNote: string;   // captaincy status + latest franchise note
   coach: string;
   payroll: number;       // crore — known contracted payroll for 2027
   purse: 130;
@@ -111,10 +111,11 @@ export const TEAMS: Team[] = [
     id: "MI", name: "Mumbai Indians", nameHi: "मुंबई इंडियंस", short: "MI", city: "Mumbai", venue: "Wankhede Stadium",
     c1: "#0a3b8f", c2: "#1f74d6", ink: "#ffd769",
     titles: 5, titleYears: [2013, 2015, 2017, 2019, 2020],
-    captainNote: "Hardik Pandya (captain 2024-26) traded to PBKS on Nov 11. New captain not yet announced — Rohit Sharma linked.",
+    captain: "Rohit Sharma", captainSince: "2027",
+    captainNote: "Rohit Sharma reappointed captain for IPL 2027 on Nov 27, 2026 — his first stint since 2023, taking over from Hardik Pandya (traded to PBKS).",
     coach: "Kieron Pollard",
     payroll: 99.75, purse: 130, rosterSize: 16, overseasCount: 6,
-    statusLine: "Retained 16 incl. Arshdeep (T); released Boult, Chahar & Markande. 9 slots (2 overseas) & ₹30.25 Cr for Goa — BCCI cut the purse ₹2.35 Cr on Nov 25 (retention-slot valuation). Captaincy pending.",
+    statusLine: "Retained 16 incl. Arshdeep (T); released Boult, Chahar & Markande. 9 slots (2 overseas) & ₹30.25 Cr for Goa — BCCI cut the purse ₹2.35 Cr on Nov 25 (retention-slot valuation). Rohit Sharma reinstated captain on Nov 27.",
   },
   {
     id: "CSK", name: "Chennai Super Kings", nameHi: "चेन्नई सुपर किंग्स", short: "CSK", city: "Chennai", venue: "M. A. Chidambaram Stadium",
