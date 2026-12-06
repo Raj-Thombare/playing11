@@ -176,6 +176,7 @@ const Slot = memo(function Slot({
   player,
   team,
   isCap,
+  isImpact,
   dragActive,
   onCaptain,
   onMove,
@@ -188,6 +189,7 @@ const Slot = memo(function Slot({
   player?: Player;
   team: Team;
   isCap: boolean;
+  isImpact?: boolean; // slot 12 = the Impact Player (outside the XI)
   dragActive: string | null; // id currently being dragged, if any
   onCaptain: (id: string) => void;
   onMove: (i: number, dir: -1 | 1) => void;
@@ -230,11 +232,20 @@ const Slot = memo(function Slot({
         className="flex items-center gap-3 rounded-lg border border-dashed px-3 py-2 transition-colors"
         style={{ borderColor: over ? team.c2 : "rgba(255,255,255,.15)", color: over ? "#fff" : "rgba(255,255,255,.35)", ...dropHighlight }}
       >
-        <span className="w-8 text-right text-xl font-bold" style={{ fontFamily: "var(--font-display)" }}>
+        <span
+          className="w-8 text-right text-xl font-bold"
+          style={{ fontFamily: "var(--font-display)", color: isImpact ? "#ffc75a" : undefined }}
+        >
           {n}
         </span>
         <span className="text-sm uppercase tracking-widest" style={{ fontFamily: "var(--font-cond)" }}>
-          {over ? "Drop to pick slot " + n : "Slot " + n + " — drop a player here"}
+          {over
+            ? isImpact
+              ? "Drop to set the Impact Player"
+              : "Drop to pick slot " + n
+            : isImpact
+              ? "Slot 12 — Impact Player (12th)"
+              : "Slot " + n + " — drop a player here"}
         </span>
       </div>
     );
@@ -256,13 +267,20 @@ const Slot = memo(function Slot({
       onDrop={handleDrop}
       className="flex items-center gap-3 rounded-lg px-3 py-2 transition-colors"
       style={{
-        background: over ? `${team.c1}33` : "rgba(255,255,255,.045)",
-        border: `1px solid ${over ? team.c2 : team.c2 + "33"}`,
+        background: over
+          ? `${team.c1}33`
+          : isImpact
+            ? "rgba(255,199,90,.05)"
+            : "rgba(255,255,255,.045)",
+        border: `1px solid ${over ? team.c2 : isImpact ? "#ffc75a55" : team.c2 + "33"}`,
         borderStyle: over ? "dashed" : "solid",
         cursor: "grab",
       }}
     >
-      <span className="w-8 text-right text-xl font-bold" style={{ fontFamily: "var(--font-display)", color: team.c2 }}>
+      <span
+        className="w-8 text-right text-xl font-bold"
+        style={{ fontFamily: "var(--font-display)", color: isImpact ? "#ffc75a" : team.c2 }}
+      >
         {n}
       </span>
       <PlayerPhoto player={player} c1={team.c1} c2={team.c2} ink={team.ink} size={38} />
@@ -273,26 +291,43 @@ const Slot = memo(function Slot({
           </span>
           {player.overseas && <span className="text-[10px] text-sky-300">✈</span>}
           {isCap && <span title="Captain">★</span>}
+          {isImpact && (
+            <span
+              className="chip"
+              style={{ color: "#ffc75a", borderColor: "rgba(255,199,90,.4)", fontSize: "0.66rem" }}
+              title="Impact Player — 12th man, outside the starting XI"
+            >
+              IMPACT
+            </span>
+          )}
         </div>
         <div className="text-[10px] uppercase tracking-wider text-white/45">
           {ROLE_LABEL[player.role]} · {fmtPrice(player.price)}
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-1">
+        {!isImpact && (
+          <>
+            <button
+              onClick={() => onCaptain(player.id)}
+              title="Set as captain"
+              className={`h-11 w-11 rounded ${isCap ? "text-amber-300" : "text-white/35 hover:text-white"}`}
+            >
+              ★
+            </button>
+            <button onClick={() => onMove(i, -1)} title="Move up / swap with slot above" className="h-11 w-11 rounded text-white/40 hover:text-white">
+              ↑
+            </button>
+            <button onClick={() => onMove(i, 1)} title="Move down / swap with slot below" className="h-11 w-11 rounded text-white/40 hover:text-white">
+              ↓
+            </button>
+          </>
+        )}
         <button
-          onClick={() => onCaptain(player.id)}
-          title="Set as captain"
-          className={`h-11 w-11 rounded ${isCap ? "text-amber-300" : "text-white/35 hover:text-white"}`}
+          onClick={() => onRemove(player.id)}
+          title={isImpact ? "Clear the Impact Player" : "Remove from XI (or drag back to the squad)"}
+          className="h-11 w-11 rounded text-red-300/70 hover:text-red-300"
         >
-          ★
-        </button>
-        <button onClick={() => onMove(i, -1)} title="Move up / swap with slot above" className="h-11 w-11 rounded text-white/40 hover:text-white">
-          ↑
-        </button>
-        <button onClick={() => onMove(i, 1)} title="Move down / swap with slot below" className="h-11 w-11 rounded text-white/40 hover:text-white">
-          ↓
-        </button>
-        <button onClick={() => onRemove(player.id)} title="Remove from XI (or drag back to the squad)" className="h-11 w-11 rounded text-red-300/70 hover:text-red-300">
           ✕
         </button>
       </div>
@@ -335,7 +370,7 @@ const XIChip = memo(function XIChip({
   }
 
   const isImpact = !!impact;
-  const badge = isImpact ? '⚡' : isCap ? '★' : undefined;
+  const badge = isImpact ? '12' : isCap ? '★' : undefined;
   const badgeBg = isImpact ? '#ffc75a' : '#f59e0b';
 
   return (
@@ -357,7 +392,7 @@ const XIChip = memo(function XIChip({
           <PlayerPhoto player={player} c1={team.c1} c2={team.c2} ink={team.ink} size={40} ring={false} />
           {badge && (
             <span
-              className='absolute -right-1 -top-1 w-3.5 h-3.5 rounded-full flex items-center justify-center text-[8px] font-bold text-black'
+              className={'absolute -right-1 -top-1 h-3.5 rounded-full flex items-center justify-center text-[8px] font-bold text-black ' + (isImpact ? 'min-w-[18px] px-1' : 'w-3.5')}
               style={{ fontFamily: "var(--font-cond)", background: badgeBg }}
             >
               {badge}
@@ -365,120 +400,13 @@ const XIChip = memo(function XIChip({
           )}
         </>
       ) : (
-        <span className='text-[10px] font-bold text-white/30' style={{ fontFamily: "var(--font-display)" }}>
-          {isImpact ? '⚡' : n}
+        <span
+          className={'text-[10px] font-bold ' + (isImpact ? 'text-[#ffc75a]' : 'text-white/30')}
+          style={{ fontFamily: "var(--font-display)" }}
+        >
+          {isImpact ? '12' : n}
         </span>
       )}
-    </div>
-  );
-});
-
-const ImpactSlot = memo(function ImpactSlot({
-  player,
-  team,
-  dragActive,
-  onSet,
-  onDragStart,
-  onDragEnd,
-}: {
-  player?: Player;
-  team: Team;
-  dragActive: string | null;
-  onSet: (id: string | null) => void;
-  onDragStart: (payload: DragPayload) => void;
-  onDragEnd: () => void;
-}) {
-  const [over, setOver] = useState(false);
-
-  const handleDragOver = (e: React.DragEvent) => {
-    if (!dragActive) return;
-    e.preventDefault();
-    e.dataTransfer.dropEffect = "move";
-    if (!over) setOver(true);
-  };
-  const handleDragLeave = (e: React.DragEvent) => {
-    if (e.currentTarget.contains(e.relatedTarget as Node)) return;
-    setOver(false);
-  };
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setOver(false);
-    const d = readPayload(e);
-    if (d) onSet(d.id);
-  };
-
-  return (
-    <div
-      data-drop-impact=''
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
-      onDrop={handleDrop}
-      className='mt-2 rounded-lg border border-dashed p-2 transition-colors'
-      style={{
-        borderColor: over
-          ? team.c2
-          : player
-            ? `${team.c2}77`
-            : "rgba(255,255,255,.18)",
-        background: over
-          ? `${team.c1}33`
-          : player
-            ? "rgba(255,200,60,.06)"
-            : "rgba(255,255,255,.02)",
-      }}>
-      <div className='flex items-center gap-2'>
-        {player ? (
-          <>
-            <span
-              draggable
-              data-drag-id={player.id}
-              data-drag-from='slot'
-              onDragStart={(e) => {
-                startDrag(e, { id: player.id, from: "slot" });
-                onDragStart({ id: player.id, from: "slot" });
-              }}
-              onDragEnd={onDragEnd}
-              className='shrink-0 cursor-grab'
-              title='Drag into any XI slot to promote'>
-              <PlayerPhoto
-                player={player}
-                c1={team.c1}
-                c2={team.c2}
-                ink={team.ink}
-                size={38}
-              />
-            </span>
-            <div className='min-w-0 flex-1'>
-              <div
-                className='truncate text-sm font-semibold uppercase tracking-wide'
-                style={{ fontFamily: "var(--font-cond)" }}>
-                {player.name}
-              </div>
-              <div
-                className='text-[10px] uppercase tracking-wider text-white/45'
-                style={{ fontFamily: "var(--font-cond)" }}>
-                {ROLE_LABEL[player.role]} · {fmtPrice(player.price)}
-              </div>
-            </div>
-          </>
-        ) : (
-          <span
-            className='text-sm text-white/40'
-            style={{ fontFamily: "var(--font-cond)" }}>
-            {over
-              ? "Drop to set impact player"
-              : "Drag a player here to set impact"}
-          </span>
-        )}
-        {player && (
-          <button
-            onClick={() => onSet(null)}
-            title='Clear impact player'
-            className='ml-auto h-11 w-11 shrink-0 rounded-full text-sm text-red-300/70 hover:bg-red-400/10 hover:text-red-300'>
-            ✕
-          </button>
-        )}
-      </div>
     </div>
   );
 });
@@ -489,6 +417,8 @@ const PlayerRow = memo(function PlayerRow({
   inXI,
   slotNo,
   blocked,
+  impactFull,
+  isImpact,
   ovFull,
   locked,
   dragActive,
@@ -502,6 +432,8 @@ const PlayerRow = memo(function PlayerRow({
   inXI: boolean;
   slotNo: number | null; // 1-based slot when in the XI
   blocked: boolean; // XI already full
+  impactFull: boolean; // XI + impact (12) both filled — no more picks
+  isImpact: boolean; // this player is the 12th (Impact) pick
   ovFull: boolean; // overseas cap reached in current XI
   locked: boolean; // injured / released — cannot be picked
   dragActive: string | null;
@@ -511,19 +443,23 @@ const PlayerRow = memo(function PlayerRow({
   onDragEnd: () => void;
 }) {
   const [over, setOver] = useState(false);
-  // XI full (blocked) → still tappable so the player can be set as the 12th impact
-  const disabled = !inXI && (locked || (!blocked && ovFull && p.overseas));
-  const title = inXI
-    ? "Remove from XI (slot " + slotNo + ") — or drag into any free slot"
-    : locked
-      ? p.status === "injured"
-        ? "Injured — contract held, unavailable for the XI"
-        : "Released — no longer on the roster"
-      : blocked
-        ? "XI is full — tap to set as Impact Player (12th)"
-        : ovFull && p.overseas
-          ? "Overseas cap (4) reached in XI"
-          : "Add to XI";
+  // the impact row stays tappable (tap again to clear) even when 12 = full
+  const disabled = !inXI && !isImpact && (locked || impactFull || (!blocked && ovFull && p.overseas));
+  const title = isImpact
+    ? "Impact Player (12th) — tap to clear"
+    : inXI
+      ? "Remove from XI (slot " + slotNo + ") — or drag into any free slot"
+      : locked
+        ? p.status === "injured"
+          ? "Injured — contract held, unavailable for the XI"
+          : "Released — no longer on the roster"
+        : impactFull
+          ? "XI and Impact (12) are full — remove one first"
+          : blocked
+            ? "XI is full — tap to set as Impact Player (12th)"
+            : ovFull && p.overseas
+              ? "Overseas cap (4) reached in XI"
+              : "Add to XI";
 
   const handleDragOver = (e: React.DragEvent) => {
     if (!dragActive || dragActive === p.id) return;
@@ -556,16 +492,24 @@ const PlayerRow = memo(function PlayerRow({
       onDrop={handleDrop}
       className="flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors"
       style={{
-        background: over ? "rgba(255,107,107,.12)" : inXI ? `${team.c1}26` : "rgba(255,255,255,.03)",
+        background: over
+          ? "rgba(255,107,107,.12)"
+          : inXI
+            ? `${team.c1}26`
+            : isImpact
+              ? "rgba(255,199,90,.07)"
+              : "rgba(255,255,255,.03)",
         boxShadow: over
           ? "inset 0 0 0 1px rgba(255,107,107,.5)"
           : inXI
             ? `inset 0 0 0 1px ${team.c2}66`
-            : undefined,
-        opacity: locked ? 0.55 : blocked && !inXI && !p.retired ? 0.75 : 1,
+            : isImpact
+              ? "inset 0 0 0 1px rgba(255,199,90,.35)"
+              : undefined,
+        opacity: locked ? 0.55 : blocked && !inXI && !isImpact && !p.retired ? 0.75 : 1,
         cursor: locked || p.retired ? "not-allowed" : "grab",
       }}
-      title={locked || p.retired ? undefined : "Drag into any slot 1–11"}
+      title={locked || p.retired ? undefined : "Drag into any slot 1–11, or slot 12 for the Impact Player"}
     >
       <span
         data-drag-id={locked || p.retired ? undefined : p.id}
@@ -583,6 +527,15 @@ const PlayerRow = memo(function PlayerRow({
           {inXI && slotNo && (
             <span className="chip hidden sm:inline-flex" style={{ color: team.c2, borderColor: `${team.c2}55`, fontSize: "0.68rem" }}>
               slot {slotNo}
+            </span>
+          )}
+          {isImpact && (
+            <span
+              className="chip"
+              style={{ color: "#ffc75a", borderColor: "rgba(255,199,90,.4)", fontSize: "0.68rem" }}
+              title="Impact Player — 12th man, outside the starting XI"
+            >
+              impact 12
             </span>
           )}
           {p.releaseWatch && (
@@ -609,11 +562,13 @@ const PlayerRow = memo(function PlayerRow({
         className={`h-11 w-11 shrink-0 rounded-full border text-sm font-bold transition-colors ${
           inXI
             ? "border-red-400/40 text-red-300 hover:bg-red-400/10"
-            : "border-white/25 text-white/80 enabled:hover:bg-white/10 disabled:cursor-not-allowed"
+            : isImpact
+              ? "border-amber-300/50 text-[#ffc75a] hover:bg-amber-300/10"
+              : "border-white/25 text-white/80 enabled:hover:bg-white/10 disabled:cursor-not-allowed"
         }`}
         title={title}
       >
-        {inXI ? "−" : "+"}
+        {inXI ? "−" : isImpact ? "12" : "+"}
       </button>
     </div>
   );
@@ -740,7 +695,9 @@ export function TeamWorkspace({
         return;
       }
       const im = localStorage.getItem(`iplxi:impact:${team.id}`);
-      const impactFromStore = im && byId.has(im) ? im : null;
+      const imp = im ? byId.get(im) : undefined;
+      const impactFromStore =
+        imp && !imp.retired && imp.status !== "injured" && imp.status !== "released" ? imp.id : null;
       if (impactFromStore) setImpactId(impactFromStore);
 
       const s = localStorage.getItem(`iplxi:sel:${team.id}`);
@@ -834,21 +791,35 @@ export function TeamWorkspace({
   const onDragStart = useCallback((payload: DragPayload) => setDragId(payload.id), []);
   const onDragEnd = useCallback(() => setDragId(null), []);
 
-  /** set / clear the Impact Player — a promoted impact player leaves the XI */
+  /** set / clear the 12th (Impact) player — he sits outside the starting XI */
   const setImpact = useCallback((id: string | null) => {
     setSaved(false);
     setImpactId(id);
-    if (id) setSlots((cur) => (cur.includes(id) ? cur.map((x) => (x === id ? null : x)) : cur));
+    if (id) {
+      setSlots((cur) => (cur.includes(id) ? cur.map((x) => (x === id ? null : x)) : cur));
+      setCaptainId((cur) => (cur === id ? null : cur)); // captain must start in the XI
+    }
   }, []);
 
-  /** drop a dragged player onto slot idx (from a slot or the pool) */
+  /** drop a dragged player onto slot idx (from a slot or the pool);
+      idx 11 is the 12th (Impact) slot and follows the same fill rules */
   const dropPlace = useCallback(
     (idx: number, id: string) => {
       setSaved(false);
+      if (idx === 11) {
+        // all 12 filled → only an XI player may move into the impact slot
+        if (impactPlayer && id !== impactPlayer.id && !slots.includes(id)) return;
+        setImpact(id);
+        return;
+      }
+      // XI full → a fresh pool pick may only land on slot 12 (impact);
+      // chosen players can still reshuffle/swap, and the impact player can
+      // substitute into the XI (the displaced man returns to the pool)
+      if (slots.every(Boolean) && !slots.includes(id) && id !== impactId) return;
       if (id === impactId) setImpactId(null);
       setSlots((cur) => computePlace(cur, idx, id, byId) ?? cur);
     },
-    [byId, impactId]
+    [byId, impactId, impactPlayer, slots, setImpact]
   );
 
   /** "＋" on a pool row → first empty slot; when the XI is full, sets the 12th impact player */
@@ -857,9 +828,9 @@ export function TeamWorkspace({
       setSaved(false);
       const p = byId.get(id);
       if (!p || p.retired || p.status === "injured" || p.status === "released") return;
-      // acts as "−" for XI players
+      // acts as "−" for XI players (null the slot — never shrink the array)
       if (slots.includes(id)) {
-        setSlots((cur) => cur.filter((x) => x !== id));
+        setSlots((cur) => cur.map((x) => (x === id ? null : x)));
         return;
       }
       // already the impact player → clear impact
@@ -869,7 +840,8 @@ export function TeamWorkspace({
       }
       const emptyIdx = slots.indexOf(null);
       if (emptyIdx === -1) {
-        // XI full → set as the 12th impact player
+        // XI full → only an empty impact slot accepts a new pick (12 = all full)
+        if (impactPlayer) return;
         setImpactId(id);
         return;
       }
@@ -881,19 +853,20 @@ export function TeamWorkspace({
         return legalXI(next, byId) ? next : cur;
       });
     },
-    [byId, slots, impactId]
+    [byId, slots, impactId, impactPlayer]
   );
 
-  /** ✕ on a slot, or dropping a player back onto the squad */
+  /** ✕ on a slot (incl. slot 12), or dropping a player back onto the squad */
   const removeFromXI = useCallback((id: string) => {
     setSaved(false);
     setSlots((cur) => (cur.includes(id) ? cur.map((x) => (x === id ? null : x)) : cur));
+    setImpactId((cur) => (cur === id ? null : cur));
   }, []);
 
   const move = useCallback((i: number, dir: -1 | 1) => {
     setSlots((cur) => {
       const j = i + dir;
-      if (j < 0 || j > 10) return cur;
+      if (i > 10 || j < 0 || j > 10) return cur; // slot 12 (impact) never moves
       const next = [...cur];
       const a = next[i];
       next[i] = next[j];
@@ -952,13 +925,15 @@ export function TeamWorkspace({
         removeFromXI(payload.id);
         return;
       }
-      // drop on the impact card
+      // drop on slot 12 / the impact chip
       const impact = el.closest("[data-drop-impact]") as HTMLElement | null;
       if (impact) {
+        // all 12 filled → a fresh pool pick can't replace the impact player
+        if (payload.from === "pool" && impactPlayer && payload.id !== impactPlayer.id && !slots.includes(payload.id)) return;
         setImpact(payload.id);
       }
     },
-    [dropPlace, removeFromXI, setImpact]
+    [dropPlace, removeFromXI, setImpact, impactPlayer, slots]
   );
 
   const runAI = () => {
@@ -1148,8 +1123,8 @@ export function TeamWorkspace({
               <p
                 className='mt-2 text-[11px] uppercase tracking-widest text-white/35'
                 style={{ fontFamily: "var(--font-cond)" }}>
-                Drag any player into slots 1–11 or the ⚡ Impact card — or drop
-                him back here to remove
+                Drag any player into slots 1–11 (slot 12 = Impact
+                Player) — or drop him back here to remove
               </p>
               <div data-drop-pool className='mt-3 space-y-4 pr-1'>
                 {grouped.map((g) => (
@@ -1170,6 +1145,8 @@ export function TeamWorkspace({
                           inXI={slots.includes(p.id)}
                           slotNo={slots.indexOf(p.id) + 1}
                           blocked={picked >= 11}
+                          impactFull={picked >= 11 && !!impactPlayer}
+                          isImpact={!!impactPlayer && p.id === impactPlayer.id}
                           ovFull={st.overseas >= OVERSEAS_CAP}
                           locked={
                             p.status === "injured" || p.status === "released"
@@ -1215,24 +1192,31 @@ export function TeamWorkspace({
                     color: team.ink,
                     borderColor: "transparent",
                   }}>
-                  {picked}/11
+                  {picked}/11{impactPlayer ? " · ⚡12" : ""}
                 </span>
               </div>
               <p
                 className='mt-2 hidden sm:block px-1 text-[11px] uppercase tracking-widest text-white/35'
                 style={{ fontFamily: "var(--font-cond)" }}>
                 Drag between slots to reorder · drop a player on a filled slot
-                to swap · use the ⚡ Impact card for the 12th
+                to swap · slot 12 is the Impact Player
               </p>
-              {/* Desktop: vertical slot list (hidden on mobile) */}
+              {/* Desktop: vertical slot list — slots 1–11 + slot 12 (Impact) */}
               <div className='mt-2 space-y-1.5 hidden sm:block'>
-                {Array.from({ length: 11 }, (_, i) => (
+                {Array.from({ length: 12 }, (_, i) => (
                   <Slot
                     key={i}
                     n={i + 1}
-                    player={slots[i] ? byId.get(slots[i] as string) : undefined}
+                    isImpact={i === 11}
+                    player={
+                      i === 11
+                        ? impactPlayer
+                        : slots[i]
+                          ? byId.get(slots[i] as string)
+                          : undefined
+                    }
                     team={team}
-                    isCap={!!slots[i] && slots[i] === captainId}
+                    isCap={i !== 11 && !!slots[i] && slots[i] === captainId}
                     dragActive={dragId}
                     onCaptain={setCaptainId}
                     onMove={move}
@@ -1242,18 +1226,6 @@ export function TeamWorkspace({
                     onDragEnd={onDragEnd}
                   />
                 ))}
-              </div>
-
-              {/* Desktop impact slot (hidden on mobile — chip row is in the fixed bottom bar) */}
-              <div className='hidden sm:block'>
-                <ImpactSlot
-                  player={impactPlayer}
-                  team={team}
-                  dragActive={dragId}
-                  onSet={setImpact}
-                  onDragStart={onDragStart}
-                  onDragEnd={onDragEnd}
-                />
               </div>
               {/* Desktop validation strips (hidden on mobile — moved to fixed bottom bar) */}
               <div className='hidden sm:block mt-3'>
@@ -1798,7 +1770,7 @@ export function TeamWorkspace({
               className='text-lg font-bold uppercase tracking-widest text-white'
               style={{ fontFamily: "var(--font-display)" }}>
               Playing XI{' '}
-              <span style={{ color: '#f59e0b' }}>{picked}/11</span>
+              <span style={{ color: '#f59e0b' }}>{picked}/11{impactPlayer ? " · ⚡12" : ""}</span>
             </span>
             <button
               onClick={() => picked > 0 && setOnAir(true)}
@@ -1845,6 +1817,7 @@ export function TeamWorkspace({
               ))}
               <XIChip
                 key='impact'
+                n={12}
                 player={impactPlayer}
                 team={team}
                 impact
