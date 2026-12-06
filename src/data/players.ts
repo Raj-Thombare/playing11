@@ -242,7 +242,7 @@ export const PLAYERS: Player[] = [
   P("Yuzvendra Chahal", "PBKS", "SPIN", "India", 18, "retained", { m: 166, runs: 60, wkts: 227, avg: 0, sr: 0, econ: 7.7 }),
   P("Hardik Pandya", "PBKS", "AR", "India", 18, "trade-in", { m: 148, runs: 2520, wkts: 72, avg: 27, sr: 145, econ: 9.2 }, { note: "Traded from MI, 11 Nov 2026 (₹18 Cr revised)", prevTeam: "MI" }),
   P("Marcus Stoinis", "PBKS", "AR", "Australia", 11, "retained", { m: 106, runs: 1520, wkts: 46, avg: 24, sr: 141, econ: 9.0 }),
-  P("Marco Jansen", "PBKS", "AR", "South Africa", 7, "retained", { m: 51, runs: 310, wkts: 53, avg: 15, sr: 130, econ: 9.0 }),
+  P("Marco Jansen", "PBKS", "AR", "South Africa", 7, "retired", { m: 51, runs: 310, wkts: 53, avg: 15, sr: 130, econ: 9.0 }, { note: "Retained by PBKS at ₹7 Cr, then retired from IPL cricket on 30 Nov 2026 — ₹7 Cr refund to PBKS pending BCCI decision", retired: true }),
   P("Shashank Singh", "PBKS", "BAT", "India", 5.5, "retained", { m: 46, runs: 920, wkts: 0, avg: 30, sr: 167 }),
   P("Ben Dwarshuis", "PBKS", "PACE", "Australia", 4.4, "retained", { m: 6, runs: 20, wkts: 7, avg: 0, sr: 0, econ: 9.0 }),
   P("Nehal Wadhera", "PBKS", "AR", "India", 0.3, "released", { m: 31, runs: 560, wkts: 0, avg: 26, sr: 141 }, { capped: false, onAuctionList: true, set: 7, setCode: "UAL1" }),

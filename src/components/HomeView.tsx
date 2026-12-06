@@ -312,6 +312,12 @@ export function HomeView({
             </div>
             <ul className='mt-3 space-y-2 text-sm text-white/60'>
               <li>
+                • <b className='text-white/85'>Marco Jansen (PBKS)</b> retired
+                from IPL cricket on 30 Nov despite a ₹7 Cr retention — the BCCI
+                must rule on Punjab&apos;s refund (₹17.60 → ₹24.60 Cr) and a
+                possible two-year auction ban.
+              </li>
+              <li>
                 • <b className='text-white/85'>Ajinkya Rahane (KKR)</b> retired
                 from IPL cricket in July 2026 — KKR&apos;s next captain is
                 pending.
@@ -326,8 +332,10 @@ export function HomeView({
                 LSG must appoint a new captain (Pooran the front-runner).
               </li>
               <li>
-                • CSK (27 fit / 25, 10/8 OV) and SRH (26/25) must make mandatory
-                cuts by 17 Nov; KKR hold the biggest purse (~₹43 Cr).
+                • Mini-auction purse table:{" "}
+                <b className='text-white/85'>LSG ₹47.45 Cr</b> biggest, KKR
+                ₹41.65 Cr next; MI trimmed to ₹30.25 Cr on 25 Nov. All 10
+                squads are set after the 17 Nov retention deadline.
               </li>
               <li>
                 • <b className='text-white/85'>Injured core stays contracted</b>{" "}

@@ -113,8 +113,8 @@ export const TEAMS: Team[] = [
     titles: 5, titleYears: [2013, 2015, 2017, 2019, 2020],
     captainNote: "Hardik Pandya (captain 2024-26) traded to PBKS on Nov 11. New captain not yet announced — Rohit Sharma linked.",
     coach: "Kieron Pollard",
-    payroll: 97.4, purse: 130, rosterSize: 16, overseasCount: 6,
-    statusLine: "Retained 16 incl. Arshdeep (T); released Boult, Chahar & Markande. 9 slots & ₹32.60 Cr for Goa. Captaincy pending.",
+    payroll: 99.75, purse: 130, rosterSize: 16, overseasCount: 6,
+    statusLine: "Retained 16 incl. Arshdeep (T); released Boult, Chahar & Markande. 9 slots (2 overseas) & ₹30.25 Cr for Goa — BCCI cut the purse ₹2.35 Cr on Nov 25 (retention-slot valuation). Captaincy pending.",
   },
   {
     id: "CSK", name: "Chennai Super Kings", nameHi: "चेन्नई सुपर किंग्स", short: "CSK", city: "Chennai", venue: "M. A. Chidambaram Stadium",
@@ -162,8 +162,8 @@ export const TEAMS: Team[] = [
     captain: "Shreyas Iyer", captainSince: "2025",
     captainNote: "Iyer stays captain. 2025 finalists; 2026 runners-up again under Ricky Ponting.",
     coach: "Ricky Ponting",
-    payroll: 112.4, purse: 130, rosterSize: 19, overseasCount: 6,
-    statusLine: "Landed Hardik Pandya (₹18 Cr) on Nov 11, then retained 19; released Ferguson, Owen & Wadhera. ₹18.60 Cr for Goa.",
+    payroll: 105.4, purse: 130, rosterSize: 18, overseasCount: 5,
+    statusLine: "Landed Hardik (₹18 Cr) then retained 19 — Marco Jansen retired from IPL (Nov 30), squad now 18. Swapped Gurnoor Brar to GT for Shedge. ₹24.60 Cr for Goa (incl. ₹7 Cr Jansen refund pending BCCI).",
   },
   {
     id: "RR", name: "Rajasthan Royals", nameHi: "राजस्थान रॉयल्स", short: "RR", city: "Jaipur", venue: "Sawai Mansingh Stadium",
@@ -193,7 +193,7 @@ export const TEAMS: Team[] = [
     captainNote: "Gill continues. GT lost the 2026 final to RCB by five wickets.",
     coach: "Ashish Nehra",
     payroll: 120.25, purse: 130, rosterSize: 22, overseasCount: 6,
-    statusLine: "Traded in Harshal Patel (₹4 Cr) from SRH; retained a league-high 22. Smallest purse left — ₹8.75 Cr for Goa.",
+    statusLine: "Traded in Harshal Patel (₹4 Cr) from SRH and Gurnoor Brar for Shedge with PBKS; retained a league-high 22. Smallest purse left — ₹9.75 Cr for Goa.",
   },
   {
     id: "LSG", name: "Lucknow Super Giants", nameHi: "लखनऊ सुपर जायंट्स", short: "LSG", city: "Lucknow", venue: "Ekana Cricket Stadium",
