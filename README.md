@@ -6,7 +6,10 @@ A Next.js app for building every IPL franchise's **Playing XI** under official p
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000
+npm run migrate       # one-time: create the Neon schema
+npm run seed          # load teams/players/trades from src/data
+npm run seed:cards    # fetch the official iplt20.com franchise-card artwork into the DB
+npm run dev           # http://localhost:3000
 ```
 
 Production:
@@ -34,6 +37,9 @@ npx next start -p 3100   # port 3000 is often taken by another app
   plus captaincy status for all 10 teams. Earlier windows (e.g. Samson↔Jadeja, 2025) are roster history, not listed trades.
 - XIs auto-save per team in `localStorage` as a **sparse slot array** (`iplxi:sel:{team}` = 11 entries with `null`s for
   empty slots, so a single pick can live in slot 7) plus `iplxi:cap:{team}` for the captain.
+- **Choose your franchise** — the home grid mirrors the official iplt20.com team cards (team bg art + crest + wave +
+  coloured name bar). The three SVGs per team live in the Neon `team_assets` table, served by `/api/team-card`; refresh
+  them with `npm run seed:cards`.
 
 ## Data model (`src/data/teams.ts` → `Status`)
 

@@ -114,6 +114,20 @@ create table if not exists season_context (
   value text not null
 );
 
+-- official iplt20.com team-card artwork: the three SVGs per team (desktop
+-- bg, mobile bg, logo) stored as markup + the name-bar theme. Seeded by
+-- scripts/seed-team-cards.ts, served by /api/team-card.
+create table if not exists team_assets (
+  team_id    text primary key references teams(id) on delete cascade,
+  bar        text not null,
+  ink        text not null,
+  bg_desktop text not null,
+  bg_mobile  text not null,
+  logo       text not null,
+  source     text not null default 'iplt20.com',
+  fetched_at timestamptz not null default now()
+);
+
 -- photo records: where a player's headshot lives + whether it was verified.
 -- image bytes stay on the iplt20.com CDN; /api/photo resolves through this
 -- table first and only scrapes (then writes) when the row is missing/stale.

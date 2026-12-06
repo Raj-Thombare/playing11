@@ -281,3 +281,60 @@ export async function upsertPhoto(
     [id, row.official ?? null, row.wikipedia ?? null, row.status]
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* team-card artwork — official iplt20.com SVGs stored in the DB       */
+/* ------------------------------------------------------------------ */
+
+export interface TeamAssetRow {
+  bar: string;
+  ink: string;
+  bgDesktop: string;
+  bgMobile: string;
+  logo: string;
+  fetchedAt: Date;
+}
+
+export async function getTeamAsset(teamId: string): Promise<TeamAssetRow | undefined> {
+  const r = await one<{
+    bar: string;
+    ink: string;
+    bg_desktop: string;
+    bg_mobile: string;
+    logo: string;
+    fetchedAt: Date;
+  }>(
+    `select bar, ink, bg_desktop, bg_mobile, logo, fetched_at as "fetchedAt"
+       from team_assets where team_id = $1`,
+    [teamId]
+  );
+  if (!r) return undefined;
+  return {
+    bar: r.bar,
+    ink: r.ink,
+    bgDesktop: r.bg_desktop,
+    bgMobile: r.bg_mobile,
+    logo: r.logo,
+    fetchedAt: r.fetchedAt,
+  };
+}
+
+/** store (or refresh) one team's card artwork — scripts/seed-team-cards.ts */
+export async function upsertTeamAsset(
+  teamId: string,
+  row: { bar: string; ink: string; bgDesktop: string; bgMobile: string; logo: string; source?: string }
+): Promise<void> {
+  await query(
+    `insert into team_assets (team_id, bar, ink, bg_desktop, bg_mobile, logo, source, fetched_at)
+     values ($1, $2, $3, $4, $5, $6, $7, now())
+     on conflict (team_id) do update
+       set bar = excluded.bar,
+           ink = excluded.ink,
+           bg_desktop = excluded.bg_desktop,
+           bg_mobile = excluded.bg_mobile,
+           logo = excluded.logo,
+           source = excluded.source,
+           fetched_at = now()`,
+    [teamId, row.bar, row.ink, row.bgDesktop, row.bgMobile, row.logo, row.source ?? "iplt20.com"]
+  );
+}

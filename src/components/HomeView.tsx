@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Player, Team, Trade } from "@/data/teams";
-import { TeamLogo } from "@/components/TeamLogo";
+import { TEAM_CARD, CARD_WAVE_PATH } from "@/data/teamCard";
 import { fmtPrice } from "@/lib/xi";
 
 /* Client shell for the home page — the server page (src/app/page.tsx) reads
@@ -190,20 +190,70 @@ export function HomeView({
             );
             const injured = squad.filter((p) => p.status === "injured").length;
             const ov = squad.filter((p) => p.overseas).length;
+            const theme = TEAM_CARD[team.id];
+            const bar = theme?.bar ?? team.c1;
+            const ink = theme?.ink ?? "#ffffff";
             return (
               <Link
                 key={team.id}
                 href={`/team/${team.id}`}
-                className='anim-up group relative overflow-hidden rounded-2xl border border-white/10 p-4 transition-transform hover:-translate-y-1'
+                className='anim-up group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 transition-transform hover:-translate-y-1'
                 style={{
                   animationDelay: `${i * 0.05}s`,
-                  background: `linear-gradient(160deg, ${team.c1}cc 0%, ${team.c1}55 40%, rgba(10,12,20,.9) 100%)`,
-                  boxShadow: `0 20px 50px -30px ${team.c1}`,
+                  boxShadow: `0 20px 50px -30px ${bar}`,
                 }}>
-                <div className='absolute inset-0 grain opacity-60' />
-                <div className='relative'>
-                  <div className='flex items-start justify-between'>
-                    <TeamLogo team={team} size={52} />
+                {/* official iplt20-style card art: bg + centered logo + wave */}
+                <div
+                  className='relative aspect-[181/120] w-full overflow-hidden lg:aspect-[332/152]'
+                  style={{ backgroundColor: `color-mix(in srgb, ${bar} 70%, transparent)` }}>
+                  <img
+                    src={`/api/team-card?team=${team.id}&kind=bg`}
+                    alt=''
+                    loading='lazy'
+                    className='absolute inset-0 hidden h-full w-full object-cover lg:block'
+                    onError={(e) => (e.currentTarget.style.display = "none")}
+                  />
+                  <img
+                    src={`/api/team-card?team=${team.id}&kind=bgm`}
+                    alt=''
+                    loading='lazy'
+                    className='absolute inset-0 block h-full w-full object-cover lg:hidden'
+                    onError={(e) => (e.currentTarget.style.display = "none")}
+                  />
+                  <img
+                    src={`/api/team-card?team=${team.id}&kind=logo`}
+                    alt=''
+                    width={240}
+                    height={240}
+                    loading='lazy'
+                    className='absolute inset-0 m-auto h-24 w-24 object-contain lg:h-28 lg:w-28'
+                    onError={(e) => (e.currentTarget.style.display = "none")}
+                  />
+                  <svg
+                    className='absolute bottom-0 left-0 w-full translate-y-px'
+                    viewBox='0 0 332 30'
+                    preserveAspectRatio='none'
+                    aria-hidden='true'>
+                    <path d={CARD_WAVE_PATH} fill={bar} />
+                  </svg>
+                </div>
+                {/* name bar */}
+                <div
+                  className='flex items-center justify-center px-3 pb-3 pt-1 text-center'
+                  style={{ backgroundColor: bar, color: ink }}>
+                  <span
+                    className='text-[13px] font-bold uppercase tracking-wide lg:text-[15px]'
+                    style={{ fontFamily: "var(--font-display)" }}>
+                    {team.name}
+                  </span>
+                </div>
+                <div className='flex flex-1 flex-col gap-2 bg-[#0a0c17] p-3'>
+                  <div className='flex items-center justify-between'>
+                    <span
+                      className='text-[10px] uppercase tracking-[0.2em] text-white/45'
+                      style={{ fontFamily: "var(--font-cond)" }}>
+                      {team.city}
+                    </span>
                     {team.titles > 0 && (
                       <span
                         className='chip'
@@ -216,20 +266,7 @@ export function HomeView({
                       </span>
                     )}
                   </div>
-                  <div
-                    className='mt-3 text-lg font-bold uppercase leading-tight'
-                    style={{
-                      fontFamily: "var(--font-display)",
-                      color: "#fff",
-                    }}>
-                    {team.name}
-                  </div>
-                  <div
-                    className='text-[11px] uppercase tracking-[0.2em]'
-                    style={{ fontFamily: "var(--font-cond)", color: team.ink }}>
-                    {team.city}
-                  </div>
-                  <div className='mt-3 space-y-1 text-xs text-white/75'>
+                  <div className='space-y-1 text-xs text-white/75'>
                     <div className='flex justify-between'>
                       <span className='text-white/50'>Captain</span>
                       <span className='font-semibold'>
@@ -247,7 +284,7 @@ export function HomeView({
                       <span>{fmtPrice(Math.max(0, 130 - team.payroll))}</span>
                     </div>
                   </div>
-                  <div className='mt-3 flex flex-wrap gap-1'>
+                  <div className='mt-auto flex flex-wrap gap-1'>
                     {injured > 0 && (
                       <span
                         className='chip'
