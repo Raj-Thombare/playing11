@@ -60,6 +60,43 @@ All players live in `src/data/players.ts` using the `P(name, team, role, country
 - **Add a trade**: append to `TRADES` in `src/data/teams.ts`, and flip the two players' `team`/`status` in `players.ts`.
   Only trades from the current (2027) window belong in `TRADES` — older windows stay as roster history on the player.
 
+### Automatic trade sync (no hand-editing needed)
+
+Trades detected by `scripts/sync-trades.ts` are applied to the DB **and** written back to two
+**generated files** — `src/data/autoTrades.ts` (the `AUTO_TRADES` list, prepended to `TRADES`) and
+`src/data/tradeOverrides.ts` (per-player team/status/note overrides merged by `P()` in `players.ts`) —
+so a later `npx tsx scripts/seed.ts` reproduces them instead of clobbering them. `teams.ts` payroll/
+roster numbers are patched in the same pass. Never edit the generated files by hand.
+
+```bash
+npx tsx scripts/sync-trades.ts               # detect + report; queue anything unverified
+npx tsx scripts/sync-trades.ts --apply        # …and auto-apply verified detections
+npm run trades:pending                       # review queue
+npx tsx scripts/sync-trades.ts --apply-pending <id>   # apply one queued detection
+npx tsx scripts/sync-trades.ts --reject <id>          # discard it
+npx tsx scripts/sync-trades.ts --regen        # rebuild generated files from the DB
+```
+
+How a detection becomes data — it must pass **every** gate:
+
+1. **Sources** — iplt20.com press releases (official) + Google/Bing News RSS (PTI wire copy);
+   articles older than 10 days and "Related Stories" link farms are ignored (they re-state old deals).
+2. **Roster-anchored extraction** (`src/lib/trades/extract.ts`) — finds *our* players in the copy
+   (initials, abbreviations, surnames), then reads the window around the mention for a movement
+   keyword + team; swap headlines ("trade X to GT for Y") pin both directions explicitly.
+3. **Validation** (`src/lib/trades/apply.ts`) — both players must resolve to squad members, `to` ≠
+   current team, explicit "from X" must match the roster, and the signal must be explicit trade
+   language ("traded/transfer" — "joins" alone is too weak: it could be an auction signing).
+4. **Corroboration** — a single wire source waits in `pending_trades`; the move auto-applies when a
+   second source reports it (or the source is the official iplt20 release). Manual review
+   (`--apply-pending`) applies with structural checks only.
+5. **Apply** — one transaction: re-key player rows (`id` embeds the team), move photo rows, adjust
+   both teams' payroll/roster/overseas counters, insert the `source='auto'` trade, mark the article
+   seen; then regenerate the generated files.
+
+`.github/workflows/sync-trades.yml` runs `--apply` every 6 hours and commits the regenerated files —
+it needs the repository secret **`DATABASE_URL`** (the same Neon string as the app).
+
 Verify counts any time:
 
 ```bash

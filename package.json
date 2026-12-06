@@ -5,7 +5,12 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "migrate": "tsx scripts/migrate.ts",
+    "seed": "tsx scripts/seed.ts",
+    "sync:trades": "tsx scripts/sync-trades.ts",
+    "sync:trades:apply": "tsx scripts/sync-trades.ts --apply",
+    "trades:pending": "tsx scripts/sync-trades.ts --list-pending"
   },
   "dependencies": {
     "next": "^15.5.4",

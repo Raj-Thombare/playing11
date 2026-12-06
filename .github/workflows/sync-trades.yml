@@ -1,0 +1,53 @@
+# Keeps the app's trade data current without hand-editing.
+#
+# The pipeline (scripts/sync-trades.ts) reads iplt20.com press releases plus
+# Google/Bing News RSS, extracts roster-anchored trade moves, auto-applies
+# verified ones to Neon (trades + players + team counters) and queues the
+# ambiguous ones for review (npm run trades:pending). Regenerated data files
+# are committed back so `npx tsx scripts/seed.ts` stays idempotent.
+#
+# Requires the repository secret DATABASE_URL (Neon connection string).
+name: sync-ipl-trades
+
+on:
+  schedule:
+    - cron: "23 */6 * * *" # every 6 hours — the trade window is Nov–Dec
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Migrate schema (idempotent)
+        run: npx tsx scripts/migrate.ts
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Detect and apply trades
+        run: npx tsx scripts/sync-trades.ts --apply
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Commit regenerated data files
+        run: |
+          git config user.name "trade-sync[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/autoTrades.ts src/data/tradeOverrides.ts src/data/teams.ts
+          if git diff --cached --quiet; then
+            echo "no data changes"
+          else
+            git commit -m "data: auto-apply IPL trades ($(date -u +'%Y-%m-%d %H:%M') UTC)"
+            git push
+          fi

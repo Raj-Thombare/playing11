@@ -79,7 +79,33 @@ create table if not exists trades (
   date    date not null,
   title   text not null,
   summary text not null,
-  moves   jsonb not null default '[]'::jsonb
+  moves   jsonb not null default '[]'::jsonb,
+  -- 'manual' = seeded from src/data/teams.ts, 'auto' = applied by scripts/sync-trades.ts
+  source  text not null default 'manual'
+);
+
+alter table trades add column if not exists source text not null default 'manual';
+
+-- trade signals found by the sync pipeline that failed a validation rule:
+-- kept for review instead of being applied (scripts/sync-trades.ts --list-pending)
+create table if not exists pending_trades (
+  id          text primary key,
+  source      text not null,
+  source_url  text not null,
+  headline    text not null,
+  published   date,
+  payload     jsonb not null,
+  reasons     text[] not null default '{}',
+  status      text not null default 'pending' check (status in ('pending','applied','rejected')),
+  detected_at timestamptz not null default now(),
+  resolved_at timestamptz
+);
+
+-- articles already processed by the pipeline (dedupe across runs)
+create table if not exists seen_articles (
+  url     text primary key,
+  title   text,
+  seen_at timestamptz not null default now()
 );
 
 create table if not exists season_context (

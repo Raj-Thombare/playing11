@@ -1,4 +1,5 @@
 import type { Player, Role, Status, Stats, TeamId } from "./teams";
+import { TRADE_OVERRIDES } from "./tradeOverrides";
 
 interface Extra {
   note?: string;
@@ -28,15 +29,22 @@ function P(
   extra?: Extra
 ): Player {
   const overseas = country !== "India";
+  // trades applied automatically by scripts/sync-trades.ts win over the
+  // hard-coded args below (the generated tradeOverrides.ts file)
+  const o = TRADE_OVERRIDES[name];
+  const t = o?.team ?? team;
+  const st = o?.status ?? status;
+  const nt = o?.note ?? extra?.note;
+  const pt = o?.prevTeam ?? extra?.prevTeam;
   return {
     // "fa" prefix keeps ids unique for auction-list players with no franchise
-    id: `${team ?? "fa"}-${name.toLowerCase().replace(/[^a-z]+/g, "-")}`,
-    name, team, role, country, overseas, price, status,
+    id: `${t ?? "fa"}-${name.toLowerCase().replace(/[^a-z]+/g, "-")}`,
+    name, team: t, role, country, overseas, price, status: st,
     stats: { m: 0, runs: 0, wkts: 0, avg: 0, sr: 0, econ: 0, ...stats },
-    note: extra?.note,
+    note: nt,
     releaseWatch: extra?.releaseWatch,
     retired: extra?.retired,
-    prevTeam: extra?.prevTeam,
+    prevTeam: pt,
     onAuctionList: extra?.onAuctionList,
     capped: extra?.capped,
     set: extra?.set,
