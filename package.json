@@ -8,6 +8,8 @@
     "start": "next start",
     "migrate": "tsx scripts/migrate.ts",
     "seed": "tsx scripts/seed.ts",
+    "build:auction": "tsx scripts/build-auction-list.ts",
+    "test:auction": "node --import tsx --test src/lib/auctionGame/engine.test.ts src/lib/auctionGame/badges.test.ts",
     "seed:cards": "tsx scripts/seed-team-cards.ts",
     "sync:trades": "tsx scripts/sync-trades.ts",
     "sync:trades:apply": "tsx scripts/sync-trades.ts --apply",

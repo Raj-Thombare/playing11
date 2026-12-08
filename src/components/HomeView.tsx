@@ -115,6 +115,12 @@ export function HomeView({
               🔁 6 confirmed 2027 trades · 14 players moved
             </span>
             <Link
+              href='/auction'
+              className='plate px-3 py-2 transition-colors hover:border-white/30 hover:bg-white/10'
+              style={{ fontFamily: "var(--font-cond)", color: "#8fd694" }}>
+              🎙 Play the 2027 Auction Room — bid against 9 CPU teams →
+            </Link>
+            <Link
               href='/released'
               className='plate px-3 py-2 transition-colors hover:border-white/30 hover:bg-white/10'
               style={{ fontFamily: "var(--font-cond)", color: "#ffc75a" }}>

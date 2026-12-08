@@ -35,11 +35,54 @@ npx next start -p 3100   # port 3000 is often taken by another app
 - **Trades & Captains tab** — only the confirmed **2027-window** trades (after the 2026 IPL season):
   Hardik↔Arshdeep Nov 11 2026, Pant↔Kuldeep Jun 23 2026, Natarajan↔Ansari Oct 14 2026, CSK↔SRH four-player Nov 5 2026 —
   plus captaincy status for all 10 teams. Earlier windows (e.g. Samson↔Jadeja, 2025) are roster history, not listed trades.
+- **IPL 2027 Auction Room** (`/auction`) — pick a franchise, start from its real post-retention purse and squad, and
+  bid against nine CPU teams across the **282-player, 39-set** official auction list. Main round lots 1–87, then
+  accelerated Fast/Full modes, then an unsold-player final round. Skip/jump/finish controls, animated bids and a
+  going-once/twice hammer; results add badges, a 1080×1350 share card and a one-click handoff into the XI builder.
 - XIs auto-save per team in `localStorage` as a **sparse slot array** (`iplxi:sel:{team}` = 11 entries with `null`s for
   empty slots, so a single pick can live in slot 7) plus `iplxi:cap:{team}` for the captain.
 - **Choose your franchise** — the home grid mirrors the official iplt20.com team cards (team bg art + crest + wave +
   coloured name bar). The three SVGs per team live in the Neon `team_assets` table, served by `/api/team-card`; refresh
   them with `npm run seed:cards`.
+
+## IPL 2027 Auction Room
+
+A pure, testable auction engine (`src/lib/auctionGame/engine.ts`) drives a client-side game with no server writes.
+All money is stored as **integer lakhs** (₹1 crore = 100) and every transition returns a cloned state.
+
+```bash
+npm run test:auction   # engine + badge tests on Node's built-in runner
+npm run build:auction  # rebuild src/data/auction2027.json from PLAYERS
+```
+
+- **Routes** — `/auction` chooses a franchise; `/auction/[teamId]` is the room. Progress saves under
+  `iplxi:auctiongame:v1`; the existing manual auction board keeps its separate `iplxi:auction:v1` picks.
+- **Real starting point** — purse = `(130 − team.payroll) × 100`, retained squad = contracted players (`retained`,
+  `trade-in`, `auction`, `replacement`, `injured`), matching the rest of the app. Ten franchises, 25-player and
+  8-overseas squad caps.
+- **Bidding** — first bid is the base price; later steps are ₹5 L below ₹1 Cr, ₹10 L from ₹1–2 Cr and ₹20 L above
+  ₹2 Cr. Every bid keeps ₹30 L for each slot still needed to reach an 18-player squad. No self-outbidding.
+  Overseas players are charged to the purse at most ₹18 Cr, even if the winning nominal bid is higher.
+- **CPU** — nine teams get a hidden maximum before each lot from rating, role, squad gaps, purse and a seeded random
+  factor. They bid one step at a time and never react to the user's bid. The maxima live in the saved state so a
+  refresh cannot reroll them.
+- **Rounds** — main round ends after lot 87; the accelerated round offers **Fast** (CPU-wanted or user-starred players
+  only) or **Full** (every remaining lot); the final round recalls unsold players, with user nominations plus CPU
+  recalls. Skip set, jump to star and finish early move uncalled lots to the unsold pool.
+- **Results** — final squad, purse left, top buys, starred players who went unsold, five badges (criteria visible in
+  the UI), a canvas-rendered share card (download / native share / copy), the About & data provenance panel, and
+  **Build Playing XI**, which writes auction buys into `iplxi:auction:v1` (crore prices, overseas charge capped) and
+  opens `/team/[teamId]`.
+- **Data provenance** — `src/data/auction2027.json` is generated from `PLAYERS.filter(p => p.onAuctionList)`: official
+  set order, base prices, roles, countries and capped flags. Within a set the order is base price descending then
+  name (official intra-set order is not in the source). Ratings are 1–100 estimates: 42 come from IPL career stats;
+  240 are flagged `ratingSource: "placeholder"` and derived from base price and role scarcity. Replace a placeholder
+  by editing `rating` and setting `ratingSource: "manual"` in the JSON, or by adding the player's career stats to
+  `src/data/players.ts` and re-running `npm run build:auction`.
+- **Labels** — the in-game About panel groups facts as **Official** (purse, squad/overseas limits, player list, sets,
+  base prices, auction date 16 Dec 2026), **Reported — not official** (accelerated round after player 87, overseas
+  ₹18 Cr pay limit), **From earlier auctions** (18-player minimum squad, bid steps) and **This game only** (Fast mode,
+  CPU teams, intra-set order, ratings, reserve/recall rules). They are disclosure labels, not claims of official rules.
 
 ## Data model (`src/data/teams.ts` → `Status`)
 
