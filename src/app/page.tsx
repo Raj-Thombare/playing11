@@ -1,4 +1,4 @@
-import { getLeagueStats, getPlayers, getSeasonContext, getTeams, getTrades, tryDb } from "@/lib/db";
+import { getPlayers, getSeasonContext, getTeams, getTrades, tryDb } from "@/lib/db";
 import { DbErrorPanel } from "@/components/DbErrorPanel";
 import { HomeView } from "@/components/HomeView";
 
@@ -18,7 +18,6 @@ export default async function Home() {
       players={players}
       trades={trades}
       seasonContext={seasonContext}
-      leagueStats={getLeagueStats(players)}
     />
   );
 }
