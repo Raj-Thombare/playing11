@@ -14,24 +14,6 @@ interface SeasonContext {
   [key: string]: string;
 }
 
-function AuctionCountdown() {
-  const [left, setLeft] = useState("");
-  useEffect(() => {
-    const target = new Date("2026-12-16T10:00:00+05:30").getTime();
-    const tick = () => {
-      const ms = Math.max(0, target - Date.now());
-      const d = Math.floor(ms / 86400000);
-      const h = Math.floor((ms % 86400000) / 3600000);
-      const m = Math.floor((ms % 3600000) / 60000);
-      setLeft(`${d}d ${h}h ${m}m`);
-    };
-    tick();
-    const id = setInterval(tick, 30000);
-    return () => clearInterval(id);
-  }, []);
-  return <span suppressHydrationWarning>{left}</span>;
-}
-
 function SavedBadge({ teamId }: { teamId: string }) {
   const [saved, setSaved] = useState(false);
   useEffect(() => {
@@ -54,106 +36,111 @@ export function HomeView({
   players,
   trades,
   seasonContext,
-  leagueStats,
 }: {
   teams: Team[];
   players: Player[];
   trades: Trade[];
   seasonContext: SeasonContext;
-  leagueStats: { totalPlayers: number; overseas: number; injured: number };
 }) {
+  const auctionCount = players.filter((p) => p.onAuctionList).length;
+
   return (
     <main className='relative'>
-      <div className='pointer-events-none absolute inset-0 beams' />
+      <div className='pointer-events-none absolute inset-0 stadium-rings' />
       <div className='pointer-events-none absolute inset-0 vignette' />
       <div className='pointer-events-none absolute inset-0 grain' />
 
-      <div className='relative mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6'>
-        {/* hero slab */}
-        <div className='sheen overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#131a2b] via-[#0b0e16] to-[#131a2b] p-6 sm:p-9'>
-          <div className='flex flex-wrap items-center gap-2'>
-            <span
-              className='chip'
-              style={{
-                background: "#f6cc1b",
-                color: "#123458",
-                borderColor: "transparent",
-              }}>
-              TATA IPL
-            </span>
-            <span className='chip' style={{ color: "#ffc75a" }}>
-              2027 SEASON CONSOLE
-            </span>
-            <span
-              className='chip glow'
-              style={{ color: "#ff8a8a", borderColor: "rgba(255,138,138,.4)" }}>
-              ● LIVE — Retention deadline: {seasonContext.retentionDeadline}
-            </span>
-          </div>
-          <h1
-            className='mt-4 text-4xl font-bold uppercase leading-[0.95] tracking-wide sm:text-6xl'
-            style={{ fontFamily: "var(--font-display)" }}>
-            IPL Team &amp; XI Builder
-          </h1>
-          <p className='mt-2 max-w-2xl text-white/65'>
-            Pick every franchise&apos;s Playing XI under broadcast-TV graphics —
-            4 overseas cap, 1 keeper and balance rules enforced live. The AI
-            selection engine auto-builds XIs from career IPL records. Full
-            squads, trades, retentions, releases and captains — data verified{" "}
-            <b className='text-white/85'>{seasonContext.retentionDeadline}</b>.
-          </p>
-          <div className='mt-4 flex flex-wrap gap-2 text-sm'>
-            <span
-              className='plate px-3 py-2'
-              style={{ fontFamily: "var(--font-cond)" }}>
-              🏟 {leagueStats.totalPlayers} players · {leagueStats.overseas}{" "}
-              overseas
-            </span>
-            <span
-              className='plate px-3 py-2'
-              style={{ fontFamily: "var(--font-cond)" }}>
-              🔁 6 confirmed 2027 trades · 14 players moved
-            </span>
+      <div className='relative mx-auto max-w-[1400px] px-4 pb-20 pt-4 sm:px-6'>
+        {/* app bar */}
+        <header className='rounded-2xl border border-white/[0.08] bg-[#0b0c10]/95 px-5 py-4 shadow-[0_30px_70px_-50px_rgba(0,0,0,1)] sm:px-6'>
+          <div className='flex flex-wrap items-center justify-between gap-4'>
             <Link
-              href='/released'
-              className='plate px-3 py-2 transition-colors hover:border-white/30 hover:bg-white/10'
-              style={{ fontFamily: "var(--font-cond)", color: "#ffc75a" }}>
-              🔨 View all {players.filter((p) => p.onAuctionList).length} players on the 2027 auction list →
+              href='/'
+              aria-label='IPL Team and XI Builder home'
+              className='shrink-0'>
+              <span
+                className='block text-xl font-bold uppercase leading-none tracking-wide sm:text-2xl'
+                style={{
+                  fontFamily: "var(--font-display)",
+                  color: "#f6cc1b",
+                  textShadow: "0 4px 24px rgba(246,204,27,.22)",
+                }}>
+                Dugout
+              </span>
             </Link>
-            <span
-              className='plate px-3 py-2'
-              style={{ fontFamily: "var(--font-cond)", color: "#8fd694" }}>
-              ✅ All squads fit — 2026 injuries recovered for 2027
-            </span>
-            <span
-              className='plate px-3 py-2'
-              style={{ fontFamily: "var(--font-cond)" }}>
-              🏆 {seasonContext.lastChampion}
-            </span>
-            <span
-              className='plate px-3 py-2'
-              style={{ fontFamily: "var(--font-cond)", color: "#ffc75a" }}>
-              ⏳ Mini auction in <AuctionCountdown /> (
-              {seasonContext.auctionVenue}, {seasonContext.auctionDate})
-            </span>
+            <nav
+              className='flex flex-wrap items-center gap-1.5'
+              aria-label='Main'>
+              <a
+                href='#franchises'
+                className='rounded-lg px-3 py-2 text-sm font-medium text-white/60 transition-colors hover:bg-white/[0.05] hover:text-white'>
+                Franchises
+              </a>
+              <a
+                href='#trades'
+                className='rounded-lg px-3 py-2 text-sm font-medium text-white/60 transition-colors hover:bg-white/[0.05] hover:text-white'>
+                Trades
+              </a>
+              <Link
+                href='/released'
+                className='inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:border-white/20 hover:bg-white/[0.06] hover:text-white'>
+                Released players
+                <span
+                  className='rounded-md bg-black/60 px-1.5 py-0.5 text-[11px] font-bold leading-none'
+                  style={{ fontFamily: "var(--font-cond)", color: "#f6cc1b" }}>
+                  {auctionCount}
+                </span>
+              </Link>
+              <Link
+                href='/auction'
+                className='rounded-lg bg-[#f6cc1b] px-4 py-2 text-sm font-semibold text-[#111214] shadow-[0_10px_30px_-14px_rgba(246,204,27,.75)] transition-colors hover:bg-[#ffd84a]'>
+                Auction
+              </Link>
+            </nav>
           </div>
+        </header>
+
+        {/* season meta */}
+        <div className='mt-5 flex flex-wrap items-center gap-2.5'>
+          <span
+            className='inline-flex items-center rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-[13px] font-semibold tracking-wide text-white/70'
+            style={{ fontFamily: "var(--font-cond)" }}>
+            2027 season
+          </span>
+          <span
+            className='inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold tracking-wide text-white/80'
+            style={{
+              fontFamily: "var(--font-cond)",
+              borderColor: "rgba(246,204,27,.35)",
+              background: "rgba(246,204,27,.04)",
+            }}>
+            <span className='h-1.5 w-1.5 rounded-full bg-[#ff5b5b] shadow-[0_0_8px_rgba(255,91,91,.8)]' />
+            Retention deadline {seasonContext.retentionDeadline}
+          </span>
+          <span
+            className='inline-flex items-center rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-[13px] font-semibold tracking-wide text-white/70'
+            style={{ fontFamily: "var(--font-cond)" }}>
+            Mini auction · {seasonContext.auctionVenue} ·{" "}
+            {seasonContext.auctionDate}
+          </span>
         </div>
 
         {/* trade feed ticker */}
-        <div className='mt-4 overflow-hidden rounded-full border border-white/10 bg-black/50'>
+        <div className='mt-6 overflow-hidden rounded-full border border-white/10 bg-[#0a0b10]/85'>
           <div className='flex items-center'>
             <span
-              className='z-10 shrink-0 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-widest'
+              className='z-10 shrink-0 rounded-full px-5 py-2 text-[11px] font-bold uppercase tracking-[0.22em]'
               style={{
-                background: "#7b2ff7",
+                background: "linear-gradient(100deg, #8b3dff 0%, #6d28d9 100%)",
                 color: "#fff",
                 fontFamily: "var(--font-cond)",
+                boxShadow: "0 0 26px -8px rgba(123,47,247,.9)",
               }}>
               TRADE DESK
             </span>
-            <div className='relative flex-1 overflow-hidden py-1.5'>
+            <div className='relative flex-1 overflow-hidden py-2'>
               <div
-                className='ticker-track flex w-max gap-10 whitespace-nowrap text-xs uppercase tracking-wider text-white/70'
+                className='ticker-track flex w-max gap-10 whitespace-nowrap text-xs uppercase tracking-wider text-white/60'
                 style={{ fontFamily: "var(--font-cond)" }}>
                 {[0, 1].map((k) => (
                   <span key={k} className='flex gap-10'>
@@ -179,14 +166,16 @@ export function HomeView({
 
         {/* team grid */}
         <h2
-          className='mt-10 text-xl font-bold uppercase tracking-[0.25em] text-white/70'
+          id='franchises'
+          className='mt-10 scroll-mt-6 text-lg font-bold uppercase tracking-[0.28em] text-white/90 sm:text-xl'
           style={{ fontFamily: "var(--font-display)" }}>
           Choose your franchise
         </h2>
-        <div className='mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5'>
+        <div className='mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5'>
           {teams.map((team, i) => {
             const squad = players.filter(
-              (p) => p.team === team.id && !p.retired && p.status !== "released",
+              (p) =>
+                p.team === team.id && !p.retired && p.status !== "released",
             );
             const injured = squad.filter((p) => p.status === "injured").length;
             const ov = squad.filter((p) => p.overseas).length;
@@ -205,7 +194,9 @@ export function HomeView({
                 {/* official iplt20-style card art: bg + centered logo + wave */}
                 <div
                   className='relative aspect-[181/120] w-full overflow-hidden lg:aspect-[332/152]'
-                  style={{ backgroundColor: `color-mix(in srgb, ${bar} 70%, transparent)` }}>
+                  style={{
+                    backgroundColor: `color-mix(in srgb, ${bar} 70%, transparent)`,
+                  }}>
                   <img
                     src={`/api/team-card?team=${team.id}&kind=bg`}
                     alt=''
@@ -306,41 +297,44 @@ export function HomeView({
 
         {/* latest moves */}
         <h2
-          className='mt-12 text-xl font-bold uppercase tracking-[0.25em] text-white/70'
+          id='trades'
+          className='mt-12 scroll-mt-6 text-lg font-bold uppercase tracking-[0.28em] text-white/90 sm:text-xl'
           style={{ fontFamily: "var(--font-display)" }}>
           Off-season ledger — trades, retentions &amp; releases
         </h2>
-        <div className='mt-4 grid gap-3 lg:grid-cols-2'>
+        <div className='mt-6 grid gap-3 lg:grid-cols-2'>
           <div className='plate p-4'>
             <div className='plate-head text-sm text-white/80'>
               Confirmed 2027 trades
             </div>
             <div className='mt-3 space-y-3'>
-              {trades.filter((t) => t.date >= "2026-06-01").map((t) => (
-                <div
-                  key={t.date}
-                  className='border-l-2 pl-3'
-                  style={{ borderColor: "#7b2ff7" }}>
+              {trades
+                .filter((t) => t.date >= "2026-06-01")
+                .map((t) => (
                   <div
-                    className='text-sm font-bold uppercase tracking-wide'
-                    style={{ fontFamily: "var(--font-cond)" }}>
-                    {new Date(t.date).toLocaleDateString("en-IN", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })}{" "}
-                    — {t.title}
+                    key={t.date}
+                    className='border-l-2 pl-3'
+                    style={{ borderColor: "#7b2ff7" }}>
+                    <div
+                      className='text-sm font-bold uppercase tracking-wide'
+                      style={{ fontFamily: "var(--font-cond)" }}>
+                      {new Date(t.date).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      })}{" "}
+                      — {t.title}
+                    </div>
+                    <div className='mt-1 flex flex-wrap gap-1.5'>
+                      {t.moves.map((m) => (
+                        <span key={m.name} className='chip'>
+                          {m.name} {m.from}→{m.to} · {fmtPrice(m.fee)}
+                        </span>
+                      ))}
+                    </div>
+                    <p className='mt-1 text-xs text-white/50'>{t.summary}</p>
                   </div>
-                  <div className='mt-1 flex flex-wrap gap-1.5'>
-                    {t.moves.map((m) => (
-                      <span key={m.name} className='chip'>
-                        {m.name} {m.from}→{m.to} · {fmtPrice(m.fee)}
-                      </span>
-                    ))}
-                  </div>
-                  <p className='mt-1 text-xs text-white/50'>{t.summary}</p>
-                </div>
-              ))}
+                ))}
             </div>
           </div>
           <div className='plate p-4'>
@@ -371,8 +365,8 @@ export function HomeView({
               <li>
                 • Mini-auction purse table:{" "}
                 <b className='text-white/85'>LSG ₹47.45 Cr</b> biggest, KKR
-                ₹41.65 Cr next; MI trimmed to ₹30.25 Cr on 25 Nov. All 10
-                squads are set after the 17 Nov retention deadline.
+                ₹41.65 Cr next; MI trimmed to ₹30.25 Cr on 25 Nov. All 10 squads
+                are set after the 17 Nov retention deadline.
               </li>
               <li>
                 • <b className='text-white/85'>Injured core stays contracted</b>{" "}
@@ -388,8 +382,8 @@ export function HomeView({
                 <b className='text-white/85'>
                   {seasonContext.retentionDeadline}
                 </b>{" "}
-                · Registration closes {seasonContext.registrationClose} ·
-                Pruned list {seasonContext.prunedList} · Mini auction{" "}
+                · Registration closes {seasonContext.registrationClose} · Pruned
+                list {seasonContext.prunedList} · Mini auction{" "}
                 {seasonContext.auctionDate}, {seasonContext.auctionVenue}.
               </li>
             </ul>
@@ -398,7 +392,9 @@ export function HomeView({
         </div>
 
         <footer className='sheen mt-14 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#131a2b] via-[#0b0e16] to-[#131a2b] px-6 py-10 text-center'>
-          <p className='text-[10px] font-bold uppercase tracking-[0.4em] text-white/35' style={{ fontFamily: "var(--font-cond)" }}>
+          <p
+            className='text-[10px] font-bold uppercase tracking-[0.4em] text-white/35'
+            style={{ fontFamily: "var(--font-cond)" }}>
             Built &amp; maintained by
           </p>
           <h2
@@ -412,8 +408,7 @@ export function HomeView({
               WebkitTextFillColor: "transparent",
               color: "#f6cc1b",
               filter: "drop-shadow(0 10px 34px rgba(176,47,247,.35))",
-            }}
-          >
+            }}>
             Raj Thombare
           </h2>
           <div className='mt-6 flex items-center justify-center gap-3 text-xs'>
@@ -421,9 +416,13 @@ export function HomeView({
               href='https://www.instagram.com/RajTh0mbare'
               target='_blank'
               rel='noopener noreferrer'
-              className='inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1 text-white/50 transition-colors hover:border-white/30 hover:text-white/85'
-            >
-              <svg aria-hidden='true' width='13' height='13' viewBox='0 0 24 24' fill='currentColor'>
+              className='inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1 text-white/50 transition-colors hover:border-white/30 hover:text-white/85'>
+              <svg
+                aria-hidden='true'
+                width='13'
+                height='13'
+                viewBox='0 0 24 24'
+                fill='currentColor'>
                 <path d='M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.1.4.3 1 .4 2.2.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.3 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.1-1 .3-2.2.4-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-1.8-.3-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.1-.4-.3-1-.4-2.2-.1-1.3-.1-1.7-.1-4.9s0-3.6.1-4.9c.1-1.2.3-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.1 1-.3 2.2-.4 1.3-.1 1.7-.1 4.9-.1zm0 2a5.8 5.8 0 1 0 0 11.6 5.8 5.8 0 0 0 0-11.6zm0 2a3.8 3.8 0 1 1 0 7.6 3.8 3.8 0 0 1 0-7.6zm6.1-2.4a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z' />
               </svg>
               Instagram
@@ -432,9 +431,13 @@ export function HomeView({
               href='https://x.com/RajTh0mbare'
               target='_blank'
               rel='noopener noreferrer'
-              className='inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1 text-white/50 transition-colors hover:border-white/30 hover:text-white/85'
-            >
-              <svg aria-hidden='true' width='13' height='13' viewBox='0 0 24 24' fill='currentColor'>
+              className='inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1 text-white/50 transition-colors hover:border-white/30 hover:text-white/85'>
+              <svg
+                aria-hidden='true'
+                width='13'
+                height='13'
+                viewBox='0 0 24 24'
+                fill='currentColor'>
                 <path d='M18.9 2H22l-6.8 7.8L23.3 22h-7.3l-5-6.6L5.3 22H2.2l7.4-8.5L1.2 2h7.5l4.6 6.1L18.9 2zm-1.3 18h1.7L7 3.9H5.1L17.6 20z' />
               </svg>
               Twitter / X
