@@ -14,7 +14,7 @@ import {
   fmtLakhs,
   jumpToStar,
   nextStarredLot,
-  passLot,
+  passAndFastForward,
   peekNextLot,
   phaseLabel,
   placeBid,
@@ -112,6 +112,9 @@ export function AuctionGame({
   const [tablePhase, setTablePhase] = useState<TablePhase>("idle");
   const [toast, setToast] = useState("");
   const bootedTeam = useRef<string | null>(null);
+  /** A pass settles the lot instantly, so show the result briefly rather than
+   *  making the player wait out the full normal SOLD/UNSOLD reading time. */
+  const fastForwardedPass = useRef(false);
 
   /* ---- boot: resume this team, offer to resume another team, or start new ---- */
   useEffect(() => {
@@ -220,7 +223,17 @@ export function AuctionGame({
   const onPass = useCallback(() => {
     if (!game) return;
     try {
-      setGame(passLot(game, team.id));
+      const next = passAndFastForward(game, team.id, AUCTION_LOTS);
+      fastForwardedPass.current = true;
+      setGame(next);
+      setTablePhase("idle");
+      setToast(
+        next.lastResult?.kind === "sold"
+          ? `Passed — lot sold to ${next.lastResult.team} for ${fmtLakhs(
+              next.lastResult.price ?? 0
+            )}.`
+          : "Passed — lot went unsold."
+      );
     } catch (e) {
       setToast(e instanceof Error ? e.message : "That pass could not be recorded.");
     }
@@ -399,6 +412,8 @@ export function AuctionGame({
   /* ---- auto-advance after SOLD / UNSOLD ---- */
   useEffect(() => {
     if (!game?.lastResult) return;
+    const delay = fastForwardedPass.current ? 1_200 : 2_400;
+    fastForwardedPass.current = false;
     const id = window.setTimeout(() => {
       setGame((prev) => {
         if (!prev?.lastResult) return prev;
@@ -412,7 +427,7 @@ export function AuctionGame({
           return prev;
         }
       });
-    }, 2400);
+    }, delay);
     return () => window.clearTimeout(id);
   }, [game?.lastResult, game?.phase]);
 

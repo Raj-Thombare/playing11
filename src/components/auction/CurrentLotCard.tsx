@@ -262,9 +262,10 @@ export function CurrentLotCard({
                 type="button"
                 onClick={onPass}
                 disabled={!isLive || userLeading || userOut}
+                title={!userOut && !userLeading ? "Pass and immediately finish the rest of this lot" : undefined}
                 className="rounded-xl border border-white/15 px-3 py-3 text-sm font-bold uppercase tracking-widest text-white/65 transition-colors enabled:hover:bg-white/5 disabled:opacity-35"
                 style={{ fontFamily: "var(--font-cond)" }}>
-                {userOut ? "PASSED" : userLeading ? "WAIT" : "PASS"}
+                {userOut ? "PASSED" : userLeading ? "WAIT" : "PASS & FINISH"}
               </button>
             </div>
           </div>

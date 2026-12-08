@@ -523,6 +523,31 @@ export function cpuTurn(
   return { state: after, action: "bid", team: winner.team, amount };
 }
 
+/** The user passes, then the rest of the lot is played out without UI delays:
+ *  every remaining CPU bid is applied in one go and the lot is settled.
+ *
+ *  Without this a pass only adds the user to `out`, leaving the animated CPU
+ *  ticker to run one step at a time. The user sees the completed SOLD/UNSOLD
+ *  result instead, and the normal auto-advance opens the next player. */
+export function passAndFastForward(
+  state: AuctionState,
+  teamId: TeamId,
+  lots: AuctionLot[]
+): AuctionState {
+  let next = passLot(state, teamId);
+
+  // A lot can be raised at most a few dozen times on the bid ladder; the guard
+  // keeps a malformed saved state from ever locking the room up.
+  for (let guard = 0; guard < 1_000; guard += 1) {
+    if (next.current?.status !== "live") break;
+    const turn = cpuTurn(next, lots);
+    if (turn.action !== "bid") break;
+    next = turn.state;
+  }
+
+  return settleLot(next, lots);
+}
+
 /** Fast mode calls a player only if a CPU team would bid at the base price,
  *  or the user starred him. */
 export function wouldAnyCpuBid(state: AuctionState, lot: AuctionLot): boolean {

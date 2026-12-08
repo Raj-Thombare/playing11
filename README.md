@@ -63,6 +63,8 @@ npm run build:auction  # rebuild src/data/auction2027.json from PLAYERS
 - **Bidding** — first bid is the base price; later steps are ₹5 L below ₹1 Cr, ₹10 L from ₹1–2 Cr and ₹20 L above
   ₹2 Cr. Every bid keeps ₹30 L for each slot still needed to reach an 18-player squad. No self-outbidding.
   Overseas players are charged to the purse at most ₹18 Cr, even if the winning nominal bid is higher.
+  **Passing finishes the lot immediately**: the remaining CPU bids are resolved in one fast-forward, the hammer
+  result is shown, and the next player follows automatically.
 - **CPU** — nine teams get a hidden maximum before each lot from rating, role, squad gaps, purse and a seeded random
   factor. They bid one step at a time and never react to the user's bid. The maxima live in the saved state so a
   refresh cannot reroll them.

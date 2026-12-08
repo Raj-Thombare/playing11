@@ -16,6 +16,7 @@ import {
   modelValue,
   nextBidAmount,
   nextStarredLot,
+  passAndFastForward,
   placeBid,
   reserveAfterSigning,
   salesForTeam,
@@ -213,6 +214,38 @@ test("overseas pay is capped at ₹18 Cr while the nominal bid can be higher", (
   assert.equal(state.sold[1].price, 1_900);
   assert.equal(state.sold[1].charge, 1_800);
   assert.equal(state.teams.MI.purse, 3_000 - 1_800);
+});
+
+test("passing fast-forwards the CPU bidding war and settles the lot at once", () => {
+  const lots = [makeLot(1), makeLot(2)];
+  let state = startNextLot(makeState({ lots, seed: 99 }), lots);
+  // Only these two CPU teams are interested; the user is out after passing.
+  state.current!.hiddenMax = { CSK: 300, RCB: 200 };
+
+  state = passAndFastForward(state, "MI", lots);
+
+  assert.ok(state.current?.out.includes("MI"), "user pass is recorded");
+  assert.equal(state.current?.status, "sold");
+  assert.notEqual(state.lastResult?.team, "MI", "the user cannot win after passing");
+  assert.equal(state.lastResult?.team, "CSK");
+  assert.equal(state.lastResult?.price, 200, "CPU bids ran up the ladder in one go");
+  assert.ok(state.current!.bidHistory.length > 1, "both CPU teams bid");
+
+  state = startNextLot(state, lots);
+  assert.equal(state.current?.lot, 2, "the next player is ready immediately after the result");
+});
+
+test("passing with no CPU interest settles the lot unsold and advances", () => {
+  const lots = [makeLot(1), makeLot(2)];
+  let state = startNextLot(makeState({ lots, seed: 7 }), lots);
+  state.current!.hiddenMax = {};
+
+  state = passAndFastForward(state, "MI", lots);
+
+  assert.equal(state.current?.status, "unsold");
+  assert.deepEqual(state.lastResult, { lot: 1, kind: "unsold" });
+  state = startNextLot(state, lots);
+  assert.equal(state.current?.lot, 2);
 });
 
 test("settling a sale updates purse, squad, overseas and role counts", () => {
