@@ -43,6 +43,7 @@ import { PurseBoard } from "./PurseBoard";
 import { RoundControls } from "./RoundControls";
 import { SquadPanel } from "./SquadPanel";
 import { UpcomingLots } from "./UpcomingLots";
+import { SiteHeader } from "../SiteHeader";
 import { TeamLogo } from "../TeamLogo";
 
 function syntheticPlayer(lot: AuctionLot): Player {
@@ -85,7 +86,7 @@ function resumeGame(state: AuctionState): AuctionState {
 function AuctionBackground() {
   return (
     <>
-      <div className="pointer-events-none absolute inset-0 beams" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[1100px] stadium-rings" />
       <div className="pointer-events-none absolute inset-0 vignette" />
       <div className="pointer-events-none absolute inset-0 grain" />
     </>
@@ -105,6 +106,7 @@ export function AuctionGame({
   players: Player[];
   auctionDate: string;
 }) {
+  const auctionCount = players.filter((p) => p.onAuctionList).length;
   const router = useRouter();
   const [game, setGame] = useState<AuctionState | null>(null);
   const [conflict, setConflict] = useState<AuctionState | null>(null);
@@ -502,10 +504,13 @@ export function AuctionGame({
     return (
       <main className="relative min-h-screen">
         <AuctionBackground />
-        <div className="relative mx-auto flex min-h-[70vh] max-w-3xl items-center justify-center px-4">
-          <div className="plate p-8 text-center">
-            <div className="plate-head text-lg text-white/80">Opening the auction room…</div>
-            <p className="mt-2 text-sm text-white/45">Loading your saved game and the 282-lot list.</p>
+        <div className="relative mx-auto max-w-[1400px] px-4 pb-16 pt-4 sm:px-6">
+          <SiteHeader auctionCount={auctionCount} />
+          <div className="flex min-h-[65vh] items-center justify-center">
+            <div className="plate p-8 text-center">
+              <div className="plate-head text-lg text-white/80">Opening the auction room…</div>
+              <p className="mt-2 text-sm text-white/45">Loading your saved game and the 282-lot list.</p>
+            </div>
           </div>
         </div>
       </main>
@@ -517,39 +522,42 @@ export function AuctionGame({
     return (
       <main className="relative min-h-screen">
         <AuctionBackground />
-        <div className="relative mx-auto flex min-h-[80vh] max-w-2xl items-center px-4">
-          <div className="plate w-full p-6 sm:p-8">
-            <span className="chip" style={{ color: "#ffc75a" }}>
-              Auction already in progress
-            </span>
-            <h1 className="mt-3 text-3xl font-bold uppercase tracking-wide text-white" style={{ fontFamily: "var(--font-display)" }}>
-              Finish the {conflictTeam?.short ?? conflict.userTeam} auction first?
-            </h1>
-            <p className="mt-2 text-sm text-white/55">
-              This browser has an unfinished game with {conflictTeam?.name ?? conflict.userTeam}. You can resume it or
-              discard it and start a new auction with {team.name}.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={resumeOther}
-                className="rounded-lg px-4 py-2.5 text-sm font-bold uppercase tracking-widest"
-                style={{ fontFamily: "var(--font-cond)", background: "#8fd694", color: "#082012" }}>
-                Resume {conflictTeam?.short ?? conflict.userTeam} →
-              </button>
-              <button
-                type="button"
-                onClick={discardConflict}
-                className="rounded-lg border border-white/15 px-4 py-2.5 text-sm font-bold uppercase tracking-widest text-white/65 hover:bg-white/5"
-                style={{ fontFamily: "var(--font-cond)" }}>
-                Start new with {team.short}
-              </button>
-              <Link
-                href="/auction"
-                className="rounded-lg border border-white/10 px-4 py-2.5 text-sm font-bold uppercase tracking-widest text-white/45 hover:bg-white/5"
-                style={{ fontFamily: "var(--font-cond)" }}>
-                ← Team select
-              </Link>
+        <div className="relative mx-auto max-w-[1400px] px-4 pb-16 pt-4 sm:px-6">
+          <SiteHeader auctionCount={auctionCount} />
+          <div className="mx-auto flex min-h-[70vh] max-w-2xl items-center">
+            <div className="plate w-full p-6 sm:p-8">
+              <span className="chip" style={{ color: "#ffc75a" }}>
+                Auction already in progress
+              </span>
+              <h1 className="mt-3 text-3xl font-bold uppercase tracking-wide text-white" style={{ fontFamily: "var(--font-display)" }}>
+                Finish the {conflictTeam?.short ?? conflict.userTeam} auction first?
+              </h1>
+              <p className="mt-2 text-sm text-white/55">
+                This browser has an unfinished game with {conflictTeam?.name ?? conflict.userTeam}. You can resume it or
+                discard it and start a new auction with {team.name}.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={resumeOther}
+                  className="rounded-lg px-4 py-2.5 text-sm font-bold uppercase tracking-widest"
+                  style={{ fontFamily: "var(--font-cond)", background: "#8fd694", color: "#082012" }}>
+                  Resume {conflictTeam?.short ?? conflict.userTeam} →
+                </button>
+                <button
+                  type="button"
+                  onClick={discardConflict}
+                  className="rounded-lg border border-white/15 px-4 py-2.5 text-sm font-bold uppercase tracking-widest text-white/65 hover:bg-white/5"
+                  style={{ fontFamily: "var(--font-cond)" }}>
+                  Start new with {team.short}
+                </button>
+                <Link
+                  href="/auction"
+                  className="rounded-lg border border-white/10 px-4 py-2.5 text-sm font-bold uppercase tracking-widest text-white/45 hover:bg-white/5"
+                  style={{ fontFamily: "var(--font-cond)" }}>
+                  ← Team select
+                </Link>
+              </div>
             </div>
           </div>
         </div>
@@ -561,8 +569,11 @@ export function AuctionGame({
     return (
       <main className="relative min-h-screen">
         <AuctionBackground />
-        <div className="relative mx-auto flex min-h-[70vh] max-w-3xl items-center justify-center px-4">
-          <div className="plate p-8 text-center text-sm text-white/50">Auction state could not be loaded.</div>
+        <div className="relative mx-auto max-w-[1400px] px-4 pb-16 pt-4 sm:px-6">
+          <SiteHeader auctionCount={auctionCount} />
+          <div className="flex min-h-[65vh] items-center justify-center">
+            <div className="plate p-8 text-center text-sm text-white/50">Auction state could not be loaded.</div>
+          </div>
         </div>
       </main>
     );
@@ -575,29 +586,19 @@ export function AuctionGame({
   return (
     <main className="relative min-h-screen">
       <AuctionBackground />
-      <div className="relative mx-auto max-w-7xl px-3 pb-24 pt-4 sm:px-6">
-        <nav className="mb-3 flex flex-wrap items-center gap-2 text-sm text-white/50">
-          <Link
-            href="/auction"
-            className="rounded-lg border border-white/10 px-3 py-1.5 font-semibold uppercase tracking-widest hover:bg-white/5"
-            style={{ fontFamily: "var(--font-cond)" }}>
-            ← Auction Room
-          </Link>
-          <Link
-            href="/"
-            className="rounded-lg border border-white/10 px-3 py-1.5 font-semibold uppercase tracking-widest hover:bg-white/5"
-            style={{ fontFamily: "var(--font-cond)" }}>
-            All Teams
-          </Link>
+      <div className="relative mx-auto max-w-[1400px] px-4 pb-24 pt-4 sm:px-6">
+        <SiteHeader auctionCount={auctionCount} />
+
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-white/50">
           <span className="chip" style={{ color: "#8fd694", borderColor: "rgba(143,214,148,.35)" }}>
             ● Auto-saved
           </span>
           <span className="chip ml-auto" style={{ color: "#ffc75a" }}>
             {auctionDate}
           </span>
-        </nav>
+        </div>
 
-        <header className="plate overflow-hidden">
+        <header className="plate mt-3 overflow-hidden">
           <div className="flex flex-wrap items-center gap-3 p-3 sm:p-4">
             <TeamLogo team={team} size={52} />
             <div className="min-w-0 flex-1">

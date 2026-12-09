@@ -1,3 +1,5 @@
+import { SiteHeader } from "./SiteHeader";
+
 /**
  * Shown instead of Next's opaque "Application error" when the DB layer
  * can't be reached — tells the operator exactly what to fix.
@@ -5,10 +7,13 @@
 export function DbErrorPanel({ error }: { error: string }) {
   return (
     <main className="relative min-h-screen">
-      <div className="pointer-events-none absolute inset-0 beams" />
-      <div className="relative mx-auto max-w-3xl px-4 pb-20 pt-16 sm:px-6">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[1100px] stadium-rings" />
+      <div className="pointer-events-none absolute inset-0 vignette" />
+      <div className="pointer-events-none absolute inset-0 grain" />
+      <div className="relative mx-auto max-w-[1400px] px-4 pb-20 pt-4 sm:px-6">
+        <SiteHeader />
         <div
-          className="sheen overflow-hidden rounded-2xl border border-white/10 p-6 sm:p-9"
+          className="sheen mx-auto mt-10 max-w-3xl overflow-hidden rounded-2xl border border-white/10 p-6 sm:p-9"
           style={{ background: "linear-gradient(160deg, #2a1420 0%, #0b0e16 60%)" }}>
           <span
             className="chip"

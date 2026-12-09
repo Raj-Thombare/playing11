@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPlayers, getTeams, getTrades, tryDb } from "@/lib/db";
 import { DbErrorPanel } from "@/components/DbErrorPanel";
+import { SiteHeader } from "@/components/SiteHeader";
 import { TeamWorkspace } from "@/components/TeamWorkspace";
 
 /** read squads, teams and trades from Neon on every request */
@@ -18,17 +18,22 @@ export default async function TeamPage({ params }: { params: Promise<{ teamId: s
   const squad = players.filter((p) => p.team === team.id);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-5 sm:px-6">
-      <nav className="mb-4 flex items-center gap-2 text-sm text-white/50">
-        <Link href="/" className="rounded-lg border border-white/10 px-3 py-1.5 font-semibold uppercase tracking-widest hover:bg-white/5" style={{ fontFamily: "var(--font-cond)" }}>
-          ← All Teams
-        </Link>
-        <Link href="/released" className="rounded-lg border border-white/10 px-3 py-1.5 font-semibold uppercase tracking-widest text-[#ffc75a] hover:bg-white/5" style={{ fontFamily: "var(--font-cond)" }}>
-          🔨 2027 Auction List
-        </Link>
-        <span className="chip" style={{ color: "#ffc75a" }}>Squads: 17 Nov 2026 · Auction list: 3 Dec 2026</span>
-      </nav>
-      <TeamWorkspace team={team} squad={squad} trades={trades} players={players} />
-    </div>
+    <main className="relative min-h-screen">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[1100px] stadium-rings" />
+      <div className="pointer-events-none absolute inset-0 vignette" />
+      <div className="pointer-events-none absolute inset-0 grain" />
+
+      <div className="relative mx-auto max-w-[1400px] px-4 pb-16 pt-4 sm:px-6">
+        <SiteHeader auctionCount={players.filter((p) => p.onAuctionList).length} />
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="chip" style={{ color: "#ffc75a" }}>
+            Squads: 17 Nov 2026 · Auction list: 3 Dec 2026
+          </span>
+        </div>
+        <div className="mt-4">
+          <TeamWorkspace team={team} squad={squad} trades={trades} players={players} />
+        </div>
+      </div>
+    </main>
   );
 }

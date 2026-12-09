@@ -5,10 +5,12 @@ import { useEffect, useState } from "react";
 import type { Player, Team, Trade } from "@/data/teams";
 import { TEAM_CARD, CARD_WAVE_PATH } from "@/data/teamCard";
 import { fmtPrice } from "@/lib/xi";
+import { MetaChip } from "./MetaChip";
+import { SiteHeader } from "./SiteHeader";
 
 /* Client shell for the home page — the server page (src/app/page.tsx) reads
    teams, players, trades and season context from Neon and passes them down.
-   Only browser state (countdown, saved-XI badges) lives here. */
+   Only browser state (saved-XI badges) lives here. */
 
 interface SeasonContext {
   [key: string]: string;
@@ -46,83 +48,24 @@ export function HomeView({
 
   return (
     <main className='relative'>
-      <div className='pointer-events-none absolute inset-0 stadium-rings' />
+      <div className='pointer-events-none absolute inset-x-0 top-0 h-[1100px] stadium-rings' />
       <div className='pointer-events-none absolute inset-0 vignette' />
       <div className='pointer-events-none absolute inset-0 grain' />
 
       <div className='relative mx-auto max-w-[1400px] px-4 pb-20 pt-4 sm:px-6'>
-        {/* app bar */}
-        <header className='rounded-2xl border border-white/[0.08] bg-[#0b0c10]/95 px-5 py-4 shadow-[0_30px_70px_-50px_rgba(0,0,0,1)] sm:px-6'>
-          <div className='flex flex-wrap items-center justify-between gap-4'>
-            <Link
-              href='/'
-              aria-label='IPL Team and XI Builder home'
-              className='shrink-0'>
-              <span
-                className='block text-xl font-bold uppercase leading-none tracking-wide sm:text-2xl'
-                style={{
-                  fontFamily: "var(--font-display)",
-                  color: "#f6cc1b",
-                  textShadow: "0 4px 24px rgba(246,204,27,.22)",
-                }}>
-                Dugout
-              </span>
-            </Link>
-            <nav
-              className='flex flex-wrap items-center gap-1.5'
-              aria-label='Main'>
-              <a
-                href='#franchises'
-                className='rounded-lg px-3 py-2 text-sm font-medium text-white/60 transition-colors hover:bg-white/[0.05] hover:text-white'>
-                Franchises
-              </a>
-              <a
-                href='#trades'
-                className='rounded-lg px-3 py-2 text-sm font-medium text-white/60 transition-colors hover:bg-white/[0.05] hover:text-white'>
-                Trades
-              </a>
-              <Link
-                href='/released'
-                className='inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:border-white/20 hover:bg-white/[0.06] hover:text-white'>
-                Released players
-                <span
-                  className='rounded-md bg-black/60 px-1.5 py-0.5 text-[11px] font-bold leading-none'
-                  style={{ fontFamily: "var(--font-cond)", color: "#f6cc1b" }}>
-                  {auctionCount}
-                </span>
-              </Link>
-              <Link
-                href='/auction'
-                className='rounded-lg bg-[#f6cc1b] px-4 py-2 text-sm font-semibold text-[#111214] shadow-[0_10px_30px_-14px_rgba(246,204,27,.75)] transition-colors hover:bg-[#ffd84a]'>
-                Auction
-              </Link>
-            </nav>
-          </div>
-        </header>
+        <SiteHeader auctionCount={auctionCount} />
 
         {/* season meta */}
         <div className='mt-5 flex flex-wrap items-center gap-2.5'>
-          <span
-            className='inline-flex items-center rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-[13px] font-semibold tracking-wide text-white/70'
-            style={{ fontFamily: "var(--font-cond)" }}>
-            2027 season
-          </span>
-          <span
-            className='inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold tracking-wide text-white/80'
-            style={{
-              fontFamily: "var(--font-cond)",
-              borderColor: "rgba(246,204,27,.35)",
-              background: "rgba(246,204,27,.04)",
-            }}>
+          <MetaChip>2027 season</MetaChip>
+          <MetaChip tone='accent'>
             <span className='h-1.5 w-1.5 rounded-full bg-[#ff5b5b] shadow-[0_0_8px_rgba(255,91,91,.8)]' />
             Retention deadline {seasonContext.retentionDeadline}
-          </span>
-          <span
-            className='inline-flex items-center rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-[13px] font-semibold tracking-wide text-white/70'
-            style={{ fontFamily: "var(--font-cond)" }}>
+          </MetaChip>
+          <MetaChip>
             Mini auction · {seasonContext.auctionVenue} ·{" "}
             {seasonContext.auctionDate}
-          </span>
+          </MetaChip>
         </div>
 
         {/* trade feed ticker */}
@@ -165,12 +108,12 @@ export function HomeView({
         </div>
 
         {/* team grid */}
-        <h2
+        <h1
           id='franchises'
           className='mt-10 scroll-mt-6 text-lg font-bold uppercase tracking-[0.28em] text-white/90 sm:text-xl'
           style={{ fontFamily: "var(--font-display)" }}>
           Choose your franchise
-        </h2>
+        </h1>
         <div className='mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5'>
           {teams.map((team, i) => {
             const squad = players.filter(
@@ -312,7 +255,7 @@ export function HomeView({
                 .filter((t) => t.date >= "2026-06-01")
                 .map((t) => (
                   <div
-                    key={t.date}
+                    key={`${t.date}-${t.title}`}
                     className='border-l-2 pl-3'
                     style={{ borderColor: "#7b2ff7" }}>
                     <div

@@ -7,6 +7,8 @@ import { AUCTION_DATA } from "@/lib/auctionGame/data";
 import { fmtLakhs } from "@/lib/auctionGame/engine";
 import type { AuctionState, TeamSeed } from "@/lib/auctionGame/types";
 import { clearGame, gameProgress, readGame } from "@/lib/auctionGame/storage";
+import { MetaChip } from "../MetaChip";
+import { SiteHeader } from "../SiteHeader";
 import { TeamLogo } from "../TeamLogo";
 import { AboutDataPanel } from "./AboutDataPanel";
 
@@ -14,10 +16,12 @@ export function TeamSelect({
   teams,
   seeds,
   auctionDate,
+  auctionCount,
 }: {
   teams: Team[];
   seeds: TeamSeed[];
   auctionDate: string;
+  auctionCount: number;
 }) {
   const [saved, setSaved] = useState<AuctionState | null>(null);
   const [ready, setReady] = useState(false);
@@ -38,69 +42,27 @@ export function TeamSelect({
 
   return (
     <main className="relative min-h-screen">
-      <div className="pointer-events-none absolute inset-0 beams" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[1100px] stadium-rings" />
       <div className="pointer-events-none absolute inset-0 vignette" />
       <div className="pointer-events-none absolute inset-0 grain" />
 
-      <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-6 sm:px-6">
-        <nav className="mb-4 flex flex-wrap items-center gap-2 text-sm text-white/50">
-          <Link
-            href="/"
-            className="rounded-lg border border-white/10 px-3 py-1.5 font-semibold uppercase tracking-widest hover:bg-white/5"
-            style={{ fontFamily: "var(--font-cond)" }}>
-            ← All Teams
-          </Link>
-          <Link
-            href="/released"
-            className="rounded-lg border border-white/10 px-3 py-1.5 font-semibold uppercase tracking-widest text-[#ffc75a] hover:bg-white/5"
-            style={{ fontFamily: "var(--font-cond)" }}>
-            🔨 Auction List
-          </Link>
-        </nav>
+      <div className="relative mx-auto max-w-[1400px] px-4 pb-20 pt-4 sm:px-6">
+        <SiteHeader auctionCount={auctionCount} />
 
-        <section className="sheen overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#1a1420] via-[#0b0e16] to-[#131a2b] p-6 sm:p-9">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="chip" style={{ background: "#f6cc1b", color: "#123458", borderColor: "transparent" }}>
-              TATA IPL 2027
-            </span>
-            <span className="chip" style={{ color: "#ffc75a" }}>
-              AUCTION ROOM
-            </span>
-            <span className="chip glow" style={{ color: "#8fd694", borderColor: "rgba(143,214,148,.4)" }}>
-              ● 10 franchises · 9 CPU bidders
-            </span>
-          </div>
-          <h1
-            className="mt-4 text-4xl font-extrabold uppercase leading-[0.92] tracking-wide sm:text-6xl"
-            style={{ fontFamily: "var(--font-display)" }}>
-            Run the auction.
-            <br />
-            <span style={{ color: "#f6cc1b" }}>Build your squad.</span>
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm text-white/65 sm:text-base">
-            Pick a franchise and get its real purse and retained squad from the app data. Bid against nine
-            computer teams across the official <b className="text-white/85">{AUCTION_DATA.meta.totalLots}-player</b> list
-            in <b className="text-white/85">{AUCTION_DATA.meta.totalSets} sets</b>. Progress saves automatically in this
-            browser.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2 text-sm">
-            <span className="plate px-3 py-2" style={{ fontFamily: "var(--font-cond)", color: "#f6cc1b" }}>
-              🗓 {auctionDate}
-            </span>
-            <span className="plate px-3 py-2" style={{ fontFamily: "var(--font-cond)" }}>
-              💰 ₹130 Cr purse
-            </span>
-            <span className="plate px-3 py-2" style={{ fontFamily: "var(--font-cond)" }}>
-              👥 25-player squad · ✈ 8 overseas
-            </span>
-            <span className="plate px-3 py-2" style={{ fontFamily: "var(--font-cond)", color: "#9cc3ff" }}>
-              🔨 {AUCTION_DATA.meta.totalLots} lots · {AUCTION_DATA.meta.totalSets} sets
-            </span>
-          </div>
-        </section>
+        <div className="mt-5 flex flex-wrap items-center gap-2.5">
+          <MetaChip tone="accent">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#f6cc1b] shadow-[0_0_8px_rgba(246,204,27,.8)]" />
+            Auction room · {auctionDate}
+          </MetaChip>
+          <MetaChip>💰 ₹130 Cr purse</MetaChip>
+          <MetaChip>👥 25-player squad · ✈ 8 overseas</MetaChip>
+          <MetaChip>
+            🔨 {AUCTION_DATA.meta.totalLots} lots · {AUCTION_DATA.meta.totalSets} sets
+          </MetaChip>
+        </div>
 
         {ready && saved && savedTeam && (
-          <section className="anim-up mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-emerald-300/30 bg-emerald-300/[0.07] p-3 sm:p-4">
+          <section className="anim-up mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-emerald-300/30 bg-emerald-300/[0.07] p-3 sm:p-4">
             <TeamLogo team={savedTeam} size={42} />
             <div className="min-w-0 flex-1">
               <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-300" style={{ fontFamily: "var(--font-cond)" }}>
@@ -126,16 +88,16 @@ export function TeamSelect({
           </section>
         )}
 
-        <div className="mt-7 flex flex-wrap items-end justify-between gap-2">
-          <h2 className="text-xl font-bold uppercase tracking-[0.2em] text-white/70" style={{ fontFamily: "var(--font-display)" }}>
+        <div className="mt-10 flex flex-wrap items-end justify-between gap-2">
+          <h1 className="text-lg font-bold uppercase tracking-[0.28em] text-white/90 sm:text-xl" style={{ fontFamily: "var(--font-display)" }}>
             Choose your franchise
-          </h2>
+          </h1>
           <span className="text-[11px] uppercase tracking-widest text-white/35" style={{ fontFamily: "var(--font-cond)" }}>
             Purse after retentions · squad counts include injured contracts
           </span>
         </div>
 
-        <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {teams.map((team, i) => {
             const seed = seedById.get(team.id);
             const purse = seed?.purse ?? Math.round((team.purse - team.payroll) * 100);

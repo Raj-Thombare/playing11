@@ -24,6 +24,7 @@ export default async function AuctionHome() {
       teams={teams}
       seeds={seeds}
       auctionDate={seasonContext.auctionDate ?? "16 Dec 2026"}
+      auctionCount={players.filter((p) => p.onAuctionList).length}
     />
   );
 }

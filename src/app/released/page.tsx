@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { getPlayers, getSeasonContext, getTeams, tryDb } from "@/lib/db";
 import { AuctionBoard } from "@/components/AuctionBoard";
 import { DbErrorPanel } from "@/components/DbErrorPanel";
+import { SiteHeader } from "@/components/SiteHeader";
 import { fmtPrice } from "@/lib/xi";
 
 export const dynamic = "force-dynamic";
@@ -26,25 +26,15 @@ export default async function ReleasedPage() {
 
   return (
     <main className='relative min-h-screen'>
-      <div className='pointer-events-none absolute inset-0 beams' />
+      <div className='pointer-events-none absolute inset-x-0 top-0 h-[1100px] stadium-rings' />
       <div className='pointer-events-none absolute inset-0 vignette' />
       <div className='pointer-events-none absolute inset-0 grain' />
 
-      <div className='relative mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6'>
-        <nav className='mb-5 flex flex-wrap items-center gap-2 text-sm text-white/50'>
-          <Link
-            href='/'
-            className='rounded-lg border border-white/10 px-3 py-1.5 font-semibold uppercase tracking-widest hover:bg-white/5'
-            style={{ fontFamily: "var(--font-cond)" }}>
-            ← All Teams
-          </Link>
-          <span className='chip' style={{ color: "#ff8a8a", borderColor: "rgba(255,138,138,.35)" }}>
-            ● Official auction list · 3 Dec 2026
-          </span>
-        </nav>
+      <div className='relative mx-auto max-w-[1400px] px-4 pb-16 pt-4 sm:px-6'>
+        <SiteHeader auctionCount={pool.length} />
 
         {/* hero */}
-        <div className='sheen overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#131a2b] via-[#0b0e16] to-[#131a2b] p-6 sm:p-9'>
+        <div className='sheen mt-5 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#131a2b] via-[#0b0e16] to-[#131a2b] p-6 sm:p-9'>
           <span className='chip' style={{ color: "#ff8a8a", borderColor: "rgba(255,138,138,.4)" }}>
             🔨 TATA IPL 2027 Player Auction · Goa · {seasonContext.auctionDate}
           </span>
