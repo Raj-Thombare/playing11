@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Player, Team, Trade } from "@/data/teams";
 import { TEAM_CARD, CARD_WAVE_PATH } from "@/data/teamCard";
-import { fmtPrice } from "@/lib/xi";
+import { ROLE_LABEL, fmtPrice } from "@/lib/xi";
 import { MetaChip } from "./MetaChip";
+import { PlayerPhoto } from "./PlayerPhoto";
 import { SiteHeader } from "./SiteHeader";
+import { TeamLogo } from "./TeamLogo";
 
 /* Client shell for the home page — the server page (src/app/page.tsx) reads
    teams, players, trades and season context from Neon and passes them down.
@@ -14,6 +16,22 @@ import { SiteHeader } from "./SiteHeader";
 
 interface SeasonContext {
   [key: string]: string;
+}
+
+function ArrowRight({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox='0 0 16 16'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='1.6'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+      className={className}
+      aria-hidden='true'>
+      <path d='M2.5 8h10.5M9 3.5 13.5 8 9 12.5' />
+    </svg>
+  );
 }
 
 function SavedBadge({ teamId }: { teamId: string }) {
@@ -45,6 +63,106 @@ export function HomeView({
   seasonContext: SeasonContext;
 }) {
   const auctionCount = players.filter((p) => p.onAuctionList).length;
+  const teamById = new Map(teams.map((t) => [t.id, t]));
+  const playerByName = new Map(players.map((p) => [p.name, p]));
+  const confirmedTrades = [...trades]
+    .filter((t) => t.date >= "2026-06-01")
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const tickerMoves = trades.flatMap((t) =>
+    t.moves.map((m) => ({ ...m, date: t.date, trade: t.title })),
+  );
+  const moveCount = confirmedTrades.reduce((n, t) => n + t.moves.length, 0);
+  // Players whose 2026 season was interrupted but who are still contracted.
+  // (The DB status field tracks the 2027 contract, not the medical room.)
+  const injuredPlayers = players.filter(
+    (p) =>
+      !p.retired &&
+      p.status !== "released" &&
+      !!p.note &&
+      /injur|missed ipl|fitness|strain|ruled out/i.test(p.note),
+  );
+  const injuredTeams = [...injuredPlayers.reduce((map, p) => {
+    if (!p.team) return map;
+    map.set(p.team, (map.get(p.team) ?? 0) + 1);
+    return map;
+  }, new Map<string, number>())]
+    .sort((a, b) => b[1] - a[1])
+    .flatMap(([id, count]) => {
+      const team = teamById.get(id as Team["id"]);
+      return team ? [{ team, count }] : [];
+    });
+  const purseLeaders = [...teams]
+    .map((team) => ({
+      team,
+      purse: Math.max(0, 130 - team.payroll),
+    }))
+    .sort((a, b) => b.purse - a.purse)
+    .slice(0, 3);
+  const maxPurse = purseLeaders[0]?.purse ?? 1;
+
+  const retentionStories: {
+    name: string;
+    team?: Team["id"];
+    from?: Team["id"];
+    to?: Team["id"];
+    tag: string;
+    tagColor: string;
+    note: string;
+  }[] = [
+    {
+      name: "Marco Jansen",
+      team: "PBKS",
+      tag: "Retired",
+      tagColor: "#ff8a8a",
+      note: "30 Nov · ₹7 Cr refund pending",
+    },
+    {
+      name: "Ajinkya Rahane",
+      team: "KKR",
+      tag: "Retired",
+      tagColor: "#ff8a8a",
+      note: "July 2026 · captaincy open",
+    },
+    {
+      name: "Hardik Pandya",
+      from: "MI",
+      to: "PBKS",
+      tag: "Captaincy",
+      tagColor: "#ffc75a",
+      note: "MI skipper leaves for Punjab",
+    },
+    {
+      name: "Rishabh Pant",
+      from: "LSG",
+      to: "DC",
+      tag: "Homecoming",
+      tagColor: "#b9aeff",
+      note: "Returns home; LSG captain TBD",
+    },
+  ];
+
+  const keyDates = [
+    {
+      label: "Retention",
+      value: seasonContext.retentionDeadline,
+      live: false,
+    },
+    {
+      label: "Registration",
+      value: seasonContext.registrationClose,
+      live: false,
+    },
+    {
+      label: "Pruned list",
+      value: seasonContext.prunedList,
+      live: false,
+    },
+    {
+      label: "Mini auction",
+      value: `${seasonContext.auctionDate} · ${seasonContext.auctionVenue}`,
+      live: true,
+    },
+  ];
 
   return (
     <main className='relative'>
@@ -69,40 +187,71 @@ export function HomeView({
         </div>
 
         {/* trade feed ticker */}
-        <div className='mt-6 overflow-hidden rounded-full border border-white/10 bg-[#0a0b10]/85'>
-          <div className='flex items-center'>
+        <div className='mt-6 overflow-hidden rounded-2xl border border-white/10 bg-[#0a0b10]/85'>
+          <div className='flex flex-col sm:flex-row sm:items-stretch'>
             <span
-              className='z-10 shrink-0 rounded-full px-5 py-2 text-[11px] font-bold uppercase tracking-[0.22em]'
+              className='z-10 flex shrink-0 items-center justify-center gap-2 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.22em] sm:justify-start sm:py-0 sm:text-[11px]'
               style={{
                 background: "linear-gradient(100deg, #8b3dff 0%, #6d28d9 100%)",
                 color: "#fff",
                 fontFamily: "var(--font-cond)",
                 boxShadow: "0 0 26px -8px rgba(123,47,247,.9)",
               }}>
-              TRADE DESK
+              <span className='h-1.5 w-1.5 rounded-full bg-white/90 shadow-[0_0_8px_rgba(255,255,255,.8)]' />
+              Trade desk
             </span>
-            <div className='relative flex-1 overflow-hidden py-2'>
+            <div className='relative min-w-0 flex-1 overflow-hidden'>
               <div
-                className='ticker-track flex w-max gap-10 whitespace-nowrap text-xs uppercase tracking-wider text-white/60'
-                style={{ fontFamily: "var(--font-cond)" }}>
-                {[0, 1].map((k) => (
-                  <span key={k} className='flex gap-10'>
-                    {trades.map((t) => (
-                      <span key={t.title}>
-                        {t.moves
-                          .map((m) => `${m.name} ${m.from}→${m.to}`)
-                          .join(" · ")}{" "}
-                        (
-                        {new Date(t.date).toLocaleDateString("en-IN", {
-                          day: "numeric",
-                          month: "short",
-                        })}
-                        )
-                      </span>
-                    ))}
+                className='ticker-track flex w-max items-center gap-2.5 py-2 pr-2.5'
+                style={{ animationDuration: "90s" }}>
+                {[0, 1].map((copy) => (
+                  <span key={copy} className='flex items-center gap-2.5'>
+                    {tickerMoves.map((m, idx) => {
+                      const from = teamById.get(m.from);
+                      const to = teamById.get(m.to);
+                      const player = playerByName.get(m.name);
+                      const photoTeam =
+                        to ?? (player?.team ? teamById.get(player.team) : undefined);
+                      return (
+                        <span
+                          key={`${copy}-${m.date}-${m.name}-${idx}`}
+                          title={`${m.name}: ${from?.name ?? m.from} → ${to?.name ?? m.to} · ${m.trade}`}
+                          className='inline-flex shrink-0 items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.035] py-1 pl-1 pr-2.5'>
+                          {player && photoTeam ? (
+                            <PlayerPhoto
+                              player={player}
+                              c1={photoTeam.c1}
+                              c2={photoTeam.c2}
+                              ink={photoTeam.ink}
+                              size={24}
+                              ring={false}
+                            />
+                          ) : (
+                            <span className='inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-[9px] font-bold text-white/60'>
+                              {m.name.slice(0, 2).toUpperCase()}
+                            </span>
+                          )}
+                          <span className='text-[11px] font-semibold leading-none text-white/85'>
+                            {m.name}
+                          </span>
+                          {from && to && (
+                            <span className='inline-flex items-center gap-1'>
+                              <TeamLogo team={from} size={18} bare />
+                              <ArrowRight className='h-2.5 w-2.5 text-white/25' />
+                              <TeamLogo team={to} size={18} bare />
+                            </span>
+                          )}
+                          <span className='text-[10px] font-semibold leading-none text-emerald-300'>
+                            {fmtPrice(m.fee)}
+                          </span>
+                        </span>
+                      );
+                    })}
                   </span>
                 ))}
               </div>
+              <div className='pointer-events-none absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-[#0a0b10] to-transparent sm:w-8' />
+              <div className='pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#0a0b10] to-transparent' />
             </div>
           </div>
         </div>
@@ -239,98 +388,329 @@ export function HomeView({
         </div>
 
         {/* latest moves */}
-        <h2
-          id='trades'
-          className='mt-12 scroll-mt-6 text-lg font-bold uppercase tracking-[0.28em] text-white/90 sm:text-xl'
-          style={{ fontFamily: "var(--font-display)" }}>
-          Off-season ledger — trades, retentions &amp; releases
-        </h2>
-        <div className='mt-6 grid gap-3 lg:grid-cols-2'>
-          <div className='plate p-4'>
-            <div className='plate-head text-sm text-white/80'>
-              Confirmed 2027 trades
+        <div className='mt-12 flex flex-wrap items-end justify-between gap-3'>
+          <div>
+            <p
+              className='text-[10px] font-bold uppercase tracking-[0.4em] text-[#c4a2ff]'
+              style={{ fontFamily: "var(--font-cond)" }}>
+              Off-season ledger
+            </p>
+            <h2
+              id='trades'
+              className='mt-1 scroll-mt-6 text-xl font-bold uppercase tracking-[0.14em] text-white/90 sm:text-2xl'
+              style={{ fontFamily: "var(--font-display)" }}>
+              Trades, retentions &amp; releases
+            </h2>
+          </div>
+          <div className='flex flex-wrap items-center gap-2'>
+            <MetaChip>
+              <span style={{ color: "#c4a2ff" }}>⇄</span> {moveCount} moves
+            </MetaChip>
+            <MetaChip>10 squads locked</MetaChip>
+          </div>
+        </div>
+
+        <div className='mt-6 grid items-start gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]'>
+          {/* confirmed trades */}
+          <div className='plate p-3 sm:p-4'>
+            <div className='flex items-center justify-between gap-2 px-1'>
+              <div>
+                <div className='plate-head text-sm text-white/80'>
+                  Confirmed 2027 trades
+                </div>
+                <p className='mt-1 hidden text-[10px] uppercase tracking-[0.16em] text-white/30 sm:block'>
+                  Every completed deal, player by player
+                </p>
+              </div>
+              <span className='chip text-[10px]'>
+                {confirmedTrades.length} deals
+              </span>
             </div>
-            <div className='mt-3 space-y-3'>
-              {trades
-                .filter((t) => t.date >= "2026-06-01")
-                .map((t) => (
-                  <div
-                    key={`${t.date}-${t.title}`}
-                    className='border-l-2 pl-3'
-                    style={{ borderColor: "#7b2ff7" }}>
-                    <div
-                      className='text-sm font-bold uppercase tracking-wide'
-                      style={{ fontFamily: "var(--font-cond)" }}>
+
+            <div className='mt-3 gap-2.5 xl:columns-2'>
+              {confirmedTrades.map((t) => (
+                <article
+                  key={`${t.date}-${t.title}`}
+                  aria-label={t.title}
+                  title={t.title}
+                  className='mb-2.5 break-inside-avoid overflow-hidden rounded-xl border border-white/[0.07] bg-[#0a0c17]/80'>
+                  <div className='flex items-center justify-between gap-2 border-b border-white/[0.05] bg-white/[0.02] px-3 py-2'>
+                    <span className='inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.18em] text-white/40'>
+                      <span className='h-1.5 w-1.5 rounded-full bg-[#7b2ff7] shadow-[0_0_8px_rgba(123,47,247,.8)]' />
                       {new Date(t.date).toLocaleDateString("en-IN", {
                         day: "numeric",
-                        month: "long",
-                        year: "numeric",
-                      })}{" "}
-                      — {t.title}
-                    </div>
-                    <div className='mt-1 flex flex-wrap gap-1.5'>
-                      {t.moves.map((m) => (
-                        <span key={m.name} className='chip'>
-                          {m.name} {m.from}→{m.to} · {fmtPrice(m.fee)}
-                        </span>
-                      ))}
-                    </div>
-                    <p className='mt-1 text-xs text-white/50'>{t.summary}</p>
+                        month: "short",
+                      })}
+                    </span>
+                    <span className='text-[9px] font-bold uppercase tracking-[0.18em] text-[#c4a2ff]'>
+                      {t.moves.length === 1
+                        ? "Trade"
+                        : `${t.moves.length}-player deal`}
+                    </span>
                   </div>
-                ))}
+
+                  <div className='divide-y divide-white/[0.04]'>
+                    {t.moves.map((m) => {
+                      const from = teamById.get(m.from);
+                      const to = teamById.get(m.to);
+                      const player = playerByName.get(m.name);
+                      const photoTeam = to ?? from;
+                      return (
+                        <div
+                          key={m.name}
+                          className='flex items-center gap-2.5 px-3 py-2.5'>
+                          {player && photoTeam ? (
+                            <PlayerPhoto
+                              player={player}
+                              c1={photoTeam.c1}
+                              c2={photoTeam.c2}
+                              ink={photoTeam.ink}
+                              size={36}
+                            />
+                          ) : (
+                            <span className='inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold text-white/55'>
+                              {m.name.slice(0, 2).toUpperCase()}
+                            </span>
+                          )}
+                          <div className='min-w-0 flex-1'>
+                            <div className='flex items-center gap-1.5'>
+                              <span className='truncate text-xs font-semibold text-white/90'>
+                                {m.name}
+                              </span>
+                              {player?.overseas && (
+                                <span
+                                  className='text-[9px] text-[#9cc3ff]'
+                                  title='Overseas player'>
+                                  ✈
+                                </span>
+                              )}
+                            </div>
+                            <div className='mt-0.5 truncate text-[10px] text-white/40'>
+                              {player
+                                ? `${ROLE_LABEL[player.role]} · ${player.country}`
+                                : "Player movement"}
+                            </div>
+                          </div>
+                          {from && to && (
+                            <div
+                              className='flex shrink-0 items-center gap-1'
+                              title={`${from.name} → ${to.name}`}>
+                              <TeamLogo team={from} size={22} bare />
+                              <ArrowRight className='h-3 w-3 text-white/25' />
+                              <TeamLogo team={to} size={22} bare />
+                            </div>
+                          )}
+                          <span
+                            className='w-14 shrink-0 text-right text-[11px] font-semibold text-emerald-300'
+                            title={m.feeNote}>
+                            {fmtPrice(m.fee)}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
-          <div className='plate p-4'>
-            <div className='plate-head text-sm text-white/80'>
-              Retention &amp; release landscape
+
+          {/* retention, purse and dates */}
+          <div className='flex flex-col gap-3'>
+            <div className='plate p-4'>
+              <div className='flex items-start justify-between gap-2'>
+                <div>
+                  <div className='plate-head text-sm text-white/80'>
+                    Retention &amp; release
+                  </div>
+                  <p className='mt-1 text-[10px] uppercase tracking-[0.16em] text-white/30'>
+                    The stories behind the squads
+                  </p>
+                </div>
+                <span className='chip text-[9px]'>17 Nov</span>
+              </div>
+
+              <div className='mt-3 space-y-2'>
+                {retentionStories.map((s) => {
+                  const focusId = s.to ?? s.team ?? s.from;
+                  const team = focusId ? teamById.get(focusId) : undefined;
+                  const from = s.from ? teamById.get(s.from) : undefined;
+                  const to = s.to ? teamById.get(s.to) : undefined;
+                  const player = playerByName.get(s.name);
+                  return (
+                    <div
+                      key={s.name}
+                      className='flex items-center gap-2.5 rounded-lg border border-white/[0.05] bg-white/[0.02] p-2'>
+                      {player && team ? (
+                        <PlayerPhoto
+                          player={player}
+                          c1={team.c1}
+                          c2={team.c2}
+                          ink={team.ink}
+                          size={38}
+                        />
+                      ) : (
+                        <span className='inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold text-white/55'>
+                          {s.name.slice(0, 2).toUpperCase()}
+                        </span>
+                      )}
+                      <div className='min-w-0 flex-1'>
+                        <div className='flex items-center gap-1.5'>
+                          <span className='truncate text-xs font-semibold text-white/90'>
+                            {s.name}
+                          </span>
+                          <span
+                            className='shrink-0 rounded border px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.14em]'
+                            style={{
+                              color: s.tagColor,
+                              borderColor: `${s.tagColor}33`,
+                              background: `${s.tagColor}14`,
+                            }}>
+                            {s.tag}
+                          </span>
+                        </div>
+                        <div className='mt-0.5 truncate text-[10px] text-white/40'>
+                          {s.note}
+                        </div>
+                      </div>
+                      <div className='flex shrink-0 items-center gap-1'>
+                        {from && <TeamLogo team={from} size={22} bare />}
+                        {from && to && (
+                          <ArrowRight className='h-2.5 w-2.5 text-white/25' />
+                        )}
+                        {to && <TeamLogo team={to} size={22} bare />}
+                        {!from && !to && team && (
+                          <TeamLogo team={team} size={22} bare />
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {injuredPlayers.length > 0 && (
+                <div className='mt-4 border-t border-white/[0.06] pt-3'>
+                  <div className='flex items-center justify-between gap-2'>
+                    <span className='text-[9px] font-bold uppercase tracking-[0.18em] text-white/40'>
+                      Injured core stays contracted
+                    </span>
+                    <span className='text-[9px] font-bold uppercase tracking-[0.18em] text-[#ffb84d]'>
+                      {injuredPlayers.length} players
+                    </span>
+                  </div>
+                  <div className='mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5'>
+                    {injuredTeams.map(({ team, count }) => (
+                      <span
+                        key={team.id}
+                        title={`${count} ${team.name} player${count > 1 ? "s" : ""} carrying a 2026 injury`}
+                        className='inline-flex items-center gap-1 rounded-full border border-white/[0.07] bg-white/[0.03] py-0.5 pl-0.5 pr-2'>
+                        <TeamLogo team={team} size={20} bare />
+                        <span className='text-[9px] font-bold uppercase tracking-[0.1em] text-white/50'>
+                          {team.short}
+                        </span>
+                        <span className='text-[10px] font-bold text-[#ffb84d]'>
+                          {count}
+                        </span>
+                      </span>
+                    ))}
+                    <span className='ml-auto max-w-[190px] text-right text-[9px] leading-snug text-white/30'>
+                      Contracts held; only a voluntary cut returns the fee.
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
-            <ul className='mt-3 space-y-2 text-sm text-white/60'>
-              <li>
-                • <b className='text-white/85'>Marco Jansen (PBKS)</b> retired
-                from IPL cricket on 30 Nov despite a ₹7 Cr retention — the BCCI
-                must rule on Punjab&apos;s refund (₹17.60 → ₹24.60 Cr) and a
-                possible two-year auction ban.
-              </li>
-              <li>
-                • <b className='text-white/85'>Ajinkya Rahane (KKR)</b> retired
-                from IPL cricket in July 2026 — KKR&apos;s next captain is
-                pending.
-              </li>
-              <li>
-                • <b className='text-white/85'>Hardik Pandya</b> leaves the MI
-                captaincy for PBKS; MI yet to name a skipper (Rohit Sharma
-                linked).
-              </li>
-              <li>
-                • <b className='text-white/85'>Rishabh Pant</b> returns to DC;
-                LSG must appoint a new captain (Pooran the front-runner).
-              </li>
-              <li>
-                • Mini-auction purse table:{" "}
-                <b className='text-white/85'>LSG ₹47.45 Cr</b> biggest, KKR
-                ₹41.65 Cr next; MI trimmed to ₹30.25 Cr on 25 Nov. All 10 squads
-                are set after the 17 Nov retention deadline.
-              </li>
-              <li>
-                • <b className='text-white/85'>Injured core stays contracted</b>{" "}
-                — de Kock (MI), Marsh &amp; Hasaranga (LSG), Pathirana, Harshit
-                Rana &amp; Akash Deep (KKR), Duckett (DC), Carse (SRH), Banton
-                (GT), Milne (RR), Mhatre &amp; Ghosh (CSK) were ruled out in
-                2026 but are NOT released; if a franchise voluntarily cuts one
-                before 17 Nov, it moves to the released pool and its fee returns
-                to the purse.
-              </li>
-              <li>
-                • Retention deadline{" "}
-                <b className='text-white/85'>
-                  {seasonContext.retentionDeadline}
-                </b>{" "}
-                · Registration closes {seasonContext.registrationClose} · Pruned
-                list {seasonContext.prunedList} · Mini auction{" "}
-                {seasonContext.auctionDate}, {seasonContext.auctionVenue}.
-              </li>
-            </ul>
-            <p className='mt-3 text-xs text-white/40'>{seasonContext.note}</p>
+
+            <div className='plate p-4'>
+              <div className='flex items-center justify-between gap-2'>
+                <div className='plate-head text-sm text-white/80'>
+                  Purse leaders
+                </div>
+                <span className='text-[9px] uppercase tracking-[0.18em] text-white/30'>
+                  for Goa
+                </span>
+              </div>
+              <div className='mt-3 space-y-2.5'>
+                {purseLeaders.map(({ team, purse }, i) => (
+                  <div key={team.id} className='flex items-center gap-2.5'>
+                    <span className='w-4 text-[9px] font-bold text-white/25'>
+                      0{i + 1}
+                    </span>
+                    <TeamLogo team={team} size={24} bare />
+                    <div className='min-w-0 flex-1'>
+                      <div className='flex items-baseline justify-between gap-2'>
+                        <span className='truncate text-[10px] uppercase tracking-[0.12em] text-white/45'>
+                          {team.short}
+                        </span>
+                        <span className='text-[11px] font-semibold text-emerald-300'>
+                          {fmtPrice(purse)}
+                        </span>
+                      </div>
+                      <div className='mt-1 h-1.5 overflow-hidden rounded-full bg-white/[0.06]'>
+                        <div
+                          className='h-full rounded-full'
+                          style={{
+                            width: `${Math.max(
+                              8,
+                              (purse / Math.max(1, maxPurse)) * 100,
+                            )}%`,
+                            background: `linear-gradient(90deg, ${team.c1}, ${team.c2})`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className='plate p-4'>
+              <div className='flex items-center justify-between gap-2'>
+                <div className='plate-head text-sm text-white/80'>
+                  Key dates
+                </div>
+                <span className='text-[9px] uppercase tracking-[0.18em] text-[#c4a2ff]'>
+                  2027 cycle
+                </span>
+              </div>
+              <div className='mt-3 grid grid-cols-2 gap-2'>
+                {keyDates.map((d) => (
+                  <div
+                    key={d.label}
+                    className='rounded-lg border border-white/[0.06] bg-white/[0.02] px-2.5 py-2'>
+                    <div className='flex items-center gap-1.5 text-[8px] font-bold uppercase tracking-[0.16em] text-white/35'>
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          d.live
+                            ? "bg-[#f6cc1b] shadow-[0_0_8px_rgba(246,204,27,.8)]"
+                            : "bg-[#8fd694]"
+                        }`}
+                      />
+                      {d.label}
+                    </div>
+                    <div className='mt-1 text-[10px] font-semibold text-white/75'>
+                      {d.value}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <Link
+              href='/released'
+              className='plate group flex items-center gap-3 p-4 transition-colors hover:border-white/20'>
+              <span className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#f6cc1b]/20 bg-[#f6cc1b]/10 text-lg'>
+                🔨
+              </span>
+              <div className='min-w-0 flex-1'>
+                <div className='text-sm font-semibold text-white/85'>
+                  Released pool
+                </div>
+                <div className='text-[10px] uppercase tracking-[0.14em] text-white/35'>
+                  {auctionCount} players up for auction
+                </div>
+              </div>
+              <ArrowRight className='h-4 w-4 text-[#f6cc1b] transition-transform group-hover:translate-x-0.5' />
+            </Link>
           </div>
         </div>
 
