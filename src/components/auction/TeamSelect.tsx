@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Team } from "@/data/teams";
+import { TEAM_CARD, CARD_WAVE_PATH } from "@/data/teamCard";
 import { AUCTION_DATA } from "@/lib/auctionGame/data";
 import { fmtLakhs } from "@/lib/auctionGame/engine";
 import type { AuctionState, TeamSeed } from "@/lib/auctionGame/types";
@@ -105,57 +106,106 @@ export function TeamSelect({
             const overseas = seed?.overseas ?? team.overseasCount;
             const slots = 25 - squad;
             const inProgress = saved?.userTeam === team.id;
+            const theme = TEAM_CARD[team.id];
+            const bar = theme?.bar ?? team.c1;
+            const ink = theme?.ink ?? "#ffffff";
             return (
               <Link
                 key={team.id}
                 href={`/auction/${team.id}`}
-                className="anim-up group relative flex flex-col overflow-hidden rounded-xl border border-white/10 transition-transform hover:-translate-y-0.5"
+                className="anim-up group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 transition-transform hover:-translate-y-1"
                 style={{
                   animationDelay: `${i * 0.04}s`,
-                  boxShadow: `0 18px 42px -30px ${team.c1}`,
-                  background: "linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.015))",
+                  boxShadow: `0 20px 50px -30px ${bar}`,
                 }}>
+                {/* official iplt20-style card art: bg + centered logo + wave */}
                 <div
-                  className="relative flex items-center gap-2.5 px-3 py-3"
-                  style={{ background: `linear-gradient(100deg, ${team.c1}, ${team.c2})`, color: team.ink }}>
-                  <TeamLogo team={team} size={42} />
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-bold uppercase leading-tight tracking-wide" style={{ fontFamily: "var(--font-display)" }}>
-                      {team.name}
-                    </div>
-                    <div className="text-[10px] uppercase tracking-widest opacity-75" style={{ fontFamily: "var(--font-cond)" }}>
-                      {team.city}
-                    </div>
-                  </div>
+                  className="relative aspect-[181/120] w-full overflow-hidden lg:aspect-[332/152]"
+                  style={{ backgroundColor: `color-mix(in srgb, ${bar} 70%, transparent)` }}>
+                  <img
+                    src={`/api/team-card?team=${team.id}&kind=bg`}
+                    alt=""
+                    loading="lazy"
+                    className="absolute inset-0 hidden h-full w-full object-cover lg:block"
+                    onError={(e) => (e.currentTarget.style.display = "none")}
+                  />
+                  <img
+                    src={`/api/team-card?team=${team.id}&kind=bgm`}
+                    alt=""
+                    loading="lazy"
+                    className="absolute inset-0 block h-full w-full object-cover lg:hidden"
+                    onError={(e) => (e.currentTarget.style.display = "none")}
+                  />
+                  <img
+                    src={`/api/team-card?team=${team.id}&kind=logo`}
+                    alt=""
+                    width={240}
+                    height={240}
+                    loading="lazy"
+                    className="absolute inset-0 m-auto h-24 w-24 object-contain lg:h-28 lg:w-28"
+                    onError={(e) => (e.currentTarget.style.display = "none")}
+                  />
                   {inProgress && (
-                    <span className="chip" style={{ background: "rgba(0,0,0,.35)", color: "#eaffef", borderColor: "transparent" }}>
-                      LIVE
+                    <span
+                      className="chip absolute left-2 top-2 z-10"
+                      style={{ background: "rgba(0,0,0,.55)", color: "#8fd694", borderColor: "rgba(143,214,148,.45)" }}>
+                      ● LIVE
                     </span>
                   )}
+                  <svg
+                    className="absolute bottom-0 left-0 w-full translate-y-px"
+                    viewBox="0 0 332 30"
+                    preserveAspectRatio="none"
+                    aria-hidden="true">
+                    <path d={CARD_WAVE_PATH} fill={bar} />
+                  </svg>
                 </div>
-                <div className="flex flex-1 flex-col gap-2 p-3">
-                  <div className="flex items-end justify-between gap-2">
-                    <div>
-                      <div className="text-[9px] font-bold uppercase tracking-[0.18em] text-white/35" style={{ fontFamily: "var(--font-cond)" }}>
-                        Purse left
-                      </div>
-                      <div className="text-xl font-bold leading-none text-emerald-300" style={{ fontFamily: "var(--font-cond)" }}>
-                        {fmtLakhs(purse)}
-                      </div>
-                    </div>
-                    <span className="chip text-[10px]">{slots} slots</span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    <span className="chip text-[10px]">{squad}/25 squad</span>
-                    <span className="chip text-[10px]" style={{ color: overseas >= 8 ? "#9cc3ff" : undefined }}>
-                      ✈ {overseas}/8
+                {/* name bar */}
+                <div
+                  className="flex items-center justify-center px-3 pb-3 pt-1 text-center"
+                  style={{ backgroundColor: bar, color: ink }}>
+                  <span
+                    className="text-[13px] font-bold uppercase tracking-wide lg:text-[15px]"
+                    style={{ fontFamily: "var(--font-display)" }}>
+                    {team.name}
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col gap-2 bg-[#0a0c17] p-3">
+                  <div className="flex items-center justify-between">
+                    <span
+                      className="text-[10px] uppercase tracking-[0.2em] text-white/45"
+                      style={{ fontFamily: "var(--font-cond)" }}>
+                      {team.city}
                     </span>
+                    {team.titles > 0 && (
+                      <span
+                        className="chip"
+                        style={{ background: "rgba(0,0,0,.35)", color: team.ink, borderColor: "transparent" }}>
+                        ★ {team.titles}
+                      </span>
+                    )}
                   </div>
-                  <div
-                    className="mt-auto flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.18em]"
-                    style={{ fontFamily: "var(--font-cond)", color: "#ffc75a" }}>
-                    <span>{inProgress ? "Resume auction" : "Enter auction room"}</span>
-                    <span aria-hidden>→</span>
+                  <div className="space-y-1 text-xs text-white/75">
+                    <div className="flex justify-between gap-2">
+                      <span className="shrink-0 text-white/50">Captain</span>
+                      <span className="truncate font-semibold">{team.captain ?? "TBA"}</span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="shrink-0 text-white/50">Squad</span>
+                      <span>{squad}/25 · {overseas}/8 OV</span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="shrink-0 text-white/50">Purse left</span>
+                      <span className="font-semibold text-emerald-300">{fmtLakhs(Math.max(0, purse))}</span>
+                    </div>
+                  </div>
+                  <div className="mt-auto flex items-end justify-between gap-2 pt-1">
+                    <span className="chip text-[10px]">{slots} slots left</span>
+                    <span
+                      className="text-[10px] font-bold uppercase tracking-[0.18em]"
+                      style={{ fontFamily: "var(--font-cond)", color: "#ffc75a" }}>
+                      {inProgress ? "Resume →" : "Enter auction →"}
+                    </span>
                   </div>
                 </div>
               </Link>
