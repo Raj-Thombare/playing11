@@ -154,10 +154,12 @@ const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffe
  *   2. Official IPLT20.com team photo — current club, then previous club
  *      for traded players (mode "ipl" AND "wiki")
  *   3. Wikipedia (mode "wiki" only)
- *   4. Uniform club-colour avatar — always present as the underlay
+ *   4. Official current franchise crest — the previous franchise crest if the
+ *      current artwork is missing (traded players, unseeded club cards)
+ *   5. Initials on the club-colour plate — only when both crests fail
  *
  * Flicker guarantees:
- *   - the avatar is an always-present underlay, so a missing or
+ *   - the gradient plate/crest is always present, so a missing or
  *     still-loading headshot never blanks the frame or shifts layout
  *   - resolution state lives at module level, so re-mounting a photo
  *     (same player in pool + XI slot) reuses the resolved source
@@ -188,6 +190,20 @@ export function PlayerPhoto({
   const [mode, setModeState] = useState<PhotoMode>(photoMode);
   const [src, setSrc] = useState<string | null | undefined>(() => peekPhoto(player, photoMode));
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  /** Failed `player.photo` override — fall through to the avatar instead of
+   *  leaving a broken image over it. */
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  /** Crest fallback order: current franchise, then the previous franchise
+   *  (traded players whose new crest is missing), then initials. */
+  const crestIds: string[] = [];
+  for (const id of [player.team, player.prevTeam]) {
+    if (id && !crestIds.includes(id)) crestIds.push(id);
+  }
+  const crestKey = `${player.id}|${crestIds.join("|")}`;
+  const [crestAttempt, setCrestAttempt] = useState({ key: crestKey, index: 0 });
+  // A lot change reuses this component; fall back to the new player's current
+  // crest on the very same render instead of waiting for an effect.
+  const crestIndex = crestAttempt.key === crestKey ? crestAttempt.index : 0;
 
   // keep every mounted photo in sync with the global photo-mode toggle
   useEffect(() => {
@@ -201,7 +217,9 @@ export function PlayerPhoto({
     let alive = true;
     const override = player.photo;
     if (override) {
-      setSrc(override);
+      // Keep `src` clear; the override is rendered directly below. If it
+      // fails, the avatar underlay is the fallback.
+      setSrc(undefined);
       return () => {
         alive = false;
       };
@@ -221,8 +239,26 @@ export function PlayerPhoto({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cacheKey, player.photo]);
 
-  const avatar = avatarDataUri(player.name, c1, c2, ink, player.team?.toUpperCase() ?? "");
-  const showSrc = player.photo ?? src ?? null;
+  const avatar = avatarDataUri(
+    player.name,
+    c1,
+    c2,
+    ink,
+    (player.team ?? player.prevTeam)?.toUpperCase() ?? ""
+  );
+  const override = player.photo && player.photo !== failedSrc ? player.photo : null;
+  const showSrc = override ?? src ?? null;
+  const crestId = crestIds[crestIndex];
+  const crest = crestId ? `/api/team-card?team=${crestId}&kind=logo` : null;
+  const photoSource = override
+    ? "data override"
+    : showSrc
+      ? "IPLT20.com"
+      : crest
+        ? crestIndex === 0
+          ? "franchise crest"
+          : "previous franchise crest"
+        : "club avatar";
 
   return (
     <span
@@ -232,17 +268,45 @@ export function PlayerPhoto({
         borderRadius: shape === "card" ? "0.6rem" : "50%",
         boxShadow: ring ? `0 0 0 2px ${c2}, 0 0 12px -2px ${c1}` : undefined,
       }}
-      title={`${player.name} — photo: ${player.photo ? "data override" : showSrc ? "IPLT20.com" : "club avatar"}`}
+      title={`${player.name} — photo: ${photoSource}`}
     >
-      {/* uniform club-colour avatar underlay — always rendered */}
-      <img
-        src={avatar}
-        alt=""
+      {/* club-colour plate under everything — crest or initials sits on it */}
+      <span
         aria-hidden
-        width={size}
-        height={size}
-        className="absolute inset-0 h-full w-full object-cover"
+        className="absolute inset-0"
+        style={{
+          background: `radial-gradient(circle at 50% 30%, rgba(255,255,255,.16), transparent 52%), linear-gradient(145deg, ${c2} 0%, ${c1} 58%, #04070f 100%)`,
+          boxShadow: "inset 0 0 0 1px rgba(255,255,255,.09), inset 0 -22px 30px -22px rgba(0,0,0,.9)",
+        }}
       />
+
+      {crest ? (
+        <img
+          key={crest}
+          src={crest}
+          alt=""
+          aria-hidden
+          width={size}
+          height={size}
+          loading="lazy"
+          onError={() => setCrestAttempt({ key: crestKey, index: crestIndex + 1 })}
+          className="absolute inset-0 h-full w-full object-contain"
+          style={{
+            padding: size <= 40 ? "10%" : "20%",
+            filter: "drop-shadow(0 2px 5px rgba(0,0,0,.55))",
+          }}
+        />
+      ) : (
+        <img
+          src={avatar}
+          alt=""
+          aria-hidden
+          width={size}
+          height={size}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      )}
+
       {showSrc && (
         <img
           key={showSrc}
@@ -258,12 +322,18 @@ export function PlayerPhoto({
           }
           onLoad={() => setLoadedSrc(showSrc)}
           onError={() => {
-            // dead link → settle on the avatar permanently for this session
-            if (!player.photo) {
-              resolved.set(cacheKey, null);
-              persist(cacheKey, null);
+            // dead link → settle on the avatar for this session. A failed
+            // manual override only disables that URL, so the normal avatar
+            // (or an already-resolved club photo) still shows through.
+            if (showSrc) {
+              if (player.photo && showSrc === player.photo) {
+                setFailedSrc(player.photo);
+              } else {
+                resolved.set(cacheKey, null);
+                persist(cacheKey, null);
+                setSrc(null);
+              }
             }
-            setSrc(null);
             setLoadedSrc(null);
           }}
         />

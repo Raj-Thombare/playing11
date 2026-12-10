@@ -5,6 +5,7 @@ import type { AuctionLot, AuctionState } from "@/lib/auctionGame/types";
 import { FINAL_ROUND_FIRST_LOT, type AcceleratedMode } from "@/lib/auctionGame/types";
 import { fmtLakhs, unsoldLots, wouldAnyCpuBid } from "@/lib/auctionGame/engine";
 import { RoleBadge } from "../Badges";
+import { CountryFlag } from "../CountryFlag";
 
 export function AcceleratedChoice({
   game,
@@ -159,7 +160,7 @@ export function AcceleratedChoice({
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-xs font-semibold text-white/85" style={{ fontFamily: "var(--font-cond)" }}>
-                    {lot.name} {lot.overseas && <span className="text-sky-300">✈</span>}
+                    {lot.name} <CountryFlag country={lot.country} size={11} />
                   </span>
                   <span className="flex items-center gap-1.5">
                     <RoleBadge role={lot.role} compact />

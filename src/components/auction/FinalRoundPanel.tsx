@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { AuctionLot, AuctionState } from "@/lib/auctionGame/types";
 import { fmtLakhs, unsoldLots } from "@/lib/auctionGame/engine";
 import { RoleBadge } from "../Badges";
+import { CountryFlag } from "../CountryFlag";
 
 export function FinalRoundPanel({
   game,
@@ -189,7 +190,7 @@ export function FinalRoundPanel({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-xs font-semibold text-white/90" style={{ fontFamily: "var(--font-cond)" }}>
-                      {lot.name} {lot.overseas && <span className="text-sky-300">✈</span>}
+                      {lot.name} <CountryFlag country={lot.country} size={11} />
                     </span>
                     <span className="flex items-center gap-1.5">
                       <RoleBadge role={lot.role} compact />

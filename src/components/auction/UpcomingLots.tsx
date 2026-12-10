@@ -1,19 +1,26 @@
 "use client";
 
+import type { Player, Team } from "@/data/teams";
 import type { AuctionLot, AuctionState } from "@/lib/auctionGame/types";
 import { fmtLakhs } from "@/lib/auctionGame/engine";
-import { RoleBadge } from "../Badges";
+import { CountryFlag } from "../CountryFlag";
+import { PlayerPhoto } from "../PlayerPhoto";
+import { playerColours, playerForLot } from "./auctionPlayer";
 
 /** A short look-ahead so the user can star future players before the
  *  jump-to-star control is needed. */
 export function UpcomingLots({
   game,
   lots,
+  teams,
+  playerById,
   onToggleStar,
   limit = 6,
 }: {
   game: AuctionState;
   lots: AuctionLot[];
+  teams: Team[];
+  playerById: ReadonlyMap<string, Player>;
   onToggleStar: (lotId: number) => void;
   limit?: number;
 }) {
@@ -32,35 +39,38 @@ export function UpcomingLots({
           {remaining} left
         </span>
       </div>
-      <div className="mt-2 space-y-1">
+      <div className="mt-2 space-y-1.5">
         {upcoming.map((lot) => {
           const starred = game.starred.includes(lot.lot);
+          const player = playerForLot(lot, playerById);
+          const colours = playerColours(player, teams);
           return (
-            <div key={lot.lot} className="flex items-center gap-2 rounded-lg bg-white/[0.035] px-2 py-1.5">
-              <span
-                className="w-8 shrink-0 text-center text-[10px] font-bold text-white/30"
-                style={{ fontFamily: "var(--font-cond)" }}>
-                #{lot.lot}
+            <div key={lot.lot} className="ar-upcoming-row" title={`Set ${lot.set} · ${lot.setName}`}>
+              <span aria-hidden className="shrink-0">
+                <PlayerPhoto
+                  player={player}
+                  c1={colours.c1}
+                  c2={colours.c2}
+                  ink={colours.ink}
+                  size={34}
+                  ring={false}
+                />
               </span>
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-xs font-semibold text-white/85" style={{ fontFamily: "var(--font-cond)" }}>
-                  {lot.name}
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <RoleBadge role={lot.role} compact />
-                  <span className="text-[9px] text-white/30">set {lot.set}</span>
-                  {lot.overseas && <span className="text-[9px] text-sky-300">✈</span>}
+              <div className="ar-upcoming-copy">
+                <span className="ar-upcoming-name">{lot.name}</span>
+                <div className="ar-upcoming-meta">
+                  <span>#{lot.lot}</span>
+                  <CountryFlag country={lot.country} size={11} />
+                  <span className="ar-role-tag">{lot.role}</span>
+                  <span className="ar-upcoming-price">{fmtLakhs(lot.basePrice)}</span>
                 </div>
               </div>
-              <span className="shrink-0 text-[10px] font-bold text-amber-200/80" style={{ fontFamily: "var(--font-cond)" }}>
-                {fmtLakhs(lot.basePrice)}
-              </span>
               <button
                 type="button"
                 onClick={() => onToggleStar(lot.lot)}
                 aria-pressed={starred}
                 aria-label={starred ? `Unstar ${lot.name}` : `Star ${lot.name}`}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors"
+                className="ar-upcoming-star"
                 style={{
                   color: starred ? "#ffc75a" : "rgba(255,255,255,.4)",
                   borderColor: starred ? "rgba(255,199,90,.5)" : "rgba(255,255,255,.1)",
@@ -78,7 +88,7 @@ export function UpcomingLots({
         )}
       </div>
       <p className="mt-2 text-[10px] leading-relaxed text-white/30">
-        Star future lots here, then use <b className="text-white/50">Jump to star</b> to skip ahead. Intervening lots
+        Star future lots here, then use <b className="text-white/50">Next starred</b> to skip ahead. Intervening lots
         move to the unsold pool.
       </p>
     </section>

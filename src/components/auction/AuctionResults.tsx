@@ -19,6 +19,7 @@ import { retainedSquad } from "@/lib/auctionGame/seed";
 import type { AuctionLot, AuctionState } from "@/lib/auctionGame/types";
 import { MAX_OVERSEAS, MAX_SQUAD } from "@/lib/auctionGame/types";
 import { RoleBadge } from "../Badges";
+import { CountryFlag } from "../CountryFlag";
 import { TeamLogo } from "../TeamLogo";
 import { AboutDataPanel } from "./AboutDataPanel";
 import { AuctionShareCard } from "./AuctionShareCard";
@@ -29,6 +30,7 @@ interface SquadRow {
   key: string;
   name: string;
   role: Role;
+  country: string;
   overseas: boolean;
   price: number;
   source: "Retained" | "Auction";
@@ -88,6 +90,7 @@ export function AuctionResults({
         key: `retained-${p.id}`,
         name: p.name,
         role: p.role,
+        country: p.country,
         overseas: p.overseas,
         price: Math.round(p.price * 100),
         source: "Retained" as const,
@@ -96,6 +99,7 @@ export function AuctionResults({
         key: `auction-${lot.lot}`,
         name: lot.name,
         role: lot.role,
+        country: lot.country,
         overseas: lot.overseas,
         price: sale.charge,
         source: "Auction" as const,
@@ -277,8 +281,9 @@ export function AuctionResults({
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-xs font-semibold text-white/90" style={{ fontFamily: "var(--font-cond)" }}>
-                      {lot.name} {lot.overseas && <span className="text-sky-300">✈</span>}
+                    <div className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-white/90" style={{ fontFamily: "var(--font-cond)" }}>
+                      <CountryFlag country={lot.country} size={12} />
+                      <span className="truncate">{lot.name}</span>
                     </div>
                     <div className="mt-0.5 flex flex-wrap items-center gap-1">
                       <RoleBadge role={lot.role} compact />
@@ -329,8 +334,7 @@ export function AuctionResults({
             {squadRows.map((row) => (
               <div key={row.key} className="flex items-center gap-2 rounded-lg bg-white/[0.03] px-2.5 py-1.5">
                 <span className="min-w-0 flex-1 truncate text-xs text-white/80" style={{ fontFamily: "var(--font-cond)" }}>
-                  {row.name}{" "}
-                  {row.overseas && <span className="text-sky-300">✈</span>}
+                  {row.name} <CountryFlag country={row.country} size={11} />
                 </span>
                 <RoleBadge role={row.role} compact />
                 <span
@@ -374,7 +378,7 @@ export function AuctionResults({
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-xs font-semibold text-white/85" style={{ fontFamily: "var(--font-cond)" }}>
-                    {lot.name} {lot.overseas && <span className="text-sky-300">✈</span>}
+                    {lot.name} <CountryFlag country={lot.country} size={11} />
                   </div>
                   <div className="mt-0.5 flex items-center gap-1.5">
                     <RoleBadge role={lot.role} compact />

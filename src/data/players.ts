@@ -5,6 +5,9 @@ interface Extra {
   note?: string;
   releaseWatch?: string;
   retired?: boolean;
+  /** optional headshot override — put files in public/players and use
+   *  "/players/<player-id>.jpg", or pass any absolute image URL */
+  photo?: string;
   /** former franchise for the photo fallback (see Player.prevTeam) */
   prevTeam?: TeamId;
   /** on the official TATA IPL 2027 Auction List (BCCI advisory, 3 Dec 2026) */
@@ -44,6 +47,7 @@ function P(
     note: nt,
     releaseWatch: extra?.releaseWatch,
     retired: extra?.retired,
+    photo: extra?.photo,
     prevTeam: pt,
     onAuctionList: extra?.onAuctionList,
     capped: extra?.capped,
@@ -63,9 +67,16 @@ function FA(
   reserve: number,
   capped: boolean,
   set: number,
-  setCode: string
+  setCode: string,
+  photo?: string
 ): Player {
-  return P(name, undefined, role, country, reserve, "auction-list", {}, { capped, onAuctionList: true, set, setCode });
+  return P(name, undefined, role, country, reserve, "auction-list", {}, {
+    capped,
+    onAuctionList: true,
+    set,
+    setCode,
+    photo,
+  });
 }
 
 /* ============================================================

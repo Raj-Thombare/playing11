@@ -36,15 +36,18 @@ import type {
   TeamSeed,
 } from "@/lib/auctionGame/types";
 import { AcceleratedChoice } from "./AcceleratedChoice";
+import { AuctionHall } from "./AuctionHall";
+import { AuctionProgressStrip } from "./AuctionProgressStrip";
 import { AuctionResults } from "./AuctionResults";
-import { CurrentLotCard, type TablePhase } from "./CurrentLotCard";
+import { BidPanel, YourSquadCard, YourTeamCard } from "./BidDock";
 import { FinalRoundPanel } from "./FinalRoundPanel";
-import { PurseBoard } from "./PurseBoard";
-import { RoundControls } from "./RoundControls";
-import { SquadPanel } from "./SquadPanel";
+import { LiveFeed } from "./LiveFeed";
+import { SoldPlayersFeed } from "./SoldPlayers";
 import { UpcomingLots } from "./UpcomingLots";
+import type { TablePhase } from "./tablePhase";
 import { SiteHeader } from "../SiteHeader";
 import { TeamLogo } from "../TeamLogo";
+import "./auction-room.css";
 
 function syntheticPlayer(lot: AuctionLot): Player {
   return {
@@ -201,8 +204,10 @@ export function AuctionGame({
   const currentSet =
     currentLot?.set ??
     (nextLotId ? AUCTION_LOTS.find((l) => l.lot === nextLotId)?.set : undefined);
+  const currentSetName =
+    currentLot?.setName ??
+    (nextLotId ? AUCTION_LOTS.find((l) => l.lot === nextLotId)?.setName : undefined);
   const remainingInRound = game ? game.queue.length - game.queueIndex : 0;
-  const progressLot = currentLot?.lot ?? nextLotId ?? 0;
   const roundTotal = game?.queue.length ?? 0;
   const roundDone = game ? Math.min(game.queueIndex, roundTotal) : 0;
   const progressPct =
@@ -502,9 +507,9 @@ export function AuctionGame({
   /* ---- loading / conflict screens ---- */
   if (!ready) {
     return (
-      <main className="relative min-h-screen">
+      <main className="auction-room relative min-h-screen">
         <AuctionBackground />
-        <div className="relative mx-auto max-w-[1400px] px-4 pb-16 pt-4 sm:px-6">
+        <div className="ar-shell relative mx-auto max-w-[1440px] px-4 pb-16 pt-4 sm:px-6">
           <SiteHeader auctionCount={auctionCount} />
           <div className="flex min-h-[65vh] items-center justify-center">
             <div className="plate p-8 text-center">
@@ -520,9 +525,9 @@ export function AuctionGame({
   if (conflict) {
     const conflictTeam = teams.find((t) => t.id === conflict.userTeam);
     return (
-      <main className="relative min-h-screen">
+      <main className="auction-room relative min-h-screen">
         <AuctionBackground />
-        <div className="relative mx-auto max-w-[1400px] px-4 pb-16 pt-4 sm:px-6">
+        <div className="ar-shell relative mx-auto max-w-[1440px] px-4 pb-16 pt-4 sm:px-6">
           <SiteHeader auctionCount={auctionCount} />
           <div className="mx-auto flex min-h-[70vh] max-w-2xl items-center">
             <div className="plate w-full p-6 sm:p-8">
@@ -567,9 +572,9 @@ export function AuctionGame({
 
   if (!game) {
     return (
-      <main className="relative min-h-screen">
+      <main className="auction-room relative min-h-screen">
         <AuctionBackground />
-        <div className="relative mx-auto max-w-[1400px] px-4 pb-16 pt-4 sm:px-6">
+        <div className="ar-shell relative mx-auto max-w-[1440px] px-4 pb-16 pt-4 sm:px-6">
           <SiteHeader auctionCount={auctionCount} />
           <div className="flex min-h-[65vh] items-center justify-center">
             <div className="plate p-8 text-center text-sm text-white/50">Auction state could not be loaded.</div>
@@ -579,70 +584,34 @@ export function AuctionGame({
     );
   }
 
-  const userLeading = game.current?.leader === team.id;
   const activeRound = game.phase === "main" || game.phase === "accelerated" || game.phase === "final";
   const complete = game.phase === "complete";
 
   return (
-    <main className="relative min-h-screen">
+    <main className="auction-room relative min-h-screen">
       <AuctionBackground />
-      <div className="relative mx-auto max-w-[1400px] px-4 pb-24 pt-4 sm:px-6">
+      <div className="ar-shell relative mx-auto max-w-[1440px] px-4 pb-24 pt-4 sm:px-6">
         <SiteHeader auctionCount={auctionCount} />
 
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-white/50">
-          <span className="chip" style={{ color: "#8fd694", borderColor: "rgba(143,214,148,.35)" }}>
-            ● Auto-saved
-          </span>
-          <span className="chip ml-auto" style={{ color: "#ffc75a" }}>
-            {auctionDate}
-          </span>
+        <div className="ar-topbar">
+          <div className="ar-topbar-team">
+            <TeamLogo team={team} size={44} />
+            <div className="min-w-0">
+              <div className="ar-eyebrow">TATA IPL 2027 · Player Auction</div>
+              <h1 className="ar-title">{team.name}</h1>
+            </div>
+          </div>
+          <div className="ar-topbar-meta">
+            <span className="ar-topbar-live">Auto-saved</span>
+            <span>{auctionDate}</span>
+            <span className="ar-topbar-purse">
+              Purse left <b>{summary ? fmtLakhs(summary.purse) : "—"}</b>
+            </span>
+            <button type="button" onClick={restart} className="ar-ghost-btn">
+              Restart
+            </button>
+          </div>
         </div>
-
-        <header className="plate mt-3 overflow-hidden">
-          <div className="flex flex-wrap items-center gap-3 p-3 sm:p-4">
-            <TeamLogo team={team} size={52} />
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-bold uppercase leading-none tracking-wide text-white sm:text-2xl" style={{ fontFamily: "var(--font-display)" }}>
-                  {team.name}
-                </h1>
-                <span className="chip" style={{ color: "#ffc75a" }}>
-                  {phaseLabel(game)}
-                </span>
-              </div>
-              <div className="mt-1 text-[11px] uppercase tracking-widest text-white/40" style={{ fontFamily: "var(--font-cond)" }}>
-                {complete ? "All rounds complete" : `LOT ${progressLot ? `#${progressLot}` : "—"}`} · {roundDone}/{roundTotal}{" "}
-                this round · {summary?.squadSize ?? 0}/25 squad · ✈ {summary?.overseas ?? 0}/8 overseas
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="text-right">
-                <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-white/35" style={{ fontFamily: "var(--font-cond)" }}>
-                  Purse left
-                </div>
-                <div className="text-xl font-bold leading-none text-emerald-300" style={{ fontFamily: "var(--font-cond)" }}>
-                  {summary ? fmtLakhs(summary.purse) : "—"}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={restart}
-                className="rounded-lg border border-white/15 px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-white/55 hover:bg-white/5"
-                style={{ fontFamily: "var(--font-cond)" }}>
-                Restart
-              </button>
-            </div>
-          </div>
-          <div className="h-1.5 w-full bg-white/5">
-            <div
-              className="h-full transition-[width] duration-500"
-              style={{
-                width: `${progressPct}%`,
-                background: `linear-gradient(90deg, ${team.c1}, ${team.c2}, #f6cc1b)`,
-              }}
-            />
-          </div>
-        </header>
 
         {game.phase === "accelerated-choice" && (
           <AcceleratedChoice
@@ -676,107 +645,96 @@ export function AuctionGame({
         )}
 
         {activeRound && (
-          <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_370px]">
-            <div className="min-w-0 space-y-3">
-              <RoundControls
-                game={game}
-                nextStar={nextStar}
-                currentSet={currentSet}
-                onSkipSet={onSkipSet}
-                onJumpStar={onJumpStar}
-                onFinish={onFinish}
-              />
+          <>
+            <AuctionProgressStrip
+              phase={game.phase}
+              phaseLabel={phaseLabel(game)}
+              roundDone={roundDone}
+              roundTotal={roundTotal}
+              progressPct={progressPct}
+              setNo={currentSet}
+              setName={currentSetName}
+              nextStar={nextStar}
+              remainingInRound={remainingInRound}
+              onSkipSet={onSkipSet}
+              onJumpStar={onJumpStar}
+              onFinish={onFinish}
+            />
 
-              {currentLot && currentPlayer && check ? (
-                <CurrentLotCard
+            {currentLot && currentPlayer && check ? (
+              <>
+                <AuctionHall
                   game={game}
                   lot={currentLot}
                   player={currentPlayer}
-                  userTeam={team}
                   teams={teams}
-                  check={check}
                   tablePhase={tablePhase}
-                  onBid={onBid}
-                  onPass={onPass}
                   onStar={onStar}
-                  onNext={onNext}
+                  bidPanel={
+                    <BidPanel
+                      game={game}
+                      lot={currentLot}
+                      teams={teams}
+                      userTeam={team}
+                      check={check}
+                      tablePhase={tablePhase}
+                      onBid={onBid}
+                      onPass={onPass}
+                      onNext={onNext}
+                    />
+                  }
+                  leftRail={
+                    <div className="ar-rail-stack">
+                      <UpcomingLots
+                        game={game}
+                        lots={AUCTION_LOTS}
+                        teams={teams}
+                        playerById={playerById}
+                        onToggleStar={onToggleStar}
+                      />
+                      <YourTeamCard game={game} team={team} />
+                      <YourSquadCard
+                        team={team}
+                        buys={buys}
+                        retained={retained}
+                        teams={teams}
+                        playerById={playerById}
+                      />
+                    </div>
+                  }
+                  rightRail={
+                    <div className="ar-rail-stack">
+                      <LiveFeed game={game} teams={teams} lots={AUCTION_LOTS} userTeam={team.id} />
+                      <SoldPlayersFeed
+                        game={game}
+                        teams={teams}
+                        lots={AUCTION_LOTS}
+                        playerById={playerById}
+                      />
+                    </div>
+                  }
                 />
-              ) : (
-                <section className="plate p-6 text-center">
-                  <div className="plate-head text-lg text-white/80">Calling the next lot…</div>
-                  <p className="mt-1 text-sm text-white/45">
-                    {nextLotId ? `Next up: lot ${nextLotId}.` : "The round is moving on."}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={onNext}
-                    className="mt-3 rounded-lg px-4 py-2.5 text-xs font-bold uppercase tracking-widest"
-                    style={{ fontFamily: "var(--font-cond)", background: "#f6cc1b", color: "#0b2a55" }}>
-                    Call next lot →
-                  </button>
-                </section>
-              )}
-
-              {userLeading && game.current?.status === "live" && (
-                <p className="rounded-lg border border-emerald-300/25 bg-emerald-300/[0.07] px-3 py-2 text-xs text-emerald-200">
-                  You are the leading bidder — no self-outbidding. The hammer will fall unless another team raises.
-                </p>
-              )}
-
-              <UpcomingLots game={game} lots={AUCTION_LOTS} onToggleStar={onToggleStar} />
-
-              <section className="plate p-3" aria-label="Auction live feed">
-                <div className="flex items-center justify-between">
-                  <span className="plate-head text-xs text-white/60">Auction live feed</span>
-                  <span className="text-[10px] uppercase tracking-widest text-white/30" style={{ fontFamily: "var(--font-cond)" }}>
-                    {game.log.length} events
-                  </span>
-                </div>
-                <div className="mt-2 max-h-44 space-y-1 overflow-auto pr-1" aria-live="polite">
-                  {game.log
-                    .slice(-8)
-                    .reverse()
-                    .map((e, i) => (
-                      <div key={`${e.at}-${i}`} className="flex gap-2 text-[11px] leading-snug">
-                        <span
-                          className="shrink-0 font-bold uppercase tracking-wider"
-                          style={{
-                            fontFamily: "var(--font-cond)",
-                            color:
-                              e.kind === "sold"
-                                ? "#8fd694"
-                                : e.kind === "unsold"
-                                  ? "#ff8a8a"
-                                  : e.kind === "bid"
-                                    ? "#ffc75a"
-                                    : "rgba(255,255,255,.35)",
-                          }}>
-                          {e.kind}
-                        </span>
-                        <span className="text-white/55">{e.text}</span>
-                      </div>
-                    ))}
-                  {game.log.length === 0 && <div className="text-[11px] text-white/30">Waiting for the first lot.</div>}
-                </div>
+              </>
+            ) : (
+              <section className="ar-empty-hall" aria-label="Calling the next lot">
+                <h2>Calling the next lot…</h2>
+                <p>{nextLotId ? `Lot ${nextLotId} is next.` : "The round is moving on."}</p>
+                <button type="button" onClick={onNext}>
+                  Call next lot →
+                </button>
               </section>
-            </div>
+            )}
 
-            <aside className="space-y-3">
-              <PurseBoard game={game} teams={teams} />
-              <SquadPanel team={team} game={game} buys={buys} retained={retained} />
-              <p className="px-1 text-[10px] leading-relaxed text-white/30">
-                Every bid is checked against the purse, the 25-player squad cap, the 8-overseas cap and the ₹30 L
-                minimum-squad reserve. CPU bids are game play, not predictions.
-              </p>
-            </aside>
-          </div>
+            <p className="ar-footnote">
+              Every bid is checked against the purse, the 25-player squad cap, the 8-overseas cap and the ₹30 L
+              minimum-squad reserve. CPU bids are game play, not predictions.
+            </p>
+          </>
         )}
       </div>
 
       {toast && (
-        <div
-          role="status"
-          className="fixed bottom-4 left-1/2 z-50 w-[min(92vw,520px)] -translate-x-1/2 rounded-xl border border-amber-300/35 bg-[#1a1408] px-4 py-3 text-sm text-amber-100 shadow-2xl">
+        <div role="status" className="ar-toast">
           {toast}
         </div>
       )}

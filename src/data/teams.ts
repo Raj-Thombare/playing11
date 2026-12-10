@@ -49,7 +49,9 @@ export interface Player {
   /** previous franchise (trade-in players) — used as a photo-source fallback
    *  when the current team's iplt20.com squad page doesn't list the player yet */
   prevTeam?: TeamId;
-  /** optional per-player photo override (absolute URL or /api path) — wins over the scraped official photo */
+  /** optional per-player photo override — wins over the scraped official photo.
+   *  Use "/players/<player-id>.jpg" for files in public/players, an /api path,
+   *  or any absolute image URL. */
   photo?: string;
   stats: Stats;
 }
