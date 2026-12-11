@@ -8,9 +8,7 @@ import { ROLE_LABEL } from "@/lib/xi";
 import { PlayerPhoto } from "../PlayerPhoto";
 import { CountryFlag } from "../CountryFlag";
 import { TeamLogo } from "../TeamLogo";
-import { Auctioneer } from "./Auctioneer";
 import { TeamTables } from "./TeamTables";
-import type { TablePhase } from "./tablePhase";
 
 /* ------------------------------------------------------------------ */
 /* hall atmosphere                                                     */
@@ -71,7 +69,6 @@ function PlayerScreen({
   lot,
   player,
   teams,
-  tablePhase,
   starred,
   onStar,
   bidPanel,
@@ -80,7 +77,6 @@ function PlayerScreen({
   lot: AuctionLot;
   player: Player;
   teams: Team[];
-  tablePhase: TablePhase;
   starred: boolean;
   onStar: () => void;
   bidPanel: ReactNode;
@@ -89,35 +85,14 @@ function PlayerScreen({
   const status = current?.status ?? "live";
   const result = status === "sold" || status === "unsold";
   const portrait = fallbackPortraitColours(player, teams);
-  const leaderTeam = current?.leader ? teams.find((t) => t.id === current.leader) : undefined;
   const winnerTeam =
     current?.status === "sold"
       ? teams.find((t) => t.id === (game.lastResult?.team ?? current.leader))
       : undefined;
   const soldPrice = game.lastResult?.price ?? current?.currentBid ?? 0;
 
-  const callText =
-    status === "sold"
-      ? "Sold"
-      : status === "unsold"
-        ? "Unsold"
-        : tablePhase === "going1"
-          ? "Going once…"
-          : tablePhase === "going2"
-            ? "Going twice…"
-            : leaderTeam
-              ? `${leaderTeam.short} at ${fmtLakhs(current?.currentBid ?? lot.basePrice)}`
-              : `Opening at ${fmtLakhs(lot.basePrice)}`;
-
-  const swingKey = `${lot.lot}-${current?.bidHistory.length ?? 0}-${tablePhase}-${status}`;
-
   return (
     <>
-      <div className="ar-stage-kicker" aria-hidden="true">
-        <span>TATA IPL 2027</span>
-        <span>Player Auction</span>
-      </div>
-
       <div className="ar-screen-wrap">
         <div className="ar-screen-frame">
           <button
@@ -213,11 +188,6 @@ function PlayerScreen({
 
       <div className="ar-stage-floor-glow" aria-hidden="true" />
       <div className="ar-call-row">
-        <Auctioneer
-          callText={callText}
-          swingKey={swingKey}
-          status={status === "sold" ? "sold" : status === "unsold" ? "unsold" : "live"}
-        />
         <div className="ar-call-bid">{bidPanel}</div>
       </div>
     </>
@@ -233,7 +203,6 @@ export function AuctionHall({
   lot,
   player,
   teams,
-  tablePhase,
   onStar,
   bidPanel,
   leftRail,
@@ -243,7 +212,6 @@ export function AuctionHall({
   lot: AuctionLot;
   player: Player;
   teams: Team[];
-  tablePhase: TablePhase;
   onStar: () => void;
   bidPanel: ReactNode;
   leftRail: ReactNode;
@@ -259,18 +227,17 @@ export function AuctionHall({
             lot={lot}
             player={player}
             teams={teams}
-            tablePhase={tablePhase}
             starred={game.starred.includes(lot.lot)}
             onStar={onStar}
             bidPanel={bidPanel}
           />
         </div>
 
-        <aside className="ar-hall-side ar-hall-side--right" aria-label="Auction live feed">
+        <aside className="ar-hall-side ar-hall-side--right" aria-label="Your team and sold players">
           {rightRail}
         </aside>
 
-        <aside className="ar-hall-side ar-hall-side--left" aria-label="Your team and squad">
+        <aside className="ar-hall-side ar-hall-side--left" aria-label="Upcoming lots">
           {leftRail}
         </aside>
       </div>

@@ -12,19 +12,14 @@ import {
   enterAccelerated,
   finishAuction,
   fmtLakhs,
-  jumpToStar,
-  nextStarredLot,
   passAndFastForward,
   peekNextLot,
-  phaseLabel,
   placeBid,
   salesForTeam,
   settleLot,
   skipFinalRound,
-  skipSet,
   startFinalRound,
   startNextLot,
-  teamSummary,
   toggleStar,
 } from "@/lib/auctionGame/engine";
 import { retainedSquad } from "@/lib/auctionGame/seed";
@@ -37,17 +32,17 @@ import type {
 } from "@/lib/auctionGame/types";
 import { AcceleratedChoice } from "./AcceleratedChoice";
 import { AuctionHall } from "./AuctionHall";
-import { AuctionProgressStrip } from "./AuctionProgressStrip";
 import { AuctionResults } from "./AuctionResults";
-import { BidPanel, YourSquadCard, YourTeamCard } from "./BidDock";
+import { BidPanel } from "./BidDock";
 import { FinalRoundPanel } from "./FinalRoundPanel";
-import { LiveFeed } from "./LiveFeed";
 import { SoldPlayersFeed } from "./SoldPlayers";
 import { UpcomingLots } from "./UpcomingLots";
+import { YourTeamPanel } from "./YourTeamPanel";
 import type { TablePhase } from "./tablePhase";
-import { SiteHeader } from "../SiteHeader";
-import { TeamLogo } from "../TeamLogo";
 import "./auction-room.css";
+
+/** CPU bidding and result pauses run faster as the multiplier climbs. */
+type AuctionSpeed = 1 | 2 | 4;
 
 function syntheticPlayer(lot: AuctionLot): Player {
   return {
@@ -75,7 +70,9 @@ function freshGame(team: Team, seeds: TeamSeed[]): AuctionState {
 function resumeGame(state: AuctionState): AuctionState {
   if (
     !state.current &&
-    (state.phase === "main" || state.phase === "accelerated" || state.phase === "final")
+    (state.phase === "main" ||
+      state.phase === "accelerated" ||
+      state.phase === "final")
   ) {
     try {
       return startNextLot(state, AUCTION_LOTS);
@@ -89,10 +86,22 @@ function resumeGame(state: AuctionState): AuctionState {
 function AuctionBackground() {
   return (
     <>
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[1100px] stadium-rings" />
-      <div className="pointer-events-none absolute inset-0 vignette" />
-      <div className="pointer-events-none absolute inset-0 grain" />
+      <div className='pointer-events-none absolute inset-x-0 top-0 h-[1100px] stadium-rings' />
+      <div className='pointer-events-none absolute inset-0 vignette' />
+      <div className='pointer-events-none absolute inset-0 grain' />
     </>
+  );
+}
+
+function ExitAuction() {
+  return (
+    <div className='mb-3 flex items-center'>
+      <Link
+        href='/auction'
+        className='ar-ghost-btn inline-flex items-center gap-1.5'>
+        <span aria-hidden>←</span> Exit auction
+      </Link>
+    </div>
   );
 }
 
@@ -109,13 +118,14 @@ export function AuctionGame({
   players: Player[];
   auctionDate: string;
 }) {
-  const auctionCount = players.filter((p) => p.onAuctionList).length;
   const router = useRouter();
   const [game, setGame] = useState<AuctionState | null>(null);
   const [conflict, setConflict] = useState<AuctionState | null>(null);
   const [ready, setReady] = useState(false);
   const [tablePhase, setTablePhase] = useState<TablePhase>("idle");
   const [toast, setToast] = useState("");
+  const [paused, setPaused] = useState(false);
+  const [speed, setSpeed] = useState<AuctionSpeed>(1);
   const bootedTeam = useRef<string | null>(null);
   /** A pass settles the lot instantly, so show the result briefly rather than
    *  making the player wait out the full normal SOLD/UNSOLD reading time. */
@@ -156,12 +166,19 @@ export function AuctionGame({
 
   const startNew = useCallback(() => {
     setConflict(null);
+    setPaused(false);
+    setSpeed(1);
     setGame(freshGame(team, seeds));
     setTablePhase("idle");
   }, [team, seeds]);
 
   const restart = useCallback(() => {
-    if (!window.confirm("Restart the auction? This clears the saved game for this browser.")) return;
+    if (
+      !window.confirm(
+        "Restart the auction? This clears the saved game for this browser.",
+      )
+    )
+      return;
     clearGame();
     startNew();
     setToast("New auction started.");
@@ -172,7 +189,12 @@ export function AuctionGame({
   }, [conflict, router]);
 
   const discardConflict = useCallback(() => {
-    if (!window.confirm("Discard the saved auction and start a new one with this franchise?")) return;
+    if (
+      !window.confirm(
+        "Discard the saved auction and start a new one with this franchise?",
+      )
+    )
+      return;
     clearGame();
     startNew();
     setToast("Previous auction discarded — new game started.");
@@ -180,42 +202,37 @@ export function AuctionGame({
 
   /* ---- derived current card ---- */
   const currentLot = useMemo(
-    () => (game?.current ? AUCTION_LOTS.find((l) => l.lot === game.current?.lot) : undefined),
-    [game?.current?.lot]
+    () =>
+      game?.current
+        ? AUCTION_LOTS.find((l) => l.lot === game.current?.lot)
+        : undefined,
+    [game?.current?.lot],
   );
-  const playerById = useMemo(() => new Map(players.map((p) => [p.id, p])), [players]);
+  const playerById = useMemo(
+    () => new Map(players.map((p) => [p.id, p])),
+    [players],
+  );
   const currentPlayer = useMemo(() => {
     if (!currentLot) return undefined;
-    return (currentLot.playerId ? playerById.get(currentLot.playerId) : undefined) ?? syntheticPlayer(currentLot);
+    return (
+      (currentLot.playerId ? playerById.get(currentLot.playerId) : undefined) ??
+      syntheticPlayer(currentLot)
+    );
   }, [currentLot, playerById]);
 
-  const retained = useMemo(() => retainedSquad(players, team.id), [players, team.id]);
-  const buys = useMemo(
-    () => (game ? salesForTeam(game, AUCTION_LOTS, team.id) : []),
-    [game, team.id]
-  );
   const check = useMemo(
     () => (game && currentLot ? checkBid(game, team.id, currentLot) : null),
-    [game, currentLot, team.id]
+    [game, currentLot, team.id],
   );
-  const summary = game ? teamSummary(game, team.id) : null;
+  const retained = useMemo(
+    () => retainedSquad(players, team.id),
+    [players, team.id],
+  );
+  const buys = useMemo(
+    () => (game ? salesForTeam(game, AUCTION_LOTS, team.id) : []),
+    [game, team.id],
+  );
   const nextLotId = game ? peekNextLot(game) : undefined;
-  const nextStar = game ? nextStarredLot(game) : undefined;
-  const currentSet =
-    currentLot?.set ??
-    (nextLotId ? AUCTION_LOTS.find((l) => l.lot === nextLotId)?.set : undefined);
-  const currentSetName =
-    currentLot?.setName ??
-    (nextLotId ? AUCTION_LOTS.find((l) => l.lot === nextLotId)?.setName : undefined);
-  const remainingInRound = game ? game.queue.length - game.queueIndex : 0;
-  const roundTotal = game?.queue.length ?? 0;
-  const roundDone = game ? Math.min(game.queueIndex, roundTotal) : 0;
-  const progressPct =
-    game?.phase === "complete"
-      ? 100
-      : roundTotal > 0
-        ? Math.max(0, Math.min(100, (roundDone / roundTotal) * 100))
-        : 0;
 
   /* ---- actions ---- */
   const onBid = useCallback(() => {
@@ -223,7 +240,9 @@ export function AuctionGame({
     try {
       setGame(placeBid(game, team.id, AUCTION_LOTS));
     } catch (e) {
-      setToast(e instanceof Error ? e.message : "That bid could not be placed.");
+      setToast(
+        e instanceof Error ? e.message : "That bid could not be placed.",
+      );
     }
   }, [game, currentLot, team.id]);
 
@@ -237,12 +256,14 @@ export function AuctionGame({
       setToast(
         next.lastResult?.kind === "sold"
           ? `Passed — lot sold to ${next.lastResult.team} for ${fmtLakhs(
-              next.lastResult.price ?? 0
+              next.lastResult.price ?? 0,
             )}.`
-          : "Passed — lot went unsold."
+          : "Passed — lot went unsold.",
       );
     } catch (e) {
-      setToast(e instanceof Error ? e.message : "That pass could not be recorded.");
+      setToast(
+        e instanceof Error ? e.message : "That pass could not be recorded.",
+      );
     }
   }, [game, team.id]);
 
@@ -255,11 +276,23 @@ export function AuctionGame({
     onToggleStar(currentLot.lot);
   }, [currentLot, onToggleStar]);
 
+  const onTogglePause = useCallback(() => {
+    setPaused((value) => !value);
+  }, []);
+
+  const onCycleSpeed = useCallback(() => {
+    setSpeed((value) => (value === 1 ? 2 : value === 2 ? 4 : 1));
+  }, []);
+
   const onNext = useCallback(() => {
     setGame((prev) => {
       if (!prev) return prev;
       if (prev.current?.status === "live") return prev;
-      if (prev.phase === "accelerated-choice" || prev.phase === "final-choice" || prev.phase === "complete") {
+      if (
+        prev.phase === "accelerated-choice" ||
+        prev.phase === "final-choice" ||
+        prev.phase === "complete"
+      ) {
         return prev;
       }
       try {
@@ -270,101 +303,35 @@ export function AuctionGame({
     });
   }, []);
 
-  const onSkipSet = useCallback(() => {
-    if (!game || remainingInRound === 0) return;
-    const setNo = currentSet ?? "current";
-    const liveWarning =
-      game.current?.status === "live"
-        ? game.current.leader === team.id
-          ? " Your leading bid on the live lot will be sold first."
-          : " The live lot will settle first."
-        : "";
-    if (
-      !window.confirm(
-        `Skip the rest of Set ${setNo}?${liveWarning} Those lots move to the unsold pool.`
-      )
-    ) {
-      return;
-    }
-    try {
-      setGame(startNextLot(skipSet(game, AUCTION_LOTS), AUCTION_LOTS));
-      setTablePhase("idle");
-      setToast(`Skipped the rest of Set ${setNo}.`);
-    } catch (e) {
-      setToast(e instanceof Error ? e.message : "That set could not be skipped.");
-    }
-  }, [game, remainingInRound, currentSet, team.id]);
-
-  const onJumpStar = useCallback(() => {
-    if (!game || !nextStar) return;
-    const starLot = AUCTION_LOTS.find((l) => l.lot === nextStar);
-    const liveWarning =
-      game.current?.status === "live"
-        ? game.current.leader === team.id
-          ? " Your leading bid on the live lot will be sold first."
-          : " The live lot will settle first."
-        : "";
-    if (
-      !window.confirm(
-        `Jump to starred lot ${nextStar}${starLot ? ` (${starLot.name})` : ""}? Every lot before it moves to the unsold pool.${liveWarning}`
-      )
-    ) {
-      return;
-    }
-    try {
-      setGame(startNextLot(jumpToStar(game, AUCTION_LOTS), AUCTION_LOTS));
-      setTablePhase("idle");
-      setToast(`Jumped to lot ${nextStar}.`);
-    } catch (e) {
-      setToast(e instanceof Error ? e.message : "That jump could not be made.");
-    }
-  }, [game, nextStar, team.id]);
-
-  const onFinish = useCallback(() => {
-    if (!game) return;
-    const message =
-      game.phase === "final"
-        ? "End the final round and complete the auction?"
-        : "Finish the auction now? All uncalled players move to the unsold pool, then the final round opens.";
-    if (!window.confirm(message)) return;
-    try {
-      const next = finishAuction(game, AUCTION_LOTS);
-      setGame(next);
-      setTablePhase("idle");
-      setToast(
-        next.phase === "complete"
-          ? "Auction complete."
-          : "Auction finished early — nominate unsold players for the final round."
-      );
-    } catch (e) {
-      setToast(e instanceof Error ? e.message : "The auction could not be finished.");
-    }
-  }, [game]);
-
   const onChooseMode = useCallback(
     (mode: AcceleratedMode) => {
       if (!game) return;
       try {
-        const started = startNextLot(enterAccelerated(game, mode, AUCTION_LOTS), AUCTION_LOTS);
+        const started = startNextLot(
+          enterAccelerated(game, mode, AUCTION_LOTS),
+          AUCTION_LOTS,
+        );
         setGame(started);
         setTablePhase("idle");
         setToast(
           mode === "fast"
             ? "Fast accelerated round started."
-            : "Full accelerated round started."
+            : "Full accelerated round started.",
         );
       } catch (e) {
-        setToast(e instanceof Error ? e.message : "That round could not be started.");
+        setToast(
+          e instanceof Error ? e.message : "That round could not be started.",
+        );
       }
     },
-    [game]
+    [game],
   );
 
   const onSkipAccelerated = useCallback(() => {
     if (!game) return;
     if (
       !window.confirm(
-        "Skip the accelerated round? All remaining players move to the unsold pool and the final round opens."
+        "Skip the accelerated round? All remaining players move to the unsold pool and the final round opens.",
       )
     ) {
       return;
@@ -376,10 +343,14 @@ export function AuctionGame({
       setToast(
         next.phase === "complete"
           ? "Auction complete — no final round was needed."
-          : "Accelerated round skipped — final-round nominations are open."
+          : "Accelerated round skipped — final-round nominations are open.",
       );
     } catch (e) {
-      setToast(e instanceof Error ? e.message : "The accelerated round could not be skipped.");
+      setToast(
+        e instanceof Error
+          ? e.message
+          : "The accelerated round could not be skipped.",
+      );
     }
   }, [game]);
 
@@ -395,13 +366,17 @@ export function AuctionGame({
             ? "No legal recalls — auction complete."
             : `Final round started — ${finalState.queue.length} recall${
                 finalState.queue.length === 1 ? "" : "s"
-              }.`
+              }.`,
         );
       } catch (e) {
-        setToast(e instanceof Error ? e.message : "The final round could not be started.");
+        setToast(
+          e instanceof Error
+            ? e.message
+            : "The final round could not be started.",
+        );
       }
     },
-    [game]
+    [game],
   );
 
   const onSkipFinal = useCallback(() => {
@@ -412,20 +387,28 @@ export function AuctionGame({
       setTablePhase("idle");
       setToast("Final round skipped — auction complete.");
     } catch (e) {
-      setToast(e instanceof Error ? e.message : "The final round could not be skipped.");
+      setToast(
+        e instanceof Error
+          ? e.message
+          : "The final round could not be skipped.",
+      );
     }
   }, [game]);
 
   /* ---- auto-advance after SOLD / UNSOLD ---- */
   useEffect(() => {
-    if (!game?.lastResult) return;
-    const delay = fastForwardedPass.current ? 1_200 : 2_400;
+    if (!game?.lastResult || paused) return;
+    const delay = (fastForwardedPass.current ? 1_200 : 2_400) / speed;
     fastForwardedPass.current = false;
     const id = window.setTimeout(() => {
       setGame((prev) => {
         if (!prev?.lastResult) return prev;
         if (prev.current?.status === "live") return prev;
-        if (prev.phase === "accelerated-choice" || prev.phase === "final-choice" || prev.phase === "complete") {
+        if (
+          prev.phase === "accelerated-choice" ||
+          prev.phase === "final-choice" ||
+          prev.phase === "complete"
+        ) {
           return prev;
         }
         try {
@@ -436,12 +419,12 @@ export function AuctionGame({
       });
     }, delay);
     return () => window.clearTimeout(id);
-  }, [game?.lastResult, game?.phase]);
+  }, [game?.lastResult, game?.phase, paused, speed]);
 
   /* ---- CPU bidding, one step at a time, plus the going-once/twice hammer ---- */
   useEffect(() => {
     const current = game?.current;
-    if (!current || current.status !== "live") {
+    if (!current || current.status !== "live" || paused) {
       setTablePhase("idle");
       return;
     }
@@ -452,7 +435,7 @@ export function AuctionGame({
     const later = (fn: () => void, ms: number) => {
       const id = window.setTimeout(() => {
         if (!cancelled) fn();
-      }, ms);
+      }, ms / speed);
       timers.push(id);
     };
 
@@ -471,7 +454,9 @@ export function AuctionGame({
           setTablePhase("going2");
           later(() => {
             setGame((prev) =>
-              prev?.current?.status === "live" ? settleLot(prev, AUCTION_LOTS) : prev
+              prev?.current?.status === "live"
+                ? settleLot(prev, AUCTION_LOTS)
+                : prev,
             );
             setTablePhase("idle");
           }, 700);
@@ -485,7 +470,9 @@ export function AuctionGame({
       if (userOut || !userCheck?.ok) {
         later(() => {
           setGame((prev) =>
-            prev?.current?.status === "live" ? settleLot(prev, AUCTION_LOTS) : prev
+            prev?.current?.status === "live"
+              ? settleLot(prev, AUCTION_LOTS)
+              : prev,
           );
           setTablePhase("idle");
         }, 750);
@@ -501,20 +488,25 @@ export function AuctionGame({
     };
     // Restarting on the whole state object makes every bid, pass, star and
     // round transition cancel pending timers, so a stale timer can never
-    // overwrite a newer action.
-  }, [game]);
+    // overwrite a newer action. Pause and speed also restart the loop so
+    // holds and multiplier changes take effect immediately.
+  }, [game, paused, speed]);
 
   /* ---- loading / conflict screens ---- */
   if (!ready) {
     return (
-      <main className="auction-room relative min-h-screen">
+      <main className='auction-room relative min-h-screen'>
         <AuctionBackground />
-        <div className="ar-shell relative mx-auto max-w-[1440px] px-4 pb-16 pt-4 sm:px-6">
-          <SiteHeader auctionCount={auctionCount} />
-          <div className="flex min-h-[65vh] items-center justify-center">
-            <div className="plate p-8 text-center">
-              <div className="plate-head text-lg text-white/80">Opening the auction room…</div>
-              <p className="mt-2 text-sm text-white/45">Loading your saved game and the 282-lot list.</p>
+        <div className='ar-shell relative mx-auto max-w-[1440px] px-4 pb-16 pt-4 sm:px-6'>
+          <ExitAuction />
+          <div className='flex min-h-[65vh] items-center justify-center'>
+            <div className='plate p-8 text-center'>
+              <div className='plate-head text-lg text-white/80'>
+                Opening the auction room…
+              </div>
+              <p className='mt-2 text-sm text-white/45'>
+                Loading your saved game and the 282-lot list.
+              </p>
             </div>
           </div>
         </div>
@@ -525,43 +517,45 @@ export function AuctionGame({
   if (conflict) {
     const conflictTeam = teams.find((t) => t.id === conflict.userTeam);
     return (
-      <main className="auction-room relative min-h-screen">
+      <main className='auction-room relative min-h-screen'>
         <AuctionBackground />
-        <div className="ar-shell relative mx-auto max-w-[1440px] px-4 pb-16 pt-4 sm:px-6">
-          <SiteHeader auctionCount={auctionCount} />
-          <div className="mx-auto flex min-h-[70vh] max-w-2xl items-center">
-            <div className="plate w-full p-6 sm:p-8">
-              <span className="chip" style={{ color: "#ffc75a" }}>
+        <div className='ar-shell relative mx-auto max-w-[1440px] px-4 pb-16 pt-4 sm:px-6'>
+          <ExitAuction />
+          <div className='mx-auto flex min-h-[70vh] max-w-2xl items-center'>
+            <div className='plate w-full p-6 sm:p-8'>
+              <span className='chip' style={{ color: "#ffc75a" }}>
                 Auction already in progress
               </span>
-              <h1 className="mt-3 text-3xl font-bold uppercase tracking-wide text-white" style={{ fontFamily: "var(--font-display)" }}>
-                Finish the {conflictTeam?.short ?? conflict.userTeam} auction first?
+              <h1
+                className='mt-3 text-3xl font-bold uppercase tracking-wide text-white'
+                style={{ fontFamily: "var(--font-display)" }}>
+                Finish the {conflictTeam?.short ?? conflict.userTeam} auction
+                first?
               </h1>
-              <p className="mt-2 text-sm text-white/55">
-                This browser has an unfinished game with {conflictTeam?.name ?? conflict.userTeam}. You can resume it or
+              <p className='mt-2 text-sm text-white/55'>
+                This browser has an unfinished game with{" "}
+                {conflictTeam?.name ?? conflict.userTeam}. You can resume it or
                 discard it and start a new auction with {team.name}.
               </p>
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className='mt-5 flex flex-wrap gap-2'>
                 <button
-                  type="button"
+                  type='button'
                   onClick={resumeOther}
-                  className="rounded-lg px-4 py-2.5 text-sm font-bold uppercase tracking-widest"
-                  style={{ fontFamily: "var(--font-cond)", background: "#8fd694", color: "#082012" }}>
+                  className='rounded-lg px-4 py-2.5 text-sm font-bold uppercase tracking-widest'
+                  style={{
+                    fontFamily: "var(--font-cond)",
+                    background: "#8fd694",
+                    color: "#082012",
+                  }}>
                   Resume {conflictTeam?.short ?? conflict.userTeam} →
                 </button>
                 <button
-                  type="button"
+                  type='button'
                   onClick={discardConflict}
-                  className="rounded-lg border border-white/15 px-4 py-2.5 text-sm font-bold uppercase tracking-widest text-white/65 hover:bg-white/5"
+                  className='rounded-lg border border-white/15 px-4 py-2.5 text-sm font-bold uppercase tracking-widest text-white/65 hover:bg-white/5'
                   style={{ fontFamily: "var(--font-cond)" }}>
                   Start new with {team.short}
                 </button>
-                <Link
-                  href="/auction"
-                  className="rounded-lg border border-white/10 px-4 py-2.5 text-sm font-bold uppercase tracking-widest text-white/45 hover:bg-white/5"
-                  style={{ fontFamily: "var(--font-cond)" }}>
-                  ← Team select
-                </Link>
               </div>
             </div>
           </div>
@@ -572,46 +566,31 @@ export function AuctionGame({
 
   if (!game) {
     return (
-      <main className="auction-room relative min-h-screen">
+      <main className='auction-room relative min-h-screen'>
         <AuctionBackground />
-        <div className="ar-shell relative mx-auto max-w-[1440px] px-4 pb-16 pt-4 sm:px-6">
-          <SiteHeader auctionCount={auctionCount} />
-          <div className="flex min-h-[65vh] items-center justify-center">
-            <div className="plate p-8 text-center text-sm text-white/50">Auction state could not be loaded.</div>
+        <div className='ar-shell relative mx-auto max-w-[1440px] px-4 pb-16 pt-4 sm:px-6'>
+          <ExitAuction />
+          <div className='flex min-h-[65vh] items-center justify-center'>
+            <div className='plate p-8 text-center text-sm text-white/50'>
+              Auction state could not be loaded.
+            </div>
           </div>
         </div>
       </main>
     );
   }
 
-  const activeRound = game.phase === "main" || game.phase === "accelerated" || game.phase === "final";
+  const activeRound =
+    game.phase === "main" ||
+    game.phase === "accelerated" ||
+    game.phase === "final";
   const complete = game.phase === "complete";
 
   return (
-    <main className="auction-room relative min-h-screen">
+    <main className='auction-room relative min-h-screen'>
       <AuctionBackground />
-      <div className="ar-shell relative mx-auto max-w-[1440px] px-4 pb-24 pt-4 sm:px-6">
-        <SiteHeader auctionCount={auctionCount} />
-
-        <div className="ar-topbar">
-          <div className="ar-topbar-team">
-            <TeamLogo team={team} size={44} />
-            <div className="min-w-0">
-              <div className="ar-eyebrow">TATA IPL 2027 · Player Auction</div>
-              <h1 className="ar-title">{team.name}</h1>
-            </div>
-          </div>
-          <div className="ar-topbar-meta">
-            <span className="ar-topbar-live">Auto-saved</span>
-            <span>{auctionDate}</span>
-            <span className="ar-topbar-purse">
-              Purse left <b>{summary ? fmtLakhs(summary.purse) : "—"}</b>
-            </span>
-            <button type="button" onClick={restart} className="ar-ghost-btn">
-              Restart
-            </button>
-          </div>
-        </div>
+      <div className='ar-shell relative mx-auto max-w-[1440px] px-4 pb-24 pt-4 sm:px-6'>
+        {/* <ExitAuction /> */}
 
         {game.phase === "accelerated-choice" && (
           <AcceleratedChoice
@@ -646,21 +625,6 @@ export function AuctionGame({
 
         {activeRound && (
           <>
-            <AuctionProgressStrip
-              phase={game.phase}
-              phaseLabel={phaseLabel(game)}
-              roundDone={roundDone}
-              roundTotal={roundTotal}
-              progressPct={progressPct}
-              setNo={currentSet}
-              setName={currentSetName}
-              nextStar={nextStar}
-              remainingInRound={remainingInRound}
-              onSkipSet={onSkipSet}
-              onJumpStar={onJumpStar}
-              onFinish={onFinish}
-            />
-
             {currentLot && currentPlayer && check ? (
               <>
                 <AuctionHall
@@ -668,7 +632,6 @@ export function AuctionGame({
                   lot={currentLot}
                   player={currentPlayer}
                   teams={teams}
-                  tablePhase={tablePhase}
                   onStar={onStar}
                   bidPanel={
                     <BidPanel
@@ -678,13 +641,17 @@ export function AuctionGame({
                       userTeam={team}
                       check={check}
                       tablePhase={tablePhase}
+                      paused={paused}
+                      speed={speed}
+                      onTogglePause={onTogglePause}
+                      onCycleSpeed={onCycleSpeed}
                       onBid={onBid}
                       onPass={onPass}
                       onNext={onNext}
                     />
                   }
                   leftRail={
-                    <div className="ar-rail-stack">
+                    <div className='ar-rail-stack'>
                       <UpcomingLots
                         game={game}
                         lots={AUCTION_LOTS}
@@ -692,19 +659,17 @@ export function AuctionGame({
                         playerById={playerById}
                         onToggleStar={onToggleStar}
                       />
-                      <YourTeamCard game={game} team={team} />
-                      <YourSquadCard
-                        team={team}
-                        buys={buys}
-                        retained={retained}
-                        teams={teams}
-                        playerById={playerById}
-                      />
                     </div>
                   }
                   rightRail={
-                    <div className="ar-rail-stack">
-                      <LiveFeed game={game} teams={teams} lots={AUCTION_LOTS} userTeam={team.id} />
+                    <div className='ar-rail-stack'>
+                      <YourTeamPanel
+                        game={game}
+                        team={team}
+                        lot={currentLot}
+                        buys={buys}
+                        retained={retained}
+                      />
                       <SoldPlayersFeed
                         game={game}
                         teams={teams}
@@ -716,25 +681,32 @@ export function AuctionGame({
                 />
               </>
             ) : (
-              <section className="ar-empty-hall" aria-label="Calling the next lot">
+              <section
+                className='ar-empty-hall'
+                aria-label='Calling the next lot'>
                 <h2>Calling the next lot…</h2>
-                <p>{nextLotId ? `Lot ${nextLotId} is next.` : "The round is moving on."}</p>
-                <button type="button" onClick={onNext}>
+                <p>
+                  {nextLotId
+                    ? `Lot ${nextLotId} is next.`
+                    : "The round is moving on."}
+                </p>
+                <button type='button' onClick={onNext}>
                   Call next lot →
                 </button>
               </section>
             )}
 
-            <p className="ar-footnote">
-              Every bid is checked against the purse, the 25-player squad cap, the 8-overseas cap and the ₹30 L
-              minimum-squad reserve. CPU bids are game play, not predictions.
+            <p className='ar-footnote'>
+              Every bid is checked against the purse, the 25-player squad cap,
+              the 8-overseas cap and the ₹30 L minimum-squad reserve. CPU bids
+              are game play, not predictions.
             </p>
           </>
         )}
       </div>
 
       {toast && (
-        <div role="status" className="ar-toast">
+        <div role='status' className='ar-toast'>
           {toast}
         </div>
       )}

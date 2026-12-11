@@ -3,7 +3,6 @@
 import type { Player, Team } from "@/data/teams";
 import type { AuctionLot, AuctionState, Sale } from "@/lib/auctionGame/types";
 import { fmtLakhs } from "@/lib/auctionGame/engine";
-import { CountryFlag } from "../CountryFlag";
 import { PlayerPhoto } from "../PlayerPhoto";
 import { TeamLogo } from "../TeamLogo";
 import { playerColours, playerForLot } from "./auctionPlayer";
@@ -94,7 +93,6 @@ export function SoldPlayersFeed({
                     </span>
                   )}
                   {team?.short ?? sale.team}
-                  <CountryFlag country={lot.country} size={10} />
                   <span className="ar-sold-role">{lot.role}</span>
                 </span>
               </span>

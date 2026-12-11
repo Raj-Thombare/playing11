@@ -3,12 +3,10 @@
 import type { Player, Team } from "@/data/teams";
 import type { AuctionLot, AuctionState } from "@/lib/auctionGame/types";
 import { fmtLakhs } from "@/lib/auctionGame/engine";
-import { CountryFlag } from "../CountryFlag";
 import { PlayerPhoto } from "../PlayerPhoto";
 import { playerColours, playerForLot } from "./auctionPlayer";
 
-/** A short look-ahead so the user can star future players before the
- *  jump-to-star control is needed. */
+/** A short look-ahead so the user can star future players before they are called. */
 export function UpcomingLots({
   game,
   lots,
@@ -60,7 +58,6 @@ export function UpcomingLots({
                 <span className="ar-upcoming-name">{lot.name}</span>
                 <div className="ar-upcoming-meta">
                   <span>#{lot.lot}</span>
-                  <CountryFlag country={lot.country} size={11} />
                   <span className="ar-role-tag">{lot.role}</span>
                   <span className="ar-upcoming-price">{fmtLakhs(lot.basePrice)}</span>
                 </div>
@@ -88,8 +85,7 @@ export function UpcomingLots({
         )}
       </div>
       <p className="mt-2 text-[10px] leading-relaxed text-white/30">
-        Star future lots here, then use <b className="text-white/50">Next starred</b> to skip ahead. Intervening lots
-        move to the unsold pool.
+        Star future lots here to shortlist players before they are called.
       </p>
     </section>
   );
