@@ -6,16 +6,16 @@
 import type { TradeOverride } from "./teams";
 
 export const TRADE_OVERRIDES: Record<string, TradeOverride> = {
-  "Suryansh Shedge": {
-    "team": "GT",
-    "prevTeam": "PBKS",
-    "status": "trade-in",
-    "note": "Traded from PBKS, 4 Dec 2026 (₹0.3 Cr contract carried)"
-  },
-  "Gurnoor Brar": {
+  "Shubman Gill": {
     "team": "PBKS",
     "prevTeam": "GT",
     "status": "trade-in",
-    "note": "Traded from GT, 5 Dec 2026 (₹1.3 Cr contract carried)"
+    "note": "Traded from GT, 9 Dec 2026 (₹16.5 Cr contract carried)"
+  },
+  "Yashasvi Jaiswal": {
+    "team": "DC",
+    "prevTeam": "RR",
+    "status": "trade-in",
+    "note": "Traded from RR, 9 Dec 2026 (₹18 Cr contract carried)"
   }
 };

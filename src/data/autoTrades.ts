@@ -7,31 +7,31 @@ import type { Trade } from "./teams";
 
 export const AUTO_TRADES: Trade[] = [
   {
-    "date": "2026-12-04",
-    "title": "IPL 2027: Punjab Kings set to trade Suryansh Shedge to Gujarat Titans for Gurnoor Brar",
-    "moves": [
-      {
-        "to": "GT",
-        "fee": 0.3,
-        "from": "PBKS",
-        "name": "Suryansh Shedge",
-        "feeNote": "contract carried"
-      }
-    ],
-    "summary": "Suryansh Shedge PBKS→GT. Auto-applied from bing-news (4 Dec 2026)."
-  },
-  {
-    "date": "2026-12-05",
-    "title": "IPL 2027: Gurnoor Brar-Suryansh Shedge trade deal on; Punjab Kings & Gujarat Titans talks underway - Reports",
+    "date": "2026-12-09",
+    "title": "IPL 2027: Gujarat Titans Trade Shubman Gill’s Friend To Punjab Kings In Major Trade - Outlook India",
     "moves": [
       {
         "to": "PBKS",
-        "fee": 1.3,
+        "fee": 16.5,
         "from": "GT",
-        "name": "Gurnoor Brar",
+        "name": "Shubman Gill",
         "feeNote": "contract carried"
       }
     ],
-    "summary": "Gurnoor Brar GT→PBKS. Auto-applied from bing-news (5 Dec 2026)."
+    "summary": "Shubman Gill GT→PBKS. Auto-applied from google-news (9 Dec 2026)."
+  },
+  {
+    "date": "2026-12-09",
+    "title": "Exclusive | Yashasvi Jaiswal IPL trade: Delhi Capitals, Rajasthan Royals in a huddle over multi-player de - The Times of India",
+    "moves": [
+      {
+        "to": "DC",
+        "fee": 18,
+        "from": "RR",
+        "name": "Yashasvi Jaiswal",
+        "feeNote": "contract carried"
+      }
+    ],
+    "summary": "Yashasvi Jaiswal RR→DC. Auto-applied from google-news (9 Dec 2026)."
   }
 ];

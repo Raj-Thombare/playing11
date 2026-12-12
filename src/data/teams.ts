@@ -165,7 +165,7 @@ export const TEAMS: Team[] = [
     captain: "Shreyas Iyer", captainSince: "2025",
     captainNote: "Iyer stays captain. 2025 finalists; 2026 runners-up again under Ricky Ponting.",
     coach: "Ricky Ponting",
-    payroll: 105.4, purse: 130, rosterSize: 18, overseasCount: 5,
+    payroll: 121.9, purse: 130, rosterSize: 19, overseasCount: 5,
     statusLine: "Landed Hardik (₹18 Cr) then retained 19 — Marco Jansen retired from IPL (Nov 30), squad now 18. Swapped Gurnoor Brar to GT for Shedge. ₹24.60 Cr for Goa (incl. ₹7 Cr Jansen refund pending BCCI).",
   },
   {
@@ -195,7 +195,7 @@ export const TEAMS: Team[] = [
     captain: "Shubman Gill", captainSince: "2024",
     captainNote: "Gill continues. GT lost the 2026 final to RCB by five wickets.",
     coach: "Ashish Nehra",
-    payroll: 120.25, purse: 130, rosterSize: 22, overseasCount: 6,
+    payroll: 103.75, purse: 130, rosterSize: 21, overseasCount: 6,
     statusLine: "Traded in Harshal Patel (₹4 Cr) from SRH and Gurnoor Brar for Shedge with PBKS; retained a league-high 22. Smallest purse left — ₹9.75 Cr for Goa.",
   },
   {
