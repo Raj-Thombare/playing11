@@ -12,10 +12,10 @@ export const AUTO_TRADES: Trade[] = [
     "moves": [
       {
         "to": "GT",
-        "fee": 0.3,
+        "fee": 1,
         "from": "PBKS",
         "name": "Suryansh Shedge",
-        "feeNote": "contract carried"
+        "feeNote": "revised from ₹0.3 Cr"
       }
     ],
     "summary": "Suryansh Shedge PBKS→GT. Auto-applied from bing-news (4 Dec 2026)."

@@ -81,11 +81,13 @@ function FA(
 
 /* ============================================================
    TATA IPL 2027 AUCTION LIST — BCCI advisory of 3 Dec 2026
-   applied: 282 players go under the hammer in Goa on 16 Dec.
-   `onAuctionList` marks the 64 released players and 218 players
-   with no IPL 2026 franchise who make up that list; their price
-   is the official reserve price and `capped` the official
-   capped/uncapped call. 20 released players who were not
+   Original list: 282 players (64 released + 218 with no IPL 2026
+   franchise) going under the hammer in Goa on 16 Dec.
+   Players sold through Set 5 (12) now sit on their new squads with
+   status `auction` and `onAuctionList` cleared, leaving 270 in
+   the auction pool. For the remaining players `onAuctionList` marks
+   them, their price is the official reserve price and `capped` the
+   official capped/uncapped call. 20 released players who were not
    shortlisted for the final list stay released, unflagged.
    ============================================================ */
 
@@ -106,8 +108,8 @@ export const PLAYERS: Player[] = [
   P("Arshdeep Singh", "MI", "PACE", "India", 18, "trade-in", { m: 96, runs: 97, wkts: 111, avg: 0, sr: 0, econ: 8.72 }, { note: "Traded from PBKS, 11 Nov 2026 (₹18 Cr). PBKS' all-time leading IPL wicket-taker", prevTeam: "PBKS" }),
   P("Suryakumar Yadav", "MI", "BAT", "India", 16.35, "retained", { m: 165, runs: 4600, wkts: 0, avg: 32.6, sr: 168.3 }),
   P("Rohit Sharma", "MI", "BAT", "India", 16.3, "retained", { m: 273, runs: 6950, wkts: 15, avg: 29.9, sr: 131.1 }),
-  P("Deepak Chahar", "MI", "PACE", "India", 2, "released", { m: 92, runs: 320, wkts: 82, avg: 11, sr: 122, econ: 8.05 }, { capped: true, onAuctionList: true, set: 4, setCode: "FA1" }),
-  P("Trent Boult", "MI", "PACE", "New Zealand", 2, "released", { m: 112, runs: 120, wkts: 132, avg: 0, sr: 0, econ: 8.4 }, { note: "Released at the 17 Nov 2026 deadline — headline cut of the window", capped: true, onAuctionList: true, set: 4, setCode: "FA1" }),
+  P("Deepak Chahar", "LSG", "PACE", "India", 4, "auction", { m: 92, runs: 320, wkts: 82, avg: 11, sr: 122, econ: 8.05 }, { note: "Released by MI, sold to LSG for ₹4 Cr at the 16 Dec 2026 auction", capped: true, set: 4, setCode: "FA1", prevTeam: "MI" }),
+  P("Trent Boult", "PBKS", "PACE", "New Zealand", 5.2, "auction", { m: 112, runs: 120, wkts: 132, avg: 0, sr: 0, econ: 8.4 }, { note: "Released by MI, sold to PBKS for ₹5.2 Cr at the 16 Dec 2026 auction", capped: true, set: 4, setCode: "FA1", prevTeam: "MI" }),
   P("Tilak Varma", "MI", "BAT", "India", 8, "retained", { m: 52, runs: 1450, wkts: 0, avg: 36.2, sr: 146.4 }),
   P("Naman Dhir", "MI", "AR", "India", 5.25, "retained", { m: 28, runs: 420, wkts: 9, avg: 26, sr: 152, econ: 9.1 }),
   P("Will Jacks", "MI", "AR", "England", 5.25, "retained", { m: 16, runs: 310, wkts: 9, avg: 26, sr: 152, econ: 8.5 }),
@@ -157,7 +159,7 @@ export const PLAYERS: Player[] = [
   P("Shreyas Gopal", "CSK", "SPIN", "India", 0.3, "retained", { m: 2, runs: 8, wkts: 2, avg: 0, sr: 0, econ: 8.8 }),
   P("Ayush Mhatre", "CSK", "BAT", "India", 1.5, "retained", { m: 11, runs: 310, wkts: 0, avg: 25, sr: 156 }, { note: "Missed IPL 2026 — fully fit for 2027" }),
   P("Ramakrishna Ghosh", "CSK", "SPIN", "India", 0.3, "retained", { m: 6, runs: 20, wkts: 5, avg: 0, sr: 0, econ: 8.9 }, { note: "Missed IPL 2026 — fully fit for 2027" }),
-  P("Liam Livingstone", "CSK", "AR", "England", 6, "trade-in", { m: 52, runs: 950, wkts: 19, avg: 25, sr: 145, econ: 8.3 }, { note: "Traded from SRH, 5 Nov 2026 (₹6 Cr revised)", prevTeam: "SRH" }),
+  P("Liam Livingstone", "CSK", "AR", "England", 6, "retired", { m: 52, runs: 950, wkts: 19, avg: 25, sr: 145, econ: 8.3 }, { note: "Traded from SRH, 5 Nov 2026 (₹6 Cr revised); retired from IPL cricket on 16 Dec 2026 — ₹6 Cr refunded to CSK", prevTeam: "SRH", retired: true }),
   P("Jack Edwards", "CSK", "AR", "Australia", 3, "trade-in", { m: 0 }, { note: "Traded from SRH, 5 Nov 2026 (₹3 Cr); carrying a minor side strain — expected fit for IPL 2027", prevTeam: "SRH" }),
   P("Anshul Kamboj", "CSK", "AR", "India", 3.4, "retained", { m: 11, runs: 60, wkts: 9, avg: 15, sr: 120, econ: 9.0 }),
   P("Dewald Brevis", "CSK", "BAT", "South Africa", 2.2, "retained", { m: 16, runs: 360, wkts: 0, avg: 26, sr: 161 }, { note: "Joined CSK mid-2025; 'Baby AB' long-term project" }),
@@ -217,8 +219,8 @@ export const PLAYERS: Player[] = [
   P("Saurabh Dubey", "KKR", "PACE", "India", 0.3, "retained", { m: 0 }),
   P("Prashant Solanki", "KKR", "SPIN", "India", 0.3, "retained", { m: 0 }),
   P("Harshit Rana", "KKR", "PACE", "India", 3, "retained", { m: 32, runs: 60, wkts: 33, avg: 0, sr: 0, econ: 9.0 }, { note: "Missed IPL 2026 (carried injury from the T20 World Cup) — fully fit for 2027" }),
-  P("Akash Deep", "KKR", "PACE", "India", 1, "released", { m: 26, runs: 30, wkts: 24, avg: 0, sr: 0, econ: 8.9 }, { note: "Released at the 17 Nov 2026 deadline", capped: true, onAuctionList: true, set: 4, setCode: "FA1" }),
-  P("Matheesha Pathirana", "KKR", "PACE", "Sri Lanka", 2, "released", { m: 47, runs: 15, wkts: 57, avg: 0, sr: 0, econ: 8.7 }, { note: "Fitness doubts through 2026 — released at the 17 Nov 2026 deadline", capped: true, onAuctionList: true, set: 4, setCode: "FA1" }),
+  P("Akash Deep", "PBKS", "PACE", "India", 3.2, "auction", { m: 26, runs: 30, wkts: 24, avg: 0, sr: 0, econ: 8.9 }, { note: "Released by KKR, sold to PBKS for ₹3.2 Cr at the 16 Dec 2026 auction", capped: true, set: 4, setCode: "FA1", prevTeam: "KKR" }),
+  P("Matheesha Pathirana", "MI", "PACE", "Sri Lanka", 28, "auction", { m: 47, runs: 15, wkts: 57, avg: 0, sr: 0, econ: 8.7 }, { note: "Released by KKR, sold to MI for ₹28 Cr at the 16 Dec 2026 auction", capped: true, set: 4, setCode: "FA1", prevTeam: "KKR" }),
 
   /* ---------------- DELHI CAPITALS — 16 retained ---------------- */
   P("Axar Patel", "DC", "AR", "India", 16.5, "retained", { m: 168, runs: 1960, wkts: 132, avg: 24, sr: 135, econ: 7.4 }, { note: "Captain since 2025; longest-serving DC player" }),
@@ -271,7 +273,7 @@ export const PLAYERS: Player[] = [
   P("Harnoor Singh", "PBKS", "BAT", "India", 0.3, "retained", { m: 0 }),
   P("Pyla Avinash", "PBKS", "BAT", "India", 0.3, "released", { m: 0 }),
   P("Musheer Khan", "PBKS", "AR", "India", 0.3, "retained", { m: 0 }),
-  P("Suryansh Shedge", "PBKS", "AR", "India", 0.3, "retained", { m: 0 }),
+  P("Suryansh Shedge", "PBKS", "AR", "India", 1, "retained", { m: 0 }),
   P("Vishal Nishad", "PBKS", "SPIN", "India", 0.3, "released", { m: 0 }, { capped: false, onAuctionList: true, set: 17, setCode: "USP2" }),
   P("Praveen Dubey", "PBKS", "AR", "India", 0.3, "released", { m: 21, runs: 25, wkts: 16, avg: 0, sr: 0, econ: 8.6 }, { capped: false, onAuctionList: true, set: 35, setCode: "UAL6" }),
 
@@ -282,9 +284,9 @@ export const PLAYERS: Player[] = [
   P("Riyan Parag", "RR", "AR", "India", 14, "retained", { m: 96, runs: 1320, wkts: 9, avg: 25, sr: 148, econ: 9.0 }, { note: "Captain since 2026 — RR's first full-season homegrown skipper since 2008 era" }),
   P("Jofra Archer", "RR", "PACE", "England", 12.5, "retained", { m: 62, runs: 260, wkts: 72, avg: 0, sr: 0, econ: 8.3 }),
   P("Mohammed Shami", "RR", "PACE", "India", 8, "trade-in", { m: 122, runs: 140, wkts: 133, avg: 0, sr: 0, econ: 8.6 }, { note: "Traded from LSG, 17 Nov 2026 (₹8 Cr revised from ₹10 Cr) — new-ball pairing with Archer", prevTeam: "LSG" }),
-  P("Shimron Hetmyer", "RR", "BAT", "West Indies", 2, "released", { m: 86, runs: 1620, wkts: 0, avg: 32, sr: 156 }, { note: "Released at the 17 Nov 2026 deadline", capped: true, onAuctionList: true, set: 1, setCode: "BA1" }),
+  P("Shimron Hetmyer", "SRH", "BAT", "West Indies", 2, "auction", { m: 86, runs: 1620, wkts: 0, avg: 32, sr: 156 }, { note: "Released by RR, sold to SRH for ₹2 Cr at the 16 Dec 2026 auction", capped: true, set: 1, setCode: "BA1", prevTeam: "RR" }),
   P("Ravi Bishnoi", "RR", "SPIN", "India", 7.2, "retained", { m: 76, runs: 20, wkts: 71, avg: 0, sr: 0, econ: 8.3 }),
-  P("Tushar Deshpande", "RR", "PACE", "India", 1, "released", { m: 47, runs: 30, wkts: 46, avg: 0, sr: 0, econ: 9.1 }, { capped: true, onAuctionList: true, set: 4, setCode: "FA1" }),
+  P("Tushar Deshpande", "CSK", "PACE", "India", 3.2, "auction", { m: 47, runs: 30, wkts: 46, avg: 0, sr: 0, econ: 9.1 }, { note: "Released by RR, sold to CSK for ₹3.2 Cr at the 16 Dec 2026 auction", capped: true, set: 4, setCode: "FA1", prevTeam: "RR" }),
   P("Sandeep Sharma", "RR", "PACE", "India", 4, "retained", { m: 132, runs: 120, wkts: 131, avg: 0, sr: 0, econ: 8.5 }),
   P("Nandre Burger", "RR", "PACE", "South Africa", 3.5, "retained", { m: 11, runs: 10, wkts: 11, avg: 0, sr: 0, econ: 8.9 }),
   P("Adam Milne", "RR", "PACE", "New Zealand", 2, "released", { m: 26, runs: 20, wkts: 21, avg: 0, sr: 0, econ: 9.0 }, { note: "Missed IPL 2026 (Dasun Shanaka deputised)", capped: true, onAuctionList: true, set: 19, setCode: "FA3" }),
@@ -314,7 +316,7 @@ export const PLAYERS: Player[] = [
   P("Gerald Coetzee", "SRH", "PACE", "South Africa", 2, "released", { m: 16, runs: 35, wkts: 16, avg: 0, sr: 0, econ: 9.6 }, { note: "2026 mid-season replacement", capped: true, onAuctionList: true, set: 19, setCode: "FA3" }),
   P("Salil Arora", "SRH", "WK", "India", 1.5, "retained", { m: 3, runs: 40, wkts: 0, avg: 20, sr: 148 }),
   P("Eshan Malinga", "SRH", "PACE", "Sri Lanka", 1.2, "retained", { m: 11, runs: 5, wkts: 11, avg: 0, sr: 0, econ: 9.0 }),
-  P("Jaydev Unadkat", "SRH", "PACE", "India", 1, "released", { m: 116, runs: 130, wkts: 101, avg: 0, sr: 0, econ: 8.6 }, { capped: true, onAuctionList: true, set: 4, setCode: "FA1" }),
+  P("Jaydev Unadkat", "DC", "PACE", "India", 1, "auction", { m: 116, runs: 130, wkts: 101, avg: 0, sr: 0, econ: 8.6 }, { note: "Released by SRH, sold to DC for ₹1 Cr at the 16 Dec 2026 auction", capped: true, set: 4, setCode: "FA1", prevTeam: "SRH" }),
   P("Kamindu Mendis", "SRH", "AR", "Sri Lanka", 0.75, "released", { m: 9, runs: 125, wkts: 5, avg: 21, sr: 140, econ: 8.6 }),
   P("Dilshan Madushanka", "SRH", "PACE", "Sri Lanka", 0.75, "released", { m: 3, runs: 0, wkts: 2, avg: 0, sr: 0, econ: 10.0 }, { note: "2026 mid-season replacement", capped: true, onAuctionList: true, set: 19, setCode: "FA3" }),
   P("Aniket Verma", "SRH", "BAT", "India", 0.3, "retained", { m: 13, runs: 360, wkts: 0, avg: 26, sr: 165 }),
@@ -358,14 +360,14 @@ export const PLAYERS: Player[] = [
   P("Nishant Sindhu", "GT", "AR", "India", 0.3, "retained", { m: 5, runs: 35, wkts: 3, avg: 17, sr: 125, econ: 8.8 }),
   P("Kulwant Khejroliya", "GT", "PACE", "India", 0.3, "released", { m: 3, runs: 0, wkts: 2, avg: 0, sr: 0, econ: 9.6 }, { note: "2026 mid-season replacement" }),
   P("Manav Suthar", "GT", "SPIN", "India", 0.3, "retained", { m: 0 }),
-  P("Tom Banton", "GT", "WK", "England", 1.5, "retained", { m: 4, runs: 60, wkts: 0, avg: 15, sr: 130 }, { note: "Missed IPL 2026 — fully fit for 2027" }),
+  P("Tom Banton", "GT", "WK", "England", 2, "retained", { m: 4, runs: 60, wkts: 0, avg: 15, sr: 130 }, { note: "Missed IPL 2026 — fully fit for 2027" }),
   P("Prithviraj Yarra", "GT", "PACE", "India", 0.3, "released", { m: 0 }, { note: "Missed IPL 2026 (Connor Esterhuizen & Kulwant Khejroliya deputised)" }),
 
   /* ---------------- LUCKNOW SUPER GIANTS — 18 retained ---------------- */
   P("Nicholas Pooran", "LSG", "WK", "Trinidad & Tobago", 21, "retained", { m: 97, runs: 2140, wkts: 0, avg: 33, sr: 162 }, { note: "Front-runner for LSG captaincy after Pant's exit" }),
   P("Kuldeep Yadav", "LSG", "SPIN", "India", 13.5, "trade-in", { m: 92, runs: 120, wkts: 107, avg: 0, sr: 0, econ: 7.5 }, { note: "Traded from DC, 23 Jun 2026 (₹13.5 Cr)", prevTeam: "DC" }),
   P("Mayank Yadav", "LSG", "PACE", "India", 11, "retained", { m: 21, runs: 10, wkts: 23, avg: 0, sr: 0, econ: 8.2 }, { note: "150kph+ prospect; injuries limited 2025-26" }),
-  P("Avesh Khan", "LSG", "PACE", "India", 2, "released", { m: 67, runs: 60, wkts: 66, avg: 0, sr: 0, econ: 8.8 }, { capped: true, onAuctionList: true, set: 4, setCode: "FA1" }),
+  P("Avesh Khan", "CSK", "PACE", "India", 3.2, "auction", { m: 67, runs: 60, wkts: 66, avg: 0, sr: 0, econ: 8.8 }, { note: "Released by LSG, sold to CSK for ₹3.2 Cr at the 16 Dec 2026 auction", capped: true, set: 4, setCode: "FA1", prevTeam: "LSG" }),
   P("Josh Inglis", "LSG", "WK", "Australia", 8.6, "retained", { m: 5, runs: 105, wkts: 0, avg: 26, sr: 150 }),
   P("Abdul Samad", "LSG", "BAT", "India", 4.2, "retained", { m: 57, runs: 720, wkts: 1, avg: 22, sr: 155 }),
   P("Ayush Badoni", "LSG", "BAT", "India", 4, "retained", { m: 57, runs: 860, wkts: 4, avg: 25, sr: 141, econ: 9.0 }),
@@ -374,7 +376,7 @@ export const PLAYERS: Player[] = [
   P("Shahbaz Ahmed", "LSG", "AR", "India", 2.4, "retained", { m: 66, runs: 560, wkts: 31, avg: 18, sr: 125, econ: 8.1 }),
   P("Akshat Raghuwanshi", "LSG", "BAT", "India", 2.2, "retained", { m: 0 }),
   P("Aiden Markram", "LSG", "BAT", "South Africa", 2, "retained", { m: 66, runs: 1520, wkts: 4, avg: 30, sr: 140, econ: 8.4 }),
-  P("Anrich Nortje", "LSG", "PACE", "South Africa", 2, "released", { m: 67, runs: 40, wkts: 71, avg: 0, sr: 0, econ: 8.7 }, { capped: true, onAuctionList: true, set: 4, setCode: "FA1" }),
+  P("Anrich Nortje", "GT", "PACE", "South Africa", 3.2, "auction", { m: 67, runs: 40, wkts: 71, avg: 0, sr: 0, econ: 8.7 }, { note: "Released by LSG, sold to GT for ₹3.2 Cr at the 16 Dec 2026 auction", capped: true, set: 4, setCode: "FA1", prevTeam: "LSG" }),
   P("Sam Curran", "LSG", "AR", "England", 2.4, "trade-in", { m: 58, runs: 997, wkts: 59, avg: 22.5, sr: 140, econ: 9.1 }, { note: "Traded from RR, 17 Nov 2026 (₹2.4 Cr unchanged) — 59 IPL wickets & 997 runs", prevTeam: "RR" }),
   P("George Linde", "LSG", "AR", "South Africa", 1, "released", { m: 2, runs: 20, wkts: 2, avg: 20, sr: 130, econ: 9.0 }, { note: "2026 mid-season replacement" }),
   P("Naman Tiwari", "LSG", "PACE", "India", 0.3, "released", { m: 0 }, { capped: false, onAuctionList: true, set: 9, setCode: "UFA1" }),
@@ -385,7 +387,7 @@ export const PLAYERS: Player[] = [
   P("Akash Singh", "LSG", "PACE", "India", 0.3, "retained", { m: 5, runs: 0, wkts: 4, avg: 0, sr: 0, econ: 9.5 }),
   P("Arjun Tendulkar", "LSG", "PACE", "India", 0.3, "retained", { m: 11, runs: 45, wkts: 9, avg: 0, sr: 0, econ: 9.2 }),
   P("Digvesh Rathi", "LSG", "SPIN", "India", 0.3, "retained", { m: 13, runs: 15, wkts: 15, avg: 0, sr: 0, econ: 8.1 }),
-  P("Mitchell Marsh", "LSG", "AR", "Australia", 3.4, "retained", { m: 46, runs: 870, wkts: 16, avg: 28, sr: 146, econ: 9.3 }, { note: "Injured during IPL 2026 — core LSG all-rounder, fully fit for 2027" }),
+  P("Mitchell Marsh", "LSG", "AR", "Australia", 3.4, "retired", { m: 46, runs: 870, wkts: 16, avg: 28, sr: 146, econ: 9.3 }, { note: "Retired from IPL cricket before the 16 Dec 2026 auction — ₹3.4 Cr refunded to LSG", retired: true }),
   P("Wanindu Hasaranga", "LSG", "AR", "Sri Lanka", 2, "released", { m: 24, runs: 120, wkts: 27, avg: 0, sr: 0, econ: 8.2 }, { note: "Unavailable in 2026 (NOC & fitness) — released at the 17 Nov 2026 deadline", capped: true, onAuctionList: true, set: 2, setCode: "AL1" }),
   /* ---------------- TATA IPL 2027 AUCTION LIST — new released entries ----------------
      Named on the official BCCI auction list (3 Dec 2026) but missing from this
@@ -402,13 +404,13 @@ export const PLAYERS: Player[] = [
   FA("Daryl Mitchell", "BAT", "New Zealand", 2, true, 1, "BA1"),
   FA("Jake Fraser-McGurk", "BAT", "Australia", 2, true, 1, "BA1"),
   FA("Sineth Jayawardena", "BAT", "Sri Lanka", 0.75, true, 1, "BA1"),
-  FA("Ben Stokes", "AR", "England", 2, true, 2, "AL1"),
+  P("Ben Stokes", "KKR", "AR", "England", 14, "auction", {}, { note: "Sold to KKR for ₹14 Cr at the 16 Dec 2026 auction", capped: true, set: 2, setCode: "AL1" }),
   FA("Deepak Hooda", "AR", "India", 0.75, true, 2, "AL1"),
   FA("Duan Jansen", "AR", "South Africa", 1, true, 2, "AL1"),
-  FA("Nathan Smith", "AR", "New Zealand", 1, true, 2, "AL1"),
+  P("Nathan Smith", "CSK", "AR", "New Zealand", 2, "auction", {}, { note: "Sold to CSK for ₹2 Cr at the 16 Dec 2026 auction", capped: true, set: 2, setCode: "AL1" }),
   FA("Shamar Springer", "AR", "West Indies", 0.75, true, 2, "AL1"),
   FA("Kusal Mendis", "WK", "Sri Lanka", 1, true, 3, "WK1"),
-  FA("Shai Hope", "WK", "West Indies", 2, true, 3, "WK1"),
+  P("Shai Hope", "SRH", "WK", "West Indies", 3.8, "auction", {}, { note: "Sold to SRH for ₹3.8 Cr at the 16 Dec 2026 auction", capped: true, set: 3, setCode: "WK1" }),
   FA("Arab Gul", "SPIN", "Afghanistan", 0.75, true, 5, "SP1"),
   FA("Maheesh Theekshana", "SPIN", "Sri Lanka", 1, true, 5, "SP1"),
   FA("Mujeeb Ur Rahman", "SPIN", "Afghanistan", 2, true, 5, "SP1"),

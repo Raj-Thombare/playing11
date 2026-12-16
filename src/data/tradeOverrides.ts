@@ -10,7 +10,7 @@ export const TRADE_OVERRIDES: Record<string, TradeOverride> = {
     "team": "GT",
     "prevTeam": "PBKS",
     "status": "trade-in",
-    "note": "Traded from PBKS, 4 Dec 2026 (₹0.3 Cr contract carried)"
+    "note": "Traded from PBKS, 4 Dec 2026 (₹1 Cr contract carried)"
   },
   "Gurnoor Brar": {
     "team": "PBKS",

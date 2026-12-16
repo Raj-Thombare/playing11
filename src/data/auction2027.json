@@ -1,16 +1,16 @@
 {
   "meta": {
     "title": "TATA IPL 2027 Auction List — game data",
-    "source": "src/data/players.ts (onAuctionList records)",
+    "source": "src/data/players.ts (onAuctionList records; sold lots through Set 5 removed)",
     "officialListDate": "2026-12-03",
     "auctionDate": "2026-12-16",
-    "totalLots": 282,
+    "totalLots": 270,
     "totalSets": 39,
     "moneyUnit": "lakhs (integer; 100 = ₹1 crore)",
     "ratingScale": "1–100",
     "ratingMethod": "Ratings estimated from career IPL stats through 2026 where career stats exist. Players without stats use a placeholder derived from base price and role scarcity.",
-    "ratingStatsCount": 42,
-    "ratingPlaceholderCount": 240,
+    "ratingStatsCount": 33,
+    "ratingPlaceholderCount": 237,
     "lotOrder": "Official set order; within a set, base price descending then name. Official list order inside a set is not in the source data, so this part is game-defined.",
     "placeholderFields": [
       "rating"
@@ -68,21 +68,6 @@
       "set": 1,
       "setName": "Capped Batters",
       "setCode": "BA1",
-      "name": "Shimron Hetmyer",
-      "role": "BAT",
-      "country": "West Indies",
-      "overseas": true,
-      "capped": true,
-      "basePrice": 200,
-      "rating": 81,
-      "playerId": "RR-shimron-hetmyer",
-      "ratingSource": "stats"
-    },
-    {
-      "lot": 5,
-      "set": 1,
-      "setName": "Capped Batters",
-      "setCode": "BA1",
       "name": "Karun Nair",
       "role": "BAT",
       "country": "India",
@@ -94,7 +79,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 6,
+      "lot": 5,
       "set": 1,
       "setName": "Capped Batters",
       "setCode": "BA1",
@@ -109,7 +94,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 7,
+      "lot": 6,
       "set": 1,
       "setName": "Capped Batters",
       "setCode": "BA1",
@@ -124,22 +109,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 8,
-      "set": 2,
-      "setName": "Capped All-Rounders",
-      "setCode": "AL1",
-      "name": "Ben Stokes",
-      "role": "AR",
-      "country": "England",
-      "overseas": true,
-      "capped": true,
-      "basePrice": 200,
-      "rating": 63,
-      "playerId": "fa-ben-stokes",
-      "ratingSource": "placeholder"
-    },
-    {
-      "lot": 9,
+      "lot": 7,
       "set": 2,
       "setName": "Capped All-Rounders",
       "setCode": "AL1",
@@ -154,7 +124,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 10,
+      "lot": 8,
       "set": 2,
       "setName": "Capped All-Rounders",
       "setCode": "AL1",
@@ -169,7 +139,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 11,
+      "lot": 9,
       "set": 2,
       "setName": "Capped All-Rounders",
       "setCode": "AL1",
@@ -184,22 +154,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 12,
-      "set": 2,
-      "setName": "Capped All-Rounders",
-      "setCode": "AL1",
-      "name": "Nathan Smith",
-      "role": "AR",
-      "country": "New Zealand",
-      "overseas": true,
-      "capped": true,
-      "basePrice": 100,
-      "rating": 56,
-      "playerId": "fa-nathan-smith",
-      "ratingSource": "placeholder"
-    },
-    {
-      "lot": 13,
+      "lot": 10,
       "set": 2,
       "setName": "Capped All-Rounders",
       "setCode": "AL1",
@@ -214,7 +169,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 14,
+      "lot": 11,
       "set": 2,
       "setName": "Capped All-Rounders",
       "setCode": "AL1",
@@ -229,7 +184,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 15,
+      "lot": 12,
       "set": 2,
       "setName": "Capped All-Rounders",
       "setCode": "AL1",
@@ -244,22 +199,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 16,
-      "set": 3,
-      "setName": "Capped Wicketkeepers",
-      "setCode": "WK1",
-      "name": "Shai Hope",
-      "role": "WK",
-      "country": "West Indies",
-      "overseas": true,
-      "capped": true,
-      "basePrice": 200,
-      "rating": 66,
-      "playerId": "fa-shai-hope",
-      "ratingSource": "placeholder"
-    },
-    {
-      "lot": 17,
+      "lot": 13,
       "set": 3,
       "setName": "Capped Wicketkeepers",
       "setCode": "WK1",
@@ -274,7 +214,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 18,
+      "lot": 14,
       "set": 3,
       "setName": "Capped Wicketkeepers",
       "setCode": "WK1",
@@ -289,7 +229,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 19,
+      "lot": 15,
       "set": 3,
       "setName": "Capped Wicketkeepers",
       "setCode": "WK1",
@@ -304,127 +244,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 20,
-      "set": 4,
-      "setName": "Capped Fast Bowlers",
-      "setCode": "FA1",
-      "name": "Anrich Nortje",
-      "role": "PACE",
-      "country": "South Africa",
-      "overseas": true,
-      "capped": true,
-      "basePrice": 200,
-      "rating": 90,
-      "playerId": "LSG-anrich-nortje",
-      "ratingSource": "stats"
-    },
-    {
-      "lot": 21,
-      "set": 4,
-      "setName": "Capped Fast Bowlers",
-      "setCode": "FA1",
-      "name": "Avesh Khan",
-      "role": "PACE",
-      "country": "India",
-      "overseas": false,
-      "capped": true,
-      "basePrice": 200,
-      "rating": 86,
-      "playerId": "LSG-avesh-khan",
-      "ratingSource": "stats"
-    },
-    {
-      "lot": 22,
-      "set": 4,
-      "setName": "Capped Fast Bowlers",
-      "setCode": "FA1",
-      "name": "Deepak Chahar",
-      "role": "PACE",
-      "country": "India",
-      "overseas": false,
-      "capped": true,
-      "basePrice": 200,
-      "rating": 88,
-      "playerId": "MI-deepak-chahar",
-      "ratingSource": "stats"
-    },
-    {
-      "lot": 23,
-      "set": 4,
-      "setName": "Capped Fast Bowlers",
-      "setCode": "FA1",
-      "name": "Matheesha Pathirana",
-      "role": "PACE",
-      "country": "Sri Lanka",
-      "overseas": true,
-      "capped": true,
-      "basePrice": 200,
-      "rating": 94,
-      "playerId": "KKR-matheesha-pathirana",
-      "ratingSource": "stats"
-    },
-    {
-      "lot": 24,
-      "set": 4,
-      "setName": "Capped Fast Bowlers",
-      "setCode": "FA1",
-      "name": "Trent Boult",
-      "role": "PACE",
-      "country": "New Zealand",
-      "overseas": true,
-      "capped": true,
-      "basePrice": 200,
-      "rating": 94,
-      "playerId": "MI-trent-boult",
-      "ratingSource": "stats"
-    },
-    {
-      "lot": 25,
-      "set": 4,
-      "setName": "Capped Fast Bowlers",
-      "setCode": "FA1",
-      "name": "Akash Deep",
-      "role": "PACE",
-      "country": "India",
-      "overseas": false,
-      "capped": true,
-      "basePrice": 100,
-      "rating": 78,
-      "playerId": "KKR-akash-deep",
-      "ratingSource": "stats"
-    },
-    {
-      "lot": 26,
-      "set": 4,
-      "setName": "Capped Fast Bowlers",
-      "setCode": "FA1",
-      "name": "Jaydev Unadkat",
-      "role": "PACE",
-      "country": "India",
-      "overseas": false,
-      "capped": true,
-      "basePrice": 100,
-      "rating": 88,
-      "playerId": "SRH-jaydev-unadkat",
-      "ratingSource": "stats"
-    },
-    {
-      "lot": 27,
-      "set": 4,
-      "setName": "Capped Fast Bowlers",
-      "setCode": "FA1",
-      "name": "Tushar Deshpande",
-      "role": "PACE",
-      "country": "India",
-      "overseas": false,
-      "capped": true,
-      "basePrice": 100,
-      "rating": 83,
-      "playerId": "RR-tushar-deshpande",
-      "ratingSource": "stats"
-    },
-    {
-      "lot": 28,
+      "lot": 16,
       "set": 5,
       "setName": "Capped Spinners",
       "setCode": "SP1",
@@ -439,7 +259,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 29,
+      "lot": 17,
       "set": 5,
       "setName": "Capped Spinners",
       "setCode": "SP1",
@@ -454,7 +274,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 30,
+      "lot": 18,
       "set": 5,
       "setName": "Capped Spinners",
       "setCode": "SP1",
@@ -469,7 +289,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 31,
+      "lot": 19,
       "set": 5,
       "setName": "Capped Spinners",
       "setCode": "SP1",
@@ -484,7 +304,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 32,
+      "lot": 20,
       "set": 6,
       "setName": "Uncapped Batters",
       "setCode": "UBA1",
@@ -499,7 +319,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 33,
+      "lot": 21,
       "set": 6,
       "setName": "Uncapped Batters",
       "setCode": "UBA1",
@@ -514,7 +334,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 34,
+      "lot": 22,
       "set": 6,
       "setName": "Uncapped Batters",
       "setCode": "UBA1",
@@ -529,7 +349,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 35,
+      "lot": 23,
       "set": 6,
       "setName": "Uncapped Batters",
       "setCode": "UBA1",
@@ -544,7 +364,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 36,
+      "lot": 24,
       "set": 6,
       "setName": "Uncapped Batters",
       "setCode": "UBA1",
@@ -559,7 +379,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 37,
+      "lot": 25,
       "set": 6,
       "setName": "Uncapped Batters",
       "setCode": "UBA1",
@@ -574,7 +394,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 38,
+      "lot": 26,
       "set": 6,
       "setName": "Uncapped Batters",
       "setCode": "UBA1",
@@ -589,7 +409,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 39,
+      "lot": 27,
       "set": 6,
       "setName": "Uncapped Batters",
       "setCode": "UBA1",
@@ -604,7 +424,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 40,
+      "lot": 28,
       "set": 7,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL1",
@@ -619,7 +439,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 41,
+      "lot": 29,
       "set": 7,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL1",
@@ -634,7 +454,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 42,
+      "lot": 30,
       "set": 7,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL1",
@@ -649,7 +469,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 43,
+      "lot": 31,
       "set": 7,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL1",
@@ -664,7 +484,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 44,
+      "lot": 32,
       "set": 7,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL1",
@@ -679,7 +499,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 45,
+      "lot": 33,
       "set": 7,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL1",
@@ -694,7 +514,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 46,
+      "lot": 34,
       "set": 7,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL1",
@@ -709,7 +529,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 47,
+      "lot": 35,
       "set": 7,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL1",
@@ -724,7 +544,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 48,
+      "lot": 36,
       "set": 8,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK1",
@@ -739,7 +559,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 49,
+      "lot": 37,
       "set": 8,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK1",
@@ -754,7 +574,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 50,
+      "lot": 38,
       "set": 8,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK1",
@@ -769,7 +589,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 51,
+      "lot": 39,
       "set": 8,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK1",
@@ -784,7 +604,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 52,
+      "lot": 40,
       "set": 8,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK1",
@@ -799,7 +619,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 53,
+      "lot": 41,
       "set": 8,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK1",
@@ -814,7 +634,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 54,
+      "lot": 42,
       "set": 8,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK1",
@@ -829,7 +649,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 55,
+      "lot": 43,
       "set": 8,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK1",
@@ -844,7 +664,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 56,
+      "lot": 44,
       "set": 9,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA1",
@@ -859,7 +679,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 57,
+      "lot": 45,
       "set": 9,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA1",
@@ -874,7 +694,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 58,
+      "lot": 46,
       "set": 9,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA1",
@@ -889,7 +709,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 59,
+      "lot": 47,
       "set": 9,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA1",
@@ -904,7 +724,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 60,
+      "lot": 48,
       "set": 9,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA1",
@@ -919,7 +739,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 61,
+      "lot": 49,
       "set": 9,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA1",
@@ -934,7 +754,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 62,
+      "lot": 50,
       "set": 9,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA1",
@@ -949,7 +769,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 63,
+      "lot": 51,
       "set": 9,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA1",
@@ -964,7 +784,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 64,
+      "lot": 52,
       "set": 10,
       "setName": "Uncapped Spinners",
       "setCode": "USP1",
@@ -979,7 +799,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 65,
+      "lot": 53,
       "set": 10,
       "setName": "Uncapped Spinners",
       "setCode": "USP1",
@@ -994,7 +814,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 66,
+      "lot": 54,
       "set": 10,
       "setName": "Uncapped Spinners",
       "setCode": "USP1",
@@ -1009,7 +829,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 67,
+      "lot": 55,
       "set": 10,
       "setName": "Uncapped Spinners",
       "setCode": "USP1",
@@ -1024,7 +844,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 68,
+      "lot": 56,
       "set": 10,
       "setName": "Uncapped Spinners",
       "setCode": "USP1",
@@ -1039,7 +859,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 69,
+      "lot": 57,
       "set": 10,
       "setName": "Uncapped Spinners",
       "setCode": "USP1",
@@ -1054,7 +874,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 70,
+      "lot": 58,
       "set": 10,
       "setName": "Uncapped Spinners",
       "setCode": "USP1",
@@ -1069,7 +889,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 71,
+      "lot": 59,
       "set": 10,
       "setName": "Uncapped Spinners",
       "setCode": "USP1",
@@ -1084,7 +904,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 72,
+      "lot": 60,
       "set": 11,
       "setName": "Capped All-Rounders",
       "setCode": "AL2",
@@ -1099,7 +919,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 73,
+      "lot": 61,
       "set": 11,
       "setName": "Capped All-Rounders",
       "setCode": "AL2",
@@ -1114,7 +934,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 74,
+      "lot": 62,
       "set": 11,
       "setName": "Capped All-Rounders",
       "setCode": "AL2",
@@ -1129,7 +949,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 75,
+      "lot": 63,
       "set": 11,
       "setName": "Capped All-Rounders",
       "setCode": "AL2",
@@ -1144,7 +964,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 76,
+      "lot": 64,
       "set": 11,
       "setName": "Capped All-Rounders",
       "setCode": "AL2",
@@ -1159,7 +979,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 77,
+      "lot": 65,
       "set": 11,
       "setName": "Capped All-Rounders",
       "setCode": "AL2",
@@ -1174,7 +994,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 78,
+      "lot": 66,
       "set": 11,
       "setName": "Capped All-Rounders",
       "setCode": "AL2",
@@ -1189,7 +1009,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 79,
+      "lot": 67,
       "set": 11,
       "setName": "Capped All-Rounders",
       "setCode": "AL2",
@@ -1204,7 +1024,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 80,
+      "lot": 68,
       "set": 12,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA2",
@@ -1219,7 +1039,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 81,
+      "lot": 69,
       "set": 12,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA2",
@@ -1234,7 +1054,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 82,
+      "lot": 70,
       "set": 12,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA2",
@@ -1249,7 +1069,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 83,
+      "lot": 71,
       "set": 12,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA2",
@@ -1264,7 +1084,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 84,
+      "lot": 72,
       "set": 12,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA2",
@@ -1279,7 +1099,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 85,
+      "lot": 73,
       "set": 12,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA2",
@@ -1294,7 +1114,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 86,
+      "lot": 74,
       "set": 12,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA2",
@@ -1309,7 +1129,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 87,
+      "lot": 75,
       "set": 12,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA2",
@@ -1324,7 +1144,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 88,
+      "lot": 76,
       "set": 13,
       "setName": "Uncapped Batters",
       "setCode": "UBA2",
@@ -1339,7 +1159,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 89,
+      "lot": 77,
       "set": 13,
       "setName": "Uncapped Batters",
       "setCode": "UBA2",
@@ -1354,7 +1174,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 90,
+      "lot": 78,
       "set": 13,
       "setName": "Uncapped Batters",
       "setCode": "UBA2",
@@ -1369,7 +1189,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 91,
+      "lot": 79,
       "set": 13,
       "setName": "Uncapped Batters",
       "setCode": "UBA2",
@@ -1384,7 +1204,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 92,
+      "lot": 80,
       "set": 13,
       "setName": "Uncapped Batters",
       "setCode": "UBA2",
@@ -1399,7 +1219,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 93,
+      "lot": 81,
       "set": 13,
       "setName": "Uncapped Batters",
       "setCode": "UBA2",
@@ -1414,7 +1234,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 94,
+      "lot": 82,
       "set": 13,
       "setName": "Uncapped Batters",
       "setCode": "UBA2",
@@ -1429,7 +1249,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 95,
+      "lot": 83,
       "set": 13,
       "setName": "Uncapped Batters",
       "setCode": "UBA2",
@@ -1444,7 +1264,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 96,
+      "lot": 84,
       "set": 14,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL2",
@@ -1459,7 +1279,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 97,
+      "lot": 85,
       "set": 14,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL2",
@@ -1474,7 +1294,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 98,
+      "lot": 86,
       "set": 14,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL2",
@@ -1489,7 +1309,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 99,
+      "lot": 87,
       "set": 14,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL2",
@@ -1504,7 +1324,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 100,
+      "lot": 88,
       "set": 14,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL2",
@@ -1519,7 +1339,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 101,
+      "lot": 89,
       "set": 14,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL2",
@@ -1534,7 +1354,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 102,
+      "lot": 90,
       "set": 14,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL2",
@@ -1549,7 +1369,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 103,
+      "lot": 91,
       "set": 14,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL2",
@@ -1564,7 +1384,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 104,
+      "lot": 92,
       "set": 15,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK2",
@@ -1579,7 +1399,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 105,
+      "lot": 93,
       "set": 15,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK2",
@@ -1594,7 +1414,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 106,
+      "lot": 94,
       "set": 15,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK2",
@@ -1609,7 +1429,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 107,
+      "lot": 95,
       "set": 15,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK2",
@@ -1624,7 +1444,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 108,
+      "lot": 96,
       "set": 15,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK2",
@@ -1639,7 +1459,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 109,
+      "lot": 97,
       "set": 15,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK2",
@@ -1654,7 +1474,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 110,
+      "lot": 98,
       "set": 15,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK2",
@@ -1669,7 +1489,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 111,
+      "lot": 99,
       "set": 15,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK2",
@@ -1684,7 +1504,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 112,
+      "lot": 100,
       "set": 16,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA2",
@@ -1699,7 +1519,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 113,
+      "lot": 101,
       "set": 16,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA2",
@@ -1714,7 +1534,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 114,
+      "lot": 102,
       "set": 16,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA2",
@@ -1729,7 +1549,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 115,
+      "lot": 103,
       "set": 16,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA2",
@@ -1744,7 +1564,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 116,
+      "lot": 104,
       "set": 16,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA2",
@@ -1759,7 +1579,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 117,
+      "lot": 105,
       "set": 16,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA2",
@@ -1774,7 +1594,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 118,
+      "lot": 106,
       "set": 16,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA2",
@@ -1789,7 +1609,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 119,
+      "lot": 107,
       "set": 16,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA2",
@@ -1804,7 +1624,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 120,
+      "lot": 108,
       "set": 17,
       "setName": "Uncapped Spinners",
       "setCode": "USP2",
@@ -1819,7 +1639,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 121,
+      "lot": 109,
       "set": 17,
       "setName": "Uncapped Spinners",
       "setCode": "USP2",
@@ -1834,7 +1654,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 122,
+      "lot": 110,
       "set": 17,
       "setName": "Uncapped Spinners",
       "setCode": "USP2",
@@ -1849,7 +1669,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 123,
+      "lot": 111,
       "set": 17,
       "setName": "Uncapped Spinners",
       "setCode": "USP2",
@@ -1864,7 +1684,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 124,
+      "lot": 112,
       "set": 17,
       "setName": "Uncapped Spinners",
       "setCode": "USP2",
@@ -1879,7 +1699,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 125,
+      "lot": 113,
       "set": 17,
       "setName": "Uncapped Spinners",
       "setCode": "USP2",
@@ -1894,7 +1714,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 126,
+      "lot": 114,
       "set": 17,
       "setName": "Uncapped Spinners",
       "setCode": "USP2",
@@ -1909,7 +1729,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 127,
+      "lot": 115,
       "set": 17,
       "setName": "Uncapped Spinners",
       "setCode": "USP2",
@@ -1924,7 +1744,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 128,
+      "lot": 116,
       "set": 18,
       "setName": "Capped All-Rounders",
       "setCode": "AL3",
@@ -1939,7 +1759,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 129,
+      "lot": 117,
       "set": 18,
       "setName": "Capped All-Rounders",
       "setCode": "AL3",
@@ -1954,7 +1774,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 130,
+      "lot": 118,
       "set": 18,
       "setName": "Capped All-Rounders",
       "setCode": "AL3",
@@ -1969,7 +1789,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 131,
+      "lot": 119,
       "set": 18,
       "setName": "Capped All-Rounders",
       "setCode": "AL3",
@@ -1984,7 +1804,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 132,
+      "lot": 120,
       "set": 18,
       "setName": "Capped All-Rounders",
       "setCode": "AL3",
@@ -1999,7 +1819,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 133,
+      "lot": 121,
       "set": 18,
       "setName": "Capped All-Rounders",
       "setCode": "AL3",
@@ -2014,7 +1834,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 134,
+      "lot": 122,
       "set": 19,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA3",
@@ -2029,7 +1849,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 135,
+      "lot": 123,
       "set": 19,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA3",
@@ -2044,7 +1864,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 136,
+      "lot": 124,
       "set": 19,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA3",
@@ -2059,7 +1879,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 137,
+      "lot": 125,
       "set": 19,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA3",
@@ -2074,7 +1894,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 138,
+      "lot": 126,
       "set": 19,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA3",
@@ -2089,7 +1909,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 139,
+      "lot": 127,
       "set": 19,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA3",
@@ -2104,7 +1924,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 140,
+      "lot": 128,
       "set": 19,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA3",
@@ -2119,7 +1939,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 141,
+      "lot": 129,
       "set": 19,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA3",
@@ -2134,7 +1954,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 142,
+      "lot": 130,
       "set": 20,
       "setName": "Uncapped Batters",
       "setCode": "UBA3",
@@ -2149,7 +1969,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 143,
+      "lot": 131,
       "set": 20,
       "setName": "Uncapped Batters",
       "setCode": "UBA3",
@@ -2164,7 +1984,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 144,
+      "lot": 132,
       "set": 20,
       "setName": "Uncapped Batters",
       "setCode": "UBA3",
@@ -2179,7 +1999,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 145,
+      "lot": 133,
       "set": 20,
       "setName": "Uncapped Batters",
       "setCode": "UBA3",
@@ -2194,7 +2014,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 146,
+      "lot": 134,
       "set": 20,
       "setName": "Uncapped Batters",
       "setCode": "UBA3",
@@ -2209,7 +2029,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 147,
+      "lot": 135,
       "set": 20,
       "setName": "Uncapped Batters",
       "setCode": "UBA3",
@@ -2224,7 +2044,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 148,
+      "lot": 136,
       "set": 20,
       "setName": "Uncapped Batters",
       "setCode": "UBA3",
@@ -2239,7 +2059,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 149,
+      "lot": 137,
       "set": 20,
       "setName": "Uncapped Batters",
       "setCode": "UBA3",
@@ -2254,7 +2074,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 150,
+      "lot": 138,
       "set": 21,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL3",
@@ -2269,7 +2089,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 151,
+      "lot": 139,
       "set": 21,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL3",
@@ -2284,7 +2104,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 152,
+      "lot": 140,
       "set": 21,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL3",
@@ -2299,7 +2119,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 153,
+      "lot": 141,
       "set": 21,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL3",
@@ -2314,7 +2134,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 154,
+      "lot": 142,
       "set": 21,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL3",
@@ -2329,7 +2149,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 155,
+      "lot": 143,
       "set": 21,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL3",
@@ -2344,7 +2164,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 156,
+      "lot": 144,
       "set": 21,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL3",
@@ -2359,7 +2179,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 157,
+      "lot": 145,
       "set": 21,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL3",
@@ -2374,7 +2194,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 158,
+      "lot": 146,
       "set": 22,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK3",
@@ -2389,7 +2209,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 159,
+      "lot": 147,
       "set": 22,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK3",
@@ -2404,7 +2224,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 160,
+      "lot": 148,
       "set": 22,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK3",
@@ -2419,7 +2239,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 161,
+      "lot": 149,
       "set": 22,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK3",
@@ -2434,7 +2254,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 162,
+      "lot": 150,
       "set": 22,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK3",
@@ -2449,7 +2269,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 163,
+      "lot": 151,
       "set": 22,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK3",
@@ -2464,7 +2284,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 164,
+      "lot": 152,
       "set": 22,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK3",
@@ -2479,7 +2299,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 165,
+      "lot": 153,
       "set": 22,
       "setName": "Uncapped Wicketkeepers",
       "setCode": "UWK3",
@@ -2494,7 +2314,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 166,
+      "lot": 154,
       "set": 23,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA3",
@@ -2509,7 +2329,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 167,
+      "lot": 155,
       "set": 23,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA3",
@@ -2524,7 +2344,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 168,
+      "lot": 156,
       "set": 23,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA3",
@@ -2539,7 +2359,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 169,
+      "lot": 157,
       "set": 23,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA3",
@@ -2554,7 +2374,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 170,
+      "lot": 158,
       "set": 23,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA3",
@@ -2569,7 +2389,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 171,
+      "lot": 159,
       "set": 23,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA3",
@@ -2584,7 +2404,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 172,
+      "lot": 160,
       "set": 23,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA3",
@@ -2599,7 +2419,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 173,
+      "lot": 161,
       "set": 23,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA3",
@@ -2614,7 +2434,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 174,
+      "lot": 162,
       "set": 24,
       "setName": "Uncapped Spinners",
       "setCode": "USP3",
@@ -2629,7 +2449,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 175,
+      "lot": 163,
       "set": 24,
       "setName": "Uncapped Spinners",
       "setCode": "USP3",
@@ -2644,7 +2464,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 176,
+      "lot": 164,
       "set": 24,
       "setName": "Uncapped Spinners",
       "setCode": "USP3",
@@ -2659,7 +2479,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 177,
+      "lot": 165,
       "set": 24,
       "setName": "Uncapped Spinners",
       "setCode": "USP3",
@@ -2674,7 +2494,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 178,
+      "lot": 166,
       "set": 24,
       "setName": "Uncapped Spinners",
       "setCode": "USP3",
@@ -2689,7 +2509,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 179,
+      "lot": 167,
       "set": 24,
       "setName": "Uncapped Spinners",
       "setCode": "USP3",
@@ -2704,7 +2524,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 180,
+      "lot": 168,
       "set": 24,
       "setName": "Uncapped Spinners",
       "setCode": "USP3",
@@ -2719,7 +2539,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 181,
+      "lot": 169,
       "set": 24,
       "setName": "Uncapped Spinners",
       "setCode": "USP3",
@@ -2734,7 +2554,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 182,
+      "lot": 170,
       "set": 25,
       "setName": "Capped All-Rounders",
       "setCode": "AL4",
@@ -2749,7 +2569,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 183,
+      "lot": 171,
       "set": 25,
       "setName": "Capped All-Rounders",
       "setCode": "AL4",
@@ -2764,7 +2584,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 184,
+      "lot": 172,
       "set": 25,
       "setName": "Capped All-Rounders",
       "setCode": "AL4",
@@ -2779,7 +2599,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 185,
+      "lot": 173,
       "set": 25,
       "setName": "Capped All-Rounders",
       "setCode": "AL4",
@@ -2794,7 +2614,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 186,
+      "lot": 174,
       "set": 25,
       "setName": "Capped All-Rounders",
       "setCode": "AL4",
@@ -2809,7 +2629,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 187,
+      "lot": 175,
       "set": 26,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA4",
@@ -2824,7 +2644,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 188,
+      "lot": 176,
       "set": 26,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA4",
@@ -2839,7 +2659,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 189,
+      "lot": 177,
       "set": 26,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA4",
@@ -2854,7 +2674,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 190,
+      "lot": 178,
       "set": 26,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA4",
@@ -2869,7 +2689,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 191,
+      "lot": 179,
       "set": 26,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA4",
@@ -2884,7 +2704,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 192,
+      "lot": 180,
       "set": 27,
       "setName": "Uncapped Batters",
       "setCode": "UBA4",
@@ -2899,7 +2719,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 193,
+      "lot": 181,
       "set": 27,
       "setName": "Uncapped Batters",
       "setCode": "UBA4",
@@ -2914,7 +2734,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 194,
+      "lot": 182,
       "set": 27,
       "setName": "Uncapped Batters",
       "setCode": "UBA4",
@@ -2929,7 +2749,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 195,
+      "lot": 183,
       "set": 27,
       "setName": "Uncapped Batters",
       "setCode": "UBA4",
@@ -2944,7 +2764,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 196,
+      "lot": 184,
       "set": 27,
       "setName": "Uncapped Batters",
       "setCode": "UBA4",
@@ -2959,7 +2779,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 197,
+      "lot": 185,
       "set": 27,
       "setName": "Uncapped Batters",
       "setCode": "UBA4",
@@ -2974,7 +2794,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 198,
+      "lot": 186,
       "set": 27,
       "setName": "Uncapped Batters",
       "setCode": "UBA4",
@@ -2989,7 +2809,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 199,
+      "lot": 187,
       "set": 27,
       "setName": "Uncapped Batters",
       "setCode": "UBA4",
@@ -3004,7 +2824,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 200,
+      "lot": 188,
       "set": 28,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL4",
@@ -3019,7 +2839,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 201,
+      "lot": 189,
       "set": 28,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL4",
@@ -3034,7 +2854,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 202,
+      "lot": 190,
       "set": 28,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL4",
@@ -3049,7 +2869,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 203,
+      "lot": 191,
       "set": 28,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL4",
@@ -3064,7 +2884,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 204,
+      "lot": 192,
       "set": 28,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL4",
@@ -3079,7 +2899,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 205,
+      "lot": 193,
       "set": 28,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL4",
@@ -3094,7 +2914,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 206,
+      "lot": 194,
       "set": 28,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL4",
@@ -3109,7 +2929,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 207,
+      "lot": 195,
       "set": 28,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL4",
@@ -3124,7 +2944,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 208,
+      "lot": 196,
       "set": 29,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA4",
@@ -3139,7 +2959,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 209,
+      "lot": 197,
       "set": 29,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA4",
@@ -3154,7 +2974,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 210,
+      "lot": 198,
       "set": 29,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA4",
@@ -3169,7 +2989,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 211,
+      "lot": 199,
       "set": 29,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA4",
@@ -3184,7 +3004,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 212,
+      "lot": 200,
       "set": 29,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA4",
@@ -3199,7 +3019,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 213,
+      "lot": 201,
       "set": 29,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA4",
@@ -3214,7 +3034,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 214,
+      "lot": 202,
       "set": 29,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA4",
@@ -3229,7 +3049,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 215,
+      "lot": 203,
       "set": 29,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA4",
@@ -3244,7 +3064,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 216,
+      "lot": 204,
       "set": 30,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA5",
@@ -3259,7 +3079,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 217,
+      "lot": 205,
       "set": 30,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA5",
@@ -3274,7 +3094,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 218,
+      "lot": 206,
       "set": 30,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA5",
@@ -3289,7 +3109,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 219,
+      "lot": 207,
       "set": 30,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA5",
@@ -3304,7 +3124,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 220,
+      "lot": 208,
       "set": 30,
       "setName": "Capped Fast Bowlers",
       "setCode": "FA5",
@@ -3319,7 +3139,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 221,
+      "lot": 209,
       "set": 31,
       "setName": "Uncapped Batters",
       "setCode": "UBA5",
@@ -3334,7 +3154,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 222,
+      "lot": 210,
       "set": 31,
       "setName": "Uncapped Batters",
       "setCode": "UBA5",
@@ -3349,7 +3169,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 223,
+      "lot": 211,
       "set": 31,
       "setName": "Uncapped Batters",
       "setCode": "UBA5",
@@ -3364,7 +3184,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 224,
+      "lot": 212,
       "set": 31,
       "setName": "Uncapped Batters",
       "setCode": "UBA5",
@@ -3379,7 +3199,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 225,
+      "lot": 213,
       "set": 31,
       "setName": "Uncapped Batters",
       "setCode": "UBA5",
@@ -3394,7 +3214,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 226,
+      "lot": 214,
       "set": 32,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL5",
@@ -3409,7 +3229,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 227,
+      "lot": 215,
       "set": 32,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL5",
@@ -3424,7 +3244,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 228,
+      "lot": 216,
       "set": 32,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL5",
@@ -3439,7 +3259,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 229,
+      "lot": 217,
       "set": 32,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL5",
@@ -3454,7 +3274,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 230,
+      "lot": 218,
       "set": 32,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL5",
@@ -3469,7 +3289,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 231,
+      "lot": 219,
       "set": 32,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL5",
@@ -3484,7 +3304,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 232,
+      "lot": 220,
       "set": 32,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL5",
@@ -3499,7 +3319,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 233,
+      "lot": 221,
       "set": 32,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL5",
@@ -3514,7 +3334,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 234,
+      "lot": 222,
       "set": 33,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA5",
@@ -3529,7 +3349,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 235,
+      "lot": 223,
       "set": 33,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA5",
@@ -3544,7 +3364,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 236,
+      "lot": 224,
       "set": 33,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA5",
@@ -3559,7 +3379,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 237,
+      "lot": 225,
       "set": 33,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA5",
@@ -3574,7 +3394,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 238,
+      "lot": 226,
       "set": 33,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA5",
@@ -3589,7 +3409,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 239,
+      "lot": 227,
       "set": 33,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA5",
@@ -3604,7 +3424,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 240,
+      "lot": 228,
       "set": 34,
       "setName": "Uncapped Batters",
       "setCode": "UBA6",
@@ -3619,7 +3439,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 241,
+      "lot": 229,
       "set": 34,
       "setName": "Uncapped Batters",
       "setCode": "UBA6",
@@ -3634,7 +3454,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 242,
+      "lot": 230,
       "set": 34,
       "setName": "Uncapped Batters",
       "setCode": "UBA6",
@@ -3649,7 +3469,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 243,
+      "lot": 231,
       "set": 34,
       "setName": "Uncapped Batters",
       "setCode": "UBA6",
@@ -3664,7 +3484,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 244,
+      "lot": 232,
       "set": 34,
       "setName": "Uncapped Batters",
       "setCode": "UBA6",
@@ -3679,7 +3499,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 245,
+      "lot": 233,
       "set": 35,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL6",
@@ -3694,7 +3514,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 246,
+      "lot": 234,
       "set": 35,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL6",
@@ -3709,7 +3529,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 247,
+      "lot": 235,
       "set": 35,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL6",
@@ -3724,7 +3544,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 248,
+      "lot": 236,
       "set": 35,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL6",
@@ -3739,7 +3559,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 249,
+      "lot": 237,
       "set": 35,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL6",
@@ -3754,7 +3574,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 250,
+      "lot": 238,
       "set": 35,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL6",
@@ -3769,7 +3589,7 @@
       "ratingSource": "stats"
     },
     {
-      "lot": 251,
+      "lot": 239,
       "set": 35,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL6",
@@ -3784,7 +3604,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 252,
+      "lot": 240,
       "set": 35,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL6",
@@ -3799,7 +3619,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 253,
+      "lot": 241,
       "set": 36,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA6",
@@ -3814,7 +3634,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 254,
+      "lot": 242,
       "set": 36,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA6",
@@ -3829,7 +3649,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 255,
+      "lot": 243,
       "set": 36,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA6",
@@ -3844,7 +3664,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 256,
+      "lot": 244,
       "set": 36,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA6",
@@ -3859,7 +3679,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 257,
+      "lot": 245,
       "set": 36,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA6",
@@ -3874,7 +3694,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 258,
+      "lot": 246,
       "set": 36,
       "setName": "Uncapped Fast Bowlers",
       "setCode": "UFA6",
@@ -3889,7 +3709,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 259,
+      "lot": 247,
       "set": 37,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL7",
@@ -3904,7 +3724,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 260,
+      "lot": 248,
       "set": 37,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL7",
@@ -3919,7 +3739,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 261,
+      "lot": 249,
       "set": 37,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL7",
@@ -3934,7 +3754,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 262,
+      "lot": 250,
       "set": 37,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL7",
@@ -3949,7 +3769,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 263,
+      "lot": 251,
       "set": 37,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL7",
@@ -3964,7 +3784,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 264,
+      "lot": 252,
       "set": 37,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL7",
@@ -3979,7 +3799,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 265,
+      "lot": 253,
       "set": 37,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL7",
@@ -3994,7 +3814,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 266,
+      "lot": 254,
       "set": 37,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL7",
@@ -4009,7 +3829,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 267,
+      "lot": 255,
       "set": 38,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL8",
@@ -4024,7 +3844,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 268,
+      "lot": 256,
       "set": 38,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL8",
@@ -4039,7 +3859,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 269,
+      "lot": 257,
       "set": 38,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL8",
@@ -4054,7 +3874,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 270,
+      "lot": 258,
       "set": 38,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL8",
@@ -4069,7 +3889,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 271,
+      "lot": 259,
       "set": 38,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL8",
@@ -4084,7 +3904,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 272,
+      "lot": 260,
       "set": 38,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL8",
@@ -4099,7 +3919,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 273,
+      "lot": 261,
       "set": 38,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL8",
@@ -4114,7 +3934,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 274,
+      "lot": 262,
       "set": 38,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL8",
@@ -4129,7 +3949,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 275,
+      "lot": 263,
       "set": 39,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL9",
@@ -4144,7 +3964,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 276,
+      "lot": 264,
       "set": 39,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL9",
@@ -4159,7 +3979,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 277,
+      "lot": 265,
       "set": 39,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL9",
@@ -4174,7 +3994,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 278,
+      "lot": 266,
       "set": 39,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL9",
@@ -4189,7 +4009,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 279,
+      "lot": 267,
       "set": 39,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL9",
@@ -4204,7 +4024,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 280,
+      "lot": 268,
       "set": 39,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL9",
@@ -4219,7 +4039,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 281,
+      "lot": 269,
       "set": 39,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL9",
@@ -4234,7 +4054,7 @@
       "ratingSource": "placeholder"
     },
     {
-      "lot": 282,
+      "lot": 270,
       "set": 39,
       "setName": "Uncapped All-Rounders",
       "setCode": "UAL9",

@@ -1,9 +1,11 @@
 /**
  * Build `src/data/auction2027.json` from the app's existing player data.
  *
- * The official BCCI list gives us the 282 names, the 39 set numbers/codes,
+ * The official BCCI list gave 282 names across 39 official sets. Sold players
+ * through Set 5 (12) already sit on squads with onAuctionList cleared, leaving
+ * 270 lots in the auction pool. The list gives us names, set numbers/codes,
  * countries, roles, capped flags and reserve prices. It does not give us a lot
- * number, an official order *inside* a set, or a 1–100 rating. Those are
+ * number, an official order *inside* a set, or a 1-100 rating. Those are
  * game-defined fields:
  *   - lot order: official set order, then base price descending, then name
  *   - rating: estimated from IPL career stats where available; otherwise a
@@ -36,7 +38,7 @@ function setNameFor(code: string): string {
   return SET_NAMES[key] ?? "Auction Set";
 }
 
-/** Estimate a 1–100 rating from career IPL stats (42 players have stats). */
+/** Estimate a 1-100 rating from career IPL stats where available. */
 function ratingFromStats(p: Player): number {
   const s = p.stats;
   const m = Math.max(0, s.m);
@@ -69,8 +71,10 @@ function placeholderRating(baseLakhs: number, role: Role): number {
 }
 
 const list = PLAYERS.filter((p) => p.onAuctionList);
-if (list.length !== 282) {
-  throw new Error(`Expected 282 auction-list players, found ${list.length}`);
+if (list.length !== 270) {
+  throw new Error(
+    `Expected 270 auction-list players (282 official minus 12 sold through Set 5), found ${list.length}`
+  );
 }
 
 /* Stable, deterministic lot order: official set order, then base price
@@ -113,10 +117,10 @@ const lots = ordered.map((p, i) => {
 const payload = {
   meta: {
     title: "TATA IPL 2027 Auction List — game data",
-    source: "src/data/players.ts (onAuctionList records)",
+    source: "src/data/players.ts (onAuctionList records; sold lots through Set 5 removed)",
     officialListDate: "2026-12-03",
     auctionDate: "2026-12-16",
-    totalLots: 282,
+    totalLots: lots.length,
     totalSets: 39,
     moneyUnit: "lakhs (integer; 100 = ₹1 crore)",
     ratingScale: "1–100",
@@ -136,6 +140,7 @@ const payload = {
 const out = path.join(process.cwd(), "src", "data", "auction2027.json");
 fs.writeFileSync(out, JSON.stringify(payload, null, 2) + "\n", "utf8");
 console.log(
-  `Wrote ${lots.length} lots across ${new Set(lots.map((l) => l.set)).size} sets to ${out} ` +
+  `Wrote ${lots.length} lots across ${new Set(lots.map((l) => l.set)).size} open sets ` +
+    `(39 official) to ${out} ` +
     `(ratings: ${statsCount} from stats, ${placeholderCount} placeholders).`
 );

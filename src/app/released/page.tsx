@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Auction List — TATA IPL 2027 Player Auction | IPL XI Builder",
   description:
-    "All 282 players on the official TATA IPL 2027 Auction List (BCCI, 3 Dec 2026) — grouped into the 39 official auction sets, with a local what-if auction.",
+    "The 270 players still up for auction from the official TATA IPL 2027 Auction List (BCCI, 3 Dec 2026) — grouped by the official auction sets, with a local what-if auction.",
 };
 
 export default async function ReleasedPage() {
@@ -50,11 +50,12 @@ export default async function ReleasedPage() {
             Auction List
           </h1>
           <p className='mt-3 max-w-2xl text-sm text-white/60 sm:text-base'>
-            All <b className='text-white/85'>{pool.length}</b> players on the official TATA IPL 2027 Auction List
-            published by the BCCI on 3 Dec 2026 — grouped in the <b className='text-white/85'>39 official auction
-            sets</b> (Set 1 capped batters → Set 39 uncapped all-rounders), the order they go under the hammer in Goa,
-            with capped / uncapped and overseas / Indian filters at their official reserve prices. Sell anyone to a
-            franchise and he joins that squad&apos;s XI builder.
+            The <b className='text-white/85'>{pool.length}</b> players still up for auction from the official TATA
+            IPL 2027 Auction List published by the BCCI on 3 Dec 2026 — grouped by the{" "}
+            <b className='text-white/85'>official BCCI auction sets</b> (Set 1 capped batters → Set 39 uncapped
+            all-rounders), the order they go under the hammer in Goa, with capped / uncapped and overseas / Indian
+            filters at their official reserve prices. Players sold through Set 5 are already in their new squads and
+            removed from this list. Sell anyone to a franchise and he joins that squad&apos;s XI builder.
           </p>
           <div className='mt-5 flex flex-wrap gap-2 text-sm'>
             <span className='plate px-3 py-2' style={{ fontFamily: "var(--font-cond)", color: "#ff8a8a" }}>

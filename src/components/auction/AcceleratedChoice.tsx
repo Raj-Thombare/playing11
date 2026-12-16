@@ -70,7 +70,7 @@ export function AcceleratedChoice({
           Choose the accelerated round
         </h2>
         <p className="mt-2 max-w-2xl text-sm text-white/60">
-          Lots 88–282 remain. Fast mode only calls players a CPU team would open on, plus anyone you starred. Full
+          Lots 88–270 remain. Fast mode only calls players a CPU team would open on, plus anyone you starred. Full
           mode calls every remaining player.
         </p>
       </div>
@@ -144,7 +144,7 @@ export function AcceleratedChoice({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search lots 88–282…"
+          placeholder="Search lots 88–270…"
           aria-label="Search accelerated lots to star"
           className="mt-2 w-full rounded-lg border border-white/12 bg-black/30 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-amber-300/50 focus:outline-none"
         />

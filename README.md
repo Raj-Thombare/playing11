@@ -35,9 +35,10 @@ npx next start -p 3100   # port 3000 is often taken by another app
 - **Trades & Captains tab** — only the confirmed **2027-window** trades (after the 2026 IPL season):
   Hardik↔Arshdeep Nov 11 2026, Pant↔Kuldeep Jun 23 2026, Natarajan↔Ansari Oct 14 2026, CSK↔SRH four-player Nov 5 2026 —
   plus captaincy status for all 10 teams. Earlier windows (e.g. Samson↔Jadeja, 2025) are roster history, not listed trades.
-- **IPL 2027 Auction Room** (`/auction`) — pick a franchise, start from its real post-retention purse and squad, and
-  bid against nine CPU teams across the **282-player, 39-set** official auction list. Main round lots 1–87, then
-  accelerated Fast/Full modes, then an unsold-player final round. Skip/jump/finish controls, animated bids and a
+- **IPL 2027 Auction Room** (`/auction`) — pick a franchise, start from its real current purse and squad (sales
+  through Set 5 applied), and bid against nine CPU teams across the **270-player remaining auction pool** (the
+  official 282-player, 39-set list minus the 12 sold through Set 5). Main round lots 1–87, then accelerated
+  Fast/Full modes, then an unsold-player final round. Skip/jump/finish controls, animated bids and a
   going-once/twice hammer; results add badges, a 1080×1350 share card and a one-click handoff into the XI builder.
 - XIs auto-save per team in `localStorage` as a **sparse slot array** (`iplxi:sel:{team}` = 11 entries with `null`s for
   empty slots, so a single pick can live in slot 7) plus `iplxi:cap:{team}` for the captain.
@@ -76,9 +77,10 @@ npm run build:auction  # rebuild src/data/auction2027.json from PLAYERS
   **Build Playing XI**, which writes auction buys into `iplxi:auction:v1` (crore prices, overseas charge capped) and
   opens `/team/[teamId]`.
 - **Data provenance** — `src/data/auction2027.json` is generated from `PLAYERS.filter(p => p.onAuctionList)`: official
-  set order, base prices, roles, countries and capped flags. Within a set the order is base price descending then
-  name (official intra-set order is not in the source). Ratings are 1–100 estimates: 42 come from IPL career stats;
-  240 are flagged `ratingSource: "placeholder"` and derived from base price and role scarcity. Replace a placeholder
+  set order, base prices, roles, countries and capped flags for the 270 remaining lots (12 sold through Set 5 are off
+  the auction list and on their new squads). Within a set the order is base price descending then name (official
+  intra-set order is not in the source). Ratings are 1–100 estimates: 33 come from IPL career stats; 237 are flagged
+  `ratingSource: "placeholder"` and derived from base price and role scarcity. Replace a placeholder
   by editing `rating` and setting `ratingSource: "manual"` in the JSON, or by adding the player's career stats to
   `src/data/players.ts` and re-running `npm run build:auction`.
 - **Labels** — the in-game About panel groups facts as **Official** (purse, squad/overseas limits, player list, sets,
@@ -92,7 +94,7 @@ npm run build:auction  # rebuild src/data/auction2027.json from PLAYERS
 | --- | --- |
 | `retained` | contract carried into 2027 |
 | `trade-in` | arrived via a confirmed trade (fee = trade fee) |
-| `auction` | signed at the Dec 2025 mini auction |
+| `auction` | signed at the 16 Dec 2026 mini auction (sales removed from the auction pool) |
 | `replacement` | 2026 mid-season replacement cover |
 | `injured` | **mid-2027 injury** — contract held, blocked from the XI (nobody currently: all 15 who missed IPL 2026 recovered and are pickable) |
 | `released` | cut before the deadline — 100% fee returns to the purse |

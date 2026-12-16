@@ -83,8 +83,14 @@ async function main(): Promise<void> {
   console.log(
     `${auction.length} auction-list players · ${sets.size} sets · ${dbPlayers.length} players total`
   );
-  if (auction.length !== 282 || sets.size !== 39) {
-    console.log("FAIL  auction list must be 282 players across 39 sets");
+  if (auction.length !== 270 || sets.size !== 38) {
+    console.log("FAIL  auction list must be 270 remaining players across 38 open sets (39 official)");
+    ok = false;
+  }
+
+  const sold = dbPlayers.filter((p) => p.status === "auction");
+  if (sold.length !== 12 || sold.some((p) => p.onAuctionList)) {
+    console.log("FAIL  sold players must be on squads and off the auction list");
     ok = false;
   }
 

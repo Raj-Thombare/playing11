@@ -4,7 +4,7 @@ import type { AuctionState, Phase } from "@/lib/auctionGame/types";
 
 const ROUND_STEPS: { key: "main" | "accelerated" | "final"; label: string }[] = [
   { key: "main", label: "Main · 1–87" },
-  { key: "accelerated", label: "Accelerated · 88–282" },
+  { key: "accelerated", label: "Accelerated · 88–270" },
   { key: "final", label: "Final recalls" },
 ];
 

@@ -181,7 +181,18 @@ function findMentions(lower: string, surnames: SurnameIndex): Mention[] {
         if (hits.length === 1) player = hits[0];
         // shared surname with no discriminator → skip the mention entirely
       }
-      if (player) out.push({ player, start: m.index, end: m.index + m[0].length });
+      if (player) {
+        // "Shubman Gill’s friend traded to PBKS" is about the friend, not Gill
+        const after = lower.slice(m.index + m[0].length, m.index + m[0].length + 40);
+        if (
+          /^(?:'s|’s)\s+(?:friend|father|mother|brother|sister|wife|husband|son|daughter|coach|mentor|manager|agent|teammate|relative|cousin|uncle|aunt)\b/.test(
+            after
+          )
+        ) {
+          continue;
+        }
+        out.push({ player, start: m.index, end: m.index + m[0].length });
+      }
     }
   }
   return out.sort((a, b) => a.start - b.start);

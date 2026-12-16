@@ -497,14 +497,34 @@ test("final round completes when there are no nominations", () => {
   assert.equal(s.phase, "complete");
 });
 
-test("the real data file has 282 lots in 39 sets with marked rating sources", () => {
-  assert.equal(DATA.lots.length, 282);
-  assert.equal(new Set(DATA.lots.map((l) => l.set)).size, 39);
-  assert.equal(DATA.lots.filter((l) => l.ratingSource === "placeholder").length, 240);
-  assert.equal(DATA.lots.filter((l) => l.ratingSource === "stats").length, 42);
+test("the real data file has 270 remaining lots across 39 official sets with marked rating sources", () => {
+  assert.equal(DATA.lots.length, 270);
+  assert.equal(DATA.meta.totalLots, 270);
+  assert.equal(DATA.meta.totalSets, 39);
+  assert.equal(new Set(DATA.lots.map((l) => l.set)).size, 38);
+  assert.equal(DATA.lots.filter((l) => l.set === 4).length, 0);
+  assert.equal(DATA.lots.filter((l) => l.ratingSource === "placeholder").length, 237);
+  assert.equal(DATA.lots.filter((l) => l.ratingSource === "stats").length, 33);
   assert.equal(Math.max(...DATA.lots.map((l) => l.basePrice)), 200);
   assert.equal(DATA.lots[0].lot, 1);
-  assert.equal(DATA.lots[281].lot, 282);
+  assert.equal(DATA.lots[269].lot, 270);
+  const soldThroughSet5 = [
+    "Deepak Chahar",
+    "Trent Boult",
+    "Akash Deep",
+    "Matheesha Pathirana",
+    "Shimron Hetmyer",
+    "Tushar Deshpande",
+    "Jaydev Unadkat",
+    "Avesh Khan",
+    "Anrich Nortje",
+    "Ben Stokes",
+    "Nathan Smith",
+    "Shai Hope",
+  ];
+  for (const name of soldThroughSet5) {
+    assert.equal(DATA.lots.some((l) => l.name === name), false, name + " should be off the auction list");
+  }
   const phases: Phase[] = ["main", "accelerated-choice", "accelerated", "final-choice", "final", "complete"];
   assert.equal(new Set(phases).size, 6);
   assert.equal(MAIN_ROUND_LAST_LOT, 87);
