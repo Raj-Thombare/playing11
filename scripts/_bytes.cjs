@@ -1,0 +1,11 @@
+﻿const fs = require("fs");
+const s = fs.readFileSync("src/data/tradeOverrides.ts", "utf8");
+console.log("OVERRIDES:", JSON.stringify(s));
+const t = fs.readFileSync("src/data/teams.ts", "utf8");
+const i = t.indexOf("statusLine:", t.indexOf('id: "MI"'));
+console.log("MI STATUS:", JSON.stringify(t.slice(i, i + 300)));
+const p = fs.readFileSync("src/data/players.ts", "utf8");
+const j = p.indexOf('P("Deepak Chahar"');
+console.log("CHAHAR:", JSON.stringify(p.slice(j, j + 260)));
+const k = p.indexOf('Shubman Gill');
+console.log("GILL:", JSON.stringify(p.slice(k - 10, k + 200)));
