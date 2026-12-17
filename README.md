@@ -1,6 +1,6 @@
 # IPL Team & XI Builder — 2027 Season Console
 
-A Next.js app for building every IPL franchise's **Playing XI** under official playing conditions, with an **AI auto-pick engine** driven by career IPL records, a **broadcast-TV XI reveal**, and squad/trade/retention/captaincy data verified as of **17 Nov 2026** (retention deadline day).
+A Next.js app for building every IPL franchise's **Playing XI** under official playing conditions, with an **AI auto-pick engine** driven by career IPL records, a **broadcast-TV XI reveal**, and squad/trade/retention/captaincy data updated through the completed **16 Dec 2026 TATA IPL 2027 auction**.
 
 ## Quick start
 
@@ -35,9 +35,10 @@ npx next start -p 3100   # port 3000 is often taken by another app
 - **Trades & Captains tab** — only the confirmed **2027-window** trades (after the 2026 IPL season):
   Hardik↔Arshdeep Nov 11 2026, Pant↔Kuldeep Jun 23 2026, Natarajan↔Ansari Oct 14 2026, CSK↔SRH four-player Nov 5 2026 —
   plus captaincy status for all 10 teams. Earlier windows (e.g. Samson↔Jadeja, 2025) are roster history, not listed trades.
-- **IPL 2027 Auction Room** (`/auction`) — pick a franchise, start from its real current purse and squad (sales
-  through Set 5 applied), and bid against nine CPU teams across the **270-player remaining auction pool** (the
-  official 282-player, 39-set list minus the 12 sold through Set 5). Main round lots 1–87, then accelerated
+- **IPL 2027 Auction Room** (`/auction`) — pick a franchise and start from its retention-deadline purse and
+  squad (the completed 16 Dec 2026 auction is rewound), then bid against nine CPU teams across the
+  **215 unsold players** left from the official 39-set auction list (the 68 sold players are already on their
+  final squads). Main round lots 1–87, then accelerated
   Fast/Full modes, then an unsold-player final round. Skip/jump/finish controls, animated bids and a
   going-once/twice hammer; results add badges, a 1080×1350 share card and a one-click handoff into the XI builder.
 - XIs auto-save per team in `localStorage` as a **sparse slot array** (`iplxi:sel:{team}` = 11 entries with `null`s for
@@ -58,9 +59,10 @@ npm run build:auction  # rebuild src/data/auction2027.json from PLAYERS
 
 - **Routes** — `/auction` chooses a franchise; `/auction/[teamId]` is the room. Progress saves under
   `iplxi:auctiongame:v1`; the existing manual auction board keeps its separate `iplxi:auction:v1` picks.
-- **Real starting point** — purse = `(130 − team.payroll) × 100`, retained squad = contracted players (`retained`,
-  `trade-in`, `auction`, `replacement`, `injured`), matching the rest of the app. Ten franchises, 25-player and
-  8-overseas squad caps.
+- **Rewound starting point** — the 16 Dec 2026 auction is complete, so the room rewinds each franchise to its
+  retention-deadline state: purse = `130 − (final payroll − winning bids at the auction)`, squad = contracted
+  players excluding status `auction` (`retained`, `trade-in`, `replacement`, `injured`). Ten franchises, 25-player
+  and 8-overseas squad caps.
 - **Bidding** — first bid is the base price; later steps are ₹5 L below ₹1 Cr, ₹10 L from ₹1–2 Cr and ₹20 L above
   ₹2 Cr. Every bid keeps ₹30 L for each slot still needed to reach an 18-player squad. No self-outbidding.
   Overseas players are charged to the purse at most ₹18 Cr, even if the winning nominal bid is higher.
@@ -77,10 +79,11 @@ npm run build:auction  # rebuild src/data/auction2027.json from PLAYERS
   **Build Playing XI**, which writes auction buys into `iplxi:auction:v1` (crore prices, overseas charge capped) and
   opens `/team/[teamId]`.
 - **Data provenance** — `src/data/auction2027.json` is generated from `PLAYERS.filter(p => p.onAuctionList)`: official
-  set order, base prices, roles, countries and capped flags for the 270 remaining lots (12 sold through Set 5 are off
-  the auction list and on their new squads). Within a set the order is base price descending then name (official
-  intra-set order is not in the source). Ratings are 1–100 estimates: 33 come from IPL career stats; 237 are flagged
-  `ratingSource: "placeholder"` and derived from base price and role scarcity. Replace a placeholder
+  set order, base prices, roles, countries and capped flags for the 215 unsold lots (the 68 players sold at the
+  16 Dec 2026 auction are off the auction list and on their new squads). Within a set the order is base price
+  descending then name (official intra-set order is not in the source). Ratings are 1–100 estimates: 21 come from
+  IPL career stats; 194 are flagged `ratingSource: "placeholder"` and derived from base price and role scarcity.
+  Replace a placeholder
   by editing `rating` and setting `ratingSource: "manual"` in the JSON, or by adding the player's career stats to
   `src/data/players.ts` and re-running `npm run build:auction`.
 - **Labels** — the in-game About panel groups facts as **Official** (purse, squad/overseas limits, player list, sets,
@@ -94,10 +97,10 @@ npm run build:auction  # rebuild src/data/auction2027.json from PLAYERS
 | --- | --- |
 | `retained` | contract carried into 2027 |
 | `trade-in` | arrived via a confirmed trade (fee = trade fee) |
-| `auction` | signed at the 16 Dec 2026 mini auction (sales removed from the auction pool) |
+| `auction` | signed at the completed 16 Dec 2026 auction (on the final squad; off the unsold pool) |
 | `replacement` | 2026 mid-season replacement cover |
 | `injured` | **mid-2027 injury** — contract held, blocked from the XI (nobody currently: all 15 who missed IPL 2026 recovered and are pickable) |
-| `released` | cut before the deadline — 100% fee returns to the purse |
+| `released` | cut before the deadline — 100% fee returns to the purse (or went unsold at the auction) |
 | `retired` | retired from IPL cricket (e.g. Rahane) — excluded from squad counts |
 
 ### Keeping data current (trades / releases / injuries)
@@ -106,7 +109,7 @@ All players live in `src/data/players.ts` using the `P(name, team, role, country
 
 - **Mark a player released** (e.g. a replacement is cut before 17 Nov): change his status to `"released"` and add a note —
   he automatically leaves the XI pool and the AI engine, disappears from squad counts, and appears in the team's
-  "Released — free agents in the Goa pool" section.
+  "Released — still without a franchise after the 16 Dec 2026 auction" section.
 - **Mark a player injured**: set `status: "injured"` and a note. He stays on the roster (contract held), shows the
   🩹 INJURED badge, and can't be picked manually or by the AI. Injuries from a *finished* season should be cleared
   instead — flip the status back to `"retained"` and reword the note (2026 injuries were cleared for 2027).
@@ -211,7 +214,10 @@ broadcast reveal):
 
 ## Sources
 
-Squads fact-checked 14 Nov 2026 from public IPL 2026 squad listings (247 players) with the four confirmed 2027-window trades
+Squads fact-checked 14 Nov 2026 from public IPL 2026 squad listings (247 players) with the confirmed 2027-window trades
 (Hardik↔Arshdeep, Pant↔Kuldeep, Natarajan↔Ansari, CSK↔SRH), the July 2026 Rahane retirement, the 2026 injury list
-(recovered — all 15 injured cores restored as fully fit for 2027), and captaincy reporting applied. Earlier trade windows
-(Samson↔Jadeja 2025, Buttler 2024) are roster history only. Unofficial fan project — not affiliated with the BCCI, IPL or any franchise.
+(recovered — all 15 injured cores restored as fully fit for 2027), and captaincy reporting applied. The completed
+16 Dec 2026 TATA IPL 2027 auction in Goa (68 players sold for ₹223.25 Cr) was applied from the official iplt20.com
+results: all ten final squads, payrolls, overseas counts, purse balances and status lines updated. Earlier trade
+windows (Samson↔Jadeja 2025, Buttler 2024) are roster history only. Unofficial fan project — not affiliated with the
+BCCI, IPL or any franchise.

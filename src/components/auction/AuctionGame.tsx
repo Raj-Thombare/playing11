@@ -505,7 +505,7 @@ export function AuctionGame({
                 Opening the auction room…
               </div>
               <p className='mt-2 text-sm text-white/45'>
-                Loading your saved game and the 270-lot list.
+                Loading your saved game and the {AUCTION_LOTS.length}-lot list.
               </p>
             </div>
           </div>

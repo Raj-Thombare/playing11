@@ -7,7 +7,7 @@ import type { Role, TeamId } from "@/data/teams";
  * rupees or crore floats in the engine or in localStorage.
  * ==================================================================== */
 
-export const AUCTION_GAME_VERSION = 1;
+export const AUCTION_GAME_VERSION = 2;
 export const LAKHS_PER_CRORE = 100;
 
 /** ₹130 crore for the whole squad. */

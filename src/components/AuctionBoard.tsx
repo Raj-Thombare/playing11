@@ -45,9 +45,12 @@ export function AuctionBoard({ pool, teams }: { pool: Player[]; teams: Team[] })
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setPicks(readAuction());
+    const poolIds = new Set(pool.map((p) => p.id));
+    const stored = readAuction();
+    // Drop any stale what-if picks for players who were sold at the real auction.
+    setPicks(Object.fromEntries(Object.entries(stored).filter(([id]) => poolIds.has(id))));
     setReady(true);
-  }, []);
+  }, [pool]);
   useEffect(() => {
     if (ready) writeAuction(picks);
   }, [picks, ready]);
@@ -144,7 +147,7 @@ export function AuctionBoard({ pool, teams }: { pool: Player[]; teams: Team[] })
     <div className="mt-5 space-y-5">
       {/* franchise purse board */}
       <div className="plate p-3">
-        <div className="plate-head mb-2 text-sm text-white/75">Auction room · franchise purses</div>
+        <div className="plate-head mb-2 text-sm text-white/75">What-if auction · pre-auction purses</div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
           {teamSummary.map(({ team, bought, spent, left, overseas, slots }) => (
             <div
@@ -170,8 +173,9 @@ export function AuctionBoard({ pool, teams }: { pool: Player[]; teams: Team[] })
           ))}
         </div>
         <p className="mt-2 text-[11px] text-white/40">
-          Purses start from retained-contract payroll and update as you sell. Sold players appear in that franchise&apos;s
-          XI builder pool — this is a local what-if auction over the official player list, not official IPL data.
+          Purses start from each franchise&apos;s retention-deadline payroll and update as you sell. Your picks appear
+          in that franchise&apos;s XI builder pool — this is a local what-if auction over the {pool.length} unsold
+          players from the official list, not official IPL data.
         </p>
       </div>
 

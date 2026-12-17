@@ -1,10 +1,11 @@
 "use client";
 
 import type { AuctionState, Phase } from "@/lib/auctionGame/types";
+import { AUCTION_DATA } from "@/lib/auctionGame/data";
 
 const ROUND_STEPS: { key: "main" | "accelerated" | "final"; label: string }[] = [
   { key: "main", label: "Main · 1–87" },
-  { key: "accelerated", label: "Accelerated · 88–270" },
+  { key: "accelerated", label: `Accelerated · 88–${AUCTION_DATA.meta.totalLots}` },
   { key: "final", label: "Final recalls" },
 ];
 

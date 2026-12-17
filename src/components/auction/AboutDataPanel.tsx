@@ -26,12 +26,12 @@ const GROUPS: { key: string; title: string; tone: string; facts: Fact[] }[] = [
       { label: "Purse", value: `₹${PURSE} Cr per franchise` },
       { label: "Squad limit", value: `${MAX_SQUAD} players` },
       { label: "Overseas limit", value: `${MAX_OVERSEAS} players` },
-      { label: "Player list", value: `${AUCTION_DATA.meta.totalLots} remaining players (282 official; sold through Set 5 removed)` },
+      { label: "Player list", value: `${AUCTION_DATA.meta.totalLots} unsold players (68 sold at the 16 Dec 2026 auction removed)` },
       { label: "Sets", value: `${AUCTION_DATA.meta.totalSets} official sets` },
       { label: "Base prices", value: "Official reserve prices, ₹30 L – ₹2 Cr" },
       { label: "Auction date", value: "16 Dec 2026" },
       { label: "Franchises", value: "10 teams" },
-      { label: "Squads dated", value: "17 Nov 2026 retentions + Set 1–5 sales (16 Dec 2026)" },
+      { label: "Squads dated", value: "16 Dec 2026 auction complete (68 players sold, ₹223.25 Cr)" },
     ],
   },
   {
@@ -62,6 +62,7 @@ const GROUPS: { key: string; title: string; tone: string; facts: Fact[] }[] = [
     facts: [
       { label: "Fast mode", value: "Calls only CPU-wanted or user-starred players" },
       { label: "CPU teams", value: "9 computer bidders plus you" },
+      { label: "Starting point", value: "Retention-deadline purse and squad — 16 Dec 2026 auction buys rewound" },
       {
         label: "List order inside a set",
         value: "Base price descending, then name — official intra-set order is not available",

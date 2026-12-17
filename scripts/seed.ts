@@ -1,6 +1,6 @@
 /**
  * Load the app's reference data into Neon: teams, players (squads + the
- * 270-player remaining auction pool), trades and season context — the source of truth
+ * 215-player unsold auction pool), trades and season context — the source of truth
  * for every page from now on.
  *
  *   npx tsx scripts/migrate.ts   (schema)

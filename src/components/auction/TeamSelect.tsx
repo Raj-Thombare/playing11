@@ -53,7 +53,7 @@ export function TeamSelect({
         <div className="mt-5 flex flex-wrap items-center gap-2.5">
           <MetaChip tone="accent">
             <span className="h-1.5 w-1.5 rounded-full bg-[#f6cc1b] shadow-[0_0_8px_rgba(246,204,27,.8)]" />
-            Auction room · {auctionDate}
+            Auction replay room · {auctionDate}
           </MetaChip>
           <MetaChip>💰 ₹130 Cr purse</MetaChip>
           <MetaChip>👥 25-player squad · ✈ 8 overseas</MetaChip>
@@ -94,7 +94,7 @@ export function TeamSelect({
             Choose your franchise
           </h1>
           <span className="text-[11px] uppercase tracking-widest text-white/35" style={{ fontFamily: "var(--font-cond)" }}>
-            Purse after retentions · squad counts include injured contracts
+            Retention-deadline purse · pre-auction squad counts include injured contracts
           </span>
         </div>
 
@@ -218,6 +218,7 @@ export function TeamSelect({
             <div className="plate-head text-sm text-white/80">How the room works</div>
             <ul className="mt-2 space-y-1.5 text-sm text-white/55">
               <li>• Every lot starts at its official base price. Bid in ₹5 L / ₹10 L / ₹20 L steps.</li>
+              <li>• Starts from each franchise&apos;s retention-deadline purse and squad; the 215 lots are the players left unsold at the real 16 Dec 2026 auction.</li>
               <li>• CPU teams set a hidden maximum before each lot and bid one step at a time.</li>
               <li>• A team cannot bid against itself, and must keep ₹30 L for every slot needed to reach 18.</li>
               <li>• Squads cap at 25; overseas players cap at 8 per squad and ₹18 Cr on pay.</li>

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Auction Room — IPL 2027 | IPL XI Builder",
   description:
-    "Bid against nine CPU teams for the 270-player remaining TATA IPL 2027 auction list. Purse, squad, overseas and reserve rules enforced live.",
+    "Bid against nine CPU teams across the 215 unsold players from the TATA IPL 2027 auction list. Purse, squad, overseas and reserve rules enforced live.",
 };
 
 export default async function AuctionTeamPage({

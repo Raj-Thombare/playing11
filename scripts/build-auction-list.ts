@@ -1,11 +1,12 @@
 /**
  * Build `src/data/auction2027.json` from the app's existing player data.
  *
- * The official BCCI list gave 282 names across 39 official sets. Sold players
- * through Set 5 (12) already sit on squads with onAuctionList cleared, leaving
- * 270 lots in the auction pool. The list gives us names, set numbers/codes,
- * countries, roles, capped flags and reserve prices. It does not give us a lot
- * number, an official order *inside* a set, or a 1-100 rating. Those are
+ * The official BCCI list gave 282 names across 39 official sets. The 16 Dec
+ * 2026 auction is complete: 68 players were sold (official TATA IPL results)
+ * and already sit on squads with onAuctionList cleared, leaving 215 unsold
+ * lots in the pool. The list gives us names, set numbers/codes, countries,
+ * roles, capped flags and reserve prices. It does not give us a lot number,
+ * an official order *inside* a set, or a 1-100 rating. Those are
  * game-defined fields:
  *   - lot order: official set order, then base price descending, then name
  *   - rating: estimated from IPL career stats where available; otherwise a
@@ -71,9 +72,9 @@ function placeholderRating(baseLakhs: number, role: Role): number {
 }
 
 const list = PLAYERS.filter((p) => p.onAuctionList);
-if (list.length !== 270) {
+if (list.length !== 215) {
   throw new Error(
-    `Expected 270 auction-list players (282 official minus 12 sold through Set 5), found ${list.length}`
+    `Expected 215 unsold auction-list players (282 official list minus sold lots at the 16 Dec 2026 auction), found ${list.length}`
   );
 }
 
@@ -117,7 +118,7 @@ const lots = ordered.map((p, i) => {
 const payload = {
   meta: {
     title: "TATA IPL 2027 Auction List — game data",
-    source: "src/data/players.ts (onAuctionList records; sold lots through Set 5 removed)",
+    source: "src/data/players.ts (onAuctionList records; 68 players sold at the 16 Dec 2026 auction removed)",
     officialListDate: "2026-12-03",
     auctionDate: "2026-12-16",
     totalLots: lots.length,

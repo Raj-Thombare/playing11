@@ -619,13 +619,21 @@ export function TeamWorkspace({
         .filter(([, pick]) => pick?.team === team.id)
         .map(([id, pick]) => {
           const p = players.find((x) => x.id === id);
-          return p ? auctionPlayer(p, pick) : null;
+          // Real 16 Dec 2026 auction signings are already on their final squad;
+          // ignore any stale what-if pick from before the auction completed.
+          if (!p || p.status === "auction") return null;
+          return auctionPlayer(p, pick);
         })
         .filter((p): p is Player => !!p)
     );
   }, [team.id, players]);
 
-  const allSquad = useMemo(() => [...squad, ...auctionPicks], [squad, auctionPicks]);
+  const allSquad = useMemo(() => {
+    // Real 16 Dec 2026 auction buys are already in `squad`; skip stale local
+    // what-if picks for the same player so nobody is counted twice.
+    const ids = new Set(squad.map((p) => p.id));
+    return [...squad, ...auctionPicks.filter((p) => !ids.has(p.id))];
+  }, [squad, auctionPicks]);
   const byId = useMemo(() => new Map(allSquad.map((p) => [p.id, p])), [allSquad]);
 
   /* roster splits — all data-derived */
@@ -1339,7 +1347,7 @@ export function TeamWorkspace({
                 fmtPrice(Math.max(0, PURSE - team.payroll)),
                 "of ₹130 Cr (est.)",
               ],
-              ["Deadline", "17 Nov 2026", "retentions & cuts due"],
+              ["Auction", "16 Dec 2026", "Goa · complete"],
             ].map(([k, v, sub], i) => (
               <div key={i} className='plate p-3'>
                 <div className='text-[10px] uppercase tracking-widest text-white/45'>
@@ -1357,15 +1365,15 @@ export function TeamWorkspace({
 
           <div className='plate p-4'>
             <div className='plate-head text-sm text-white/80'>
-              Mini-auction retention rules
+              Retention rules (17 Nov 2026)
             </div>
             <p className='mt-1 text-sm text-white/60'>
               Unlimited retentions inside the ₹130 Cr purse — exact contract
               fees (or trade fees) are deducted, no ₹18/14/11 Cr slabs and no
-              RTM cards. Squad cap 25, overseas cap 8. Released contracts return
-              100% of fee to the purse for the 16 Dec 2026 Goa mini auction.
-              Retention &amp; release lists due{" "}
-              <b className='text-white/80'>17 Nov 2026</b>; registration closes
+              RTM cards. Squad cap 25, overseas cap 8. Released contracts returned
+              100% of fee to the purse for the 16 Dec 2026 Goa auction.
+              Retention &amp; release lists were due{" "}
+              <b className='text-white/80'>17 Nov 2026</b>; registration closed
               23 Nov; pruned list 3 Dec.
             </p>
           </div>
@@ -1415,10 +1423,10 @@ export function TeamWorkspace({
           {releasedList.length > 0 && (
             <div className='plate p-4'>
               <div className='plate-head text-sm text-white/80'>
-                Released — free agents in the Goa pool (16 Dec 2026)
+                Released — still without a franchise after the 16 Dec 2026 auction
               </div>
               <p className='mt-1 text-xs text-white/45'>
-                100% of each released fee returns to the ₹130 Cr purse.
+                100% of each released fee returned to the ₹130 Cr purse.
               </p>
               <div className='mt-3 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3'>
                 {releasedList.map((p) => (
@@ -1582,12 +1590,12 @@ export function TeamWorkspace({
                   color: "#8fd694",
                   borderColor: "rgba(143,214,148,.4)",
                 }}>
-                Freed: {fmtPrice(freedTotal)} → Goa purse
+                Freed: {fmtPrice(freedTotal)} → auction purse
               </div>
             </div>
             <p className='mt-1 text-xs text-white/45'>
-              Tick contracts the franchise may cut by the 17 Nov deadline — 100%
-              of each fee returns to the ₹130 Cr purse.
+              What-if: tick contracts the franchise could have cut by the 17 Nov
+              deadline — 100% of each fee returns to the ₹130 Cr purse.
             </p>
             <div className='mt-3 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3'>
               {watched.map((p) => (
@@ -1657,7 +1665,7 @@ export function TeamWorkspace({
                   Trades closed for retentions: 17 Nov
                 </span>
                 <span className='chip' style={{ color: "#9cc3ff" }}>
-                  Mini auction: 16 Dec 2026 · Goa
+                  Auction: 16 Dec 2026 · Goa · complete
                 </span>
               </div>
             </div>

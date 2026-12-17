@@ -107,7 +107,7 @@ export function SquadPanel({
         <summary
           className="flex cursor-pointer items-center justify-between px-2.5 py-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/50"
           style={{ fontFamily: "var(--font-cond)" }}>
-          <span>Retained squad · {retained.length}</span>
+          <span>Pre-auction squad · {retained.length}</span>
           <span className="text-white/30">view</span>
         </summary>
         <div className="max-h-56 space-y-1 overflow-auto border-t border-white/10 p-2">
@@ -123,7 +123,7 @@ export function SquadPanel({
       </details>
 
       <p className="mt-2 text-[10px] leading-relaxed text-white/30">
-        Squad size includes retained players (injured contracts count). Overseas max is 8 for the whole squad.
+        Squad size includes retention-deadline players (injured contracts count). Overseas max is 8 for the whole squad.
       </p>
     </section>
   );

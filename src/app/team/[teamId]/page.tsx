@@ -27,7 +27,7 @@ export default async function TeamPage({ params }: { params: Promise<{ teamId: s
         <SiteHeader auctionCount={players.filter((p) => p.onAuctionList).length} />
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="chip" style={{ color: "#ffc75a" }}>
-            Squads: 17 Nov 2026 · Auction list: 3 Dec 2026
+            Squads: 16 Dec 2026 auction complete · Unsold list: 3 Dec 2026
           </span>
         </div>
         <div className="mt-4">

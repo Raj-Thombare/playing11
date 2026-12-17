@@ -32,7 +32,7 @@ export function SiteHeader({ auctionCount }: { auctionCount?: number }) {
           <Link
             href='/released'
             className='inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm font-medium text-white/80 transition-colors hover:border-white/20 hover:bg-white/[0.06] hover:text-white'>
-            Released players
+            Unsold players
             {typeof auctionCount === "number" && (
               <span
                 className='rounded-md bg-black/60 px-1.5 py-0.5 text-[11px] font-bold leading-none'

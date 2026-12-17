@@ -33,7 +33,7 @@ export interface Player {
   role: Role;
   country: string;
   overseas: boolean;
-  price: number; // crore — for auction-list players this is the reserve price
+  price: number; // crore — winning bid for auction signings, reserve for unsold list players
   status: Status;
   note?: string;
   releaseWatch?: string;
@@ -100,7 +100,7 @@ export interface Team {
   coach: string;
   payroll: number;       // crore — known contracted payroll for 2027
   purse: 130;
-  rosterSize: number;    // current roster (post-trades)
+  rosterSize: number;    // current roster (after the 16 Dec 2026 auction)
   overseasCount: number;
   statusLine: string;
 }
@@ -116,8 +116,8 @@ export const TEAMS: Team[] = [
     captain: "Rohit Sharma", captainSince: "2027",
     captainNote: "Rohit Sharma reappointed captain for IPL 2027 on Nov 27, 2026 — his first stint since 2023, taking over from Hardik Pandya (traded to PBKS).",
     coach: "Kieron Pollard",
-    payroll: 127.75, purse: 130, rosterSize: 17, overseasCount: 7,
-    statusLine: "Through Set 5 of the Goa auction: bought Matheesha Pathirana (₹28 Cr). Retained 16 incl. Arshdeep (T); released Boult, Chahar & Markande. ₹2.25 Cr left.",
+    payroll: 129.85, purse: 130, rosterSize: 24, overseasCount: 7,
+    statusLine: "Auction complete in Goa: bought Matheesha Pathirana (₹28 Cr) in a ₹30.10 Cr spree. Final squad 24 (7 overseas); ₹0.15 Cr left.",
   },
   {
     id: "CSK", name: "Chennai Super Kings", nameHi: "चेन्नई सुपर किंग्स", short: "CSK", city: "Chennai", venue: "M. A. Chidambaram Stadium",
@@ -126,8 +126,8 @@ export const TEAMS: Team[] = [
     captain: "Ruturaj Gaikwad", captainSince: "2024",
     captainNote: "Gaikwad retained as captain with Sanju Samson keeping. Dhoni retired from playing and moved into a mentor role (Nov 2026).",
     coach: "Stephen Fleming",
-    payroll: 104.35, purse: 130, rosterSize: 21, overseasCount: 6,
-    statusLine: "Through Set 5 of the Goa auction: bought Tushar Deshpande (₹3.2 Cr), Avesh Khan (₹3.2 Cr) and Nathan Smith (₹2 Cr). Retained 19 incl. Edwards (T); Livingstone retired on 16 Dec (₹6 Cr refunded). ₹25.65 Cr left.",
+    payroll: 110.65, purse: 130, rosterSize: 25, overseasCount: 6,
+    statusLine: "Auction complete in Goa: bought Samant Jakhar (₹5.2 Cr), Avesh Khan & Tushar Deshpande (₹3.2 Cr each) in a ₹14.70 Cr haul. Livingstone retired on 16 Dec (₹6 Cr refunded). Final squad 25 (6 overseas); ₹19.35 Cr left.",
   },
   {
     id: "RCB", name: "Royal Challengers Bengaluru", nameHi: "रॉयल चैलेंजर्स बेंगलुरु", short: "RCB", city: "Bengaluru", venue: "M. Chinnaswamy Stadium",
@@ -136,8 +136,8 @@ export const TEAMS: Team[] = [
     captain: "Rajat Patidar", captainSince: "2025",
     captainNote: "Defending champion captain after lifting back-to-back titles (beat GT by 5 wickets in the 2026 final).",
     coach: "Andy Flower",
-    payroll: 115.85, purse: 130, rosterSize: 20, overseasCount: 7,
-    statusLine: "No purchases through Set 5 of the Goa auction. Retained a league-most 7 overseas among 20; released Gleeson, Swapnil & Mangesh. ₹14.15 Cr left.",
+    payroll: 120.35, purse: 130, rosterSize: 25, overseasCount: 8,
+    statusLine: "Auction complete in Goa: bought Tom Curran (₹2 Cr) and Shahrukh Khan (₹1.6 Cr) among five buys totalling ₹4.50 Cr. Final squad 25 (8 overseas); ₹9.65 Cr left.",
   },
   {
     id: "KKR", name: "Kolkata Knight Riders", nameHi: "कोलकाता नाइट राइडर्स", short: "KKR", city: "Kolkata", venue: "Eden Gardens",
@@ -145,8 +145,8 @@ export const TEAMS: Team[] = [
     titles: 3, titleYears: [2012, 2014, 2024],
     captainNote: "Ajinkya Rahane captained 2026, then retired from IPL cricket in July 2026. New captain to be named.",
     coach: "Chandrakant Pandit",
-    payroll: 102.35, purse: 130, rosterSize: 18, overseasCount: 6,
-    statusLine: "Through Set 5 of the Goa auction: bought Ben Stokes (₹14 Cr). Retained 17; released Akash Deep, Pathirana, Umran, Saini & Rachin. ₹27.65 Cr left.",
+    payroll: 119.75, purse: 130, rosterSize: 25, overseasCount: 8,
+    statusLine: "Auction complete in Goa: bought Ben Stokes (₹14 Cr), Dan Lawrence (₹9 Cr) and Nehal Wadhera (₹6 Cr) in a ₹31.40 Cr haul. Final squad 25 (8 overseas); ₹10.25 Cr left.",
   },
   {
     id: "DC", name: "Delhi Capitals", nameHi: "दिल्ली कैपिटल्स", short: "DC", city: "Delhi", venue: "Arun Jaitley Stadium",
@@ -155,8 +155,8 @@ export const TEAMS: Team[] = [
     captain: "Axar Patel", captainSince: "2025",
     captainNote: "Axar retained as captain. Rishabh Pant returned home via trade but no captaincy change announced.",
     coach: "Hemang Badani",
-    payroll: 91.5, purse: 130, rosterSize: 17, overseasCount: 4,
-    statusLine: "Through Set 5 of the Goa auction: bought Jaydev Unadkat (₹1 Cr). Retained 16 incl. Pant & Ansari (T); released Starc, Rana, Porel & Chameera. ₹38.50 Cr left.",
+    payroll: 127.3, purse: 130, rosterSize: 25, overseasCount: 7,
+    statusLine: "Auction complete in Goa: bought Sonny Baker (₹24 Cr), Paul Walter (₹5.2 Cr) and Mahli Beardman (₹4.4 Cr) in a ₹36.80 Cr haul. Final squad 25 (7 overseas); ₹2.70 Cr left.",
   },
   {
     id: "PBKS", name: "Punjab Kings", nameHi: "पंजाब किंग्स", short: "PBKS", city: "Chandigarh", venue: "Maharaja Yadavindra Singh Stadium, New Chandigarh",
@@ -165,8 +165,8 @@ export const TEAMS: Team[] = [
     captain: "Shreyas Iyer", captainSince: "2025",
     captainNote: "Iyer stays captain. 2025 finalists; 2026 runners-up again under Ricky Ponting.",
     coach: "Ricky Ponting",
-    payroll: 113.8, purse: 130, rosterSize: 20, overseasCount: 6,
-    statusLine: "Through Set 5 of the Goa auction: bought Trent Boult (₹5.2 Cr) and Akash Deep (₹3.2 Cr). Retained 18 after Marco Jansen's retirement (₹7 Cr refunded) and the Gurnoor Brar-Suryansh Shedge swap. ₹16.20 Cr left.",
+    payroll: 118.05, purse: 130, rosterSize: 25, overseasCount: 8,
+    statusLine: "Auction complete in Goa: bought Trent Boult (₹5.2 Cr) and Akash Deep (₹3.2 Cr) among seven buys totalling ₹12.65 Cr. Final squad 25 (8 overseas); ₹11.95 Cr left.",
   },
   {
     id: "RR", name: "Rajasthan Royals", nameHi: "राजस्थान रॉयल्स", short: "RR", city: "Jaipur", venue: "Sawai Mansingh Stadium",
@@ -175,8 +175,8 @@ export const TEAMS: Team[] = [
     captain: "Riyan Parag", captainSince: "2026",
     captainNote: "Parag's first full season as captain in 2026 after Sanju Samson's trade to CSK. Continues into 2027.",
     coach: "Rahul Dravid",
-    payroll: 102.95, purse: 130, rosterSize: 19, overseasCount: 5,
-    statusLine: "No purchases through Set 5 of the Goa auction. Traded in Shami (₹8 Cr) & Siddharth from LSG, sent Sam Curran out; retained 19 — released Deshpande, Milne & Sen. ₹27.05 Cr left.",
+    payroll: 128.65, purse: 130, rosterSize: 25, overseasCount: 8,
+    statusLine: "Auction complete in Goa: bought Nahid Rana (₹15 Cr) and James Coles (₹7.2 Cr) among six buys totalling ₹25.70 Cr. Final squad 25 (8 overseas); ₹1.35 Cr left.",
   },
   {
     id: "SRH", name: "Sunrisers Hyderabad", nameHi: "सनराइजर्स हैदराबाद", short: "SRH", city: "Hyderabad", venue: "Rajiv Gandhi International Stadium",
@@ -185,8 +185,8 @@ export const TEAMS: Team[] = [
     captain: "Pat Cummins", captainSince: "2024",
     captainNote: "Cummins retained as captain; busy trade window rebuilt the pace attack around him.",
     coach: "Daniel Vettori",
-    payroll: 95.65, purse: 130, rosterSize: 20, overseasCount: 7,
-    statusLine: "Through Set 5 of the Goa auction: bought Shai Hope (₹3.8 Cr) and Shimron Hetmyer (₹2 Cr). Traded Harshal Patel to GT (₹4 Cr); retained 18 — released Head, Unadkat & Mendis. ₹34.35 Cr left.",
+    payroll: 119.4, purse: 130, rosterSize: 25, overseasCount: 8,
+    statusLine: "Auction complete in Goa: bought Bailapudi Yeswanth (₹15.25 Cr) and Shai Hope (₹3.8 Cr) among seven buys totalling ₹29.55 Cr. Final squad 25 (8 overseas); ₹10.60 Cr left.",
   },
   {
     id: "GT", name: "Gujarat Titans", nameHi: "गुजरात टाइटन्स", short: "GT", city: "Ahmedabad", venue: "Narendra Modi Stadium",
@@ -195,8 +195,8 @@ export const TEAMS: Team[] = [
     captain: "Shubman Gill", captainSince: "2024",
     captainNote: "Gill continues. GT lost the 2026 final to RCB by five wickets.",
     coach: "Ashish Nehra",
-    payroll: 124.15, purse: 130, rosterSize: 23, overseasCount: 7,
-    statusLine: "Through Set 5 of the Goa auction: bought Anrich Nortje (₹3.2 Cr). Traded in Harshal Patel (₹4 Cr) from SRH and Gurnoor Brar for Suryansh Shedge with PBKS; retained a league-high 22. ₹5.85 Cr left.",
+    payroll: 124.75, purse: 130, rosterSize: 25, overseasCount: 7,
+    statusLine: "Auction complete in Goa: bought Anrich Nortje (₹3.2 Cr) plus two ₹0.3 Cr signings for ₹3.80 Cr. Final squad 25 (7 overseas); ₹5.25 Cr left.",
   },
   {
     id: "LSG", name: "Lucknow Super Giants", nameHi: "लखनऊ सुपर जायंट्स", short: "LSG", city: "Lucknow", venue: "Ekana Cricket Stadium",
@@ -204,8 +204,8 @@ export const TEAMS: Team[] = [
     titles: 0, titleYears: [],
     captainNote: "Pant captained LSG in 2025-26, then was traded to DC. Next captain not yet announced — Pooran the natural pick.",
     coach: "Justin Langer",
-    payroll: 83.15, purse: 130, rosterSize: 18, overseasCount: 4,
-    statusLine: "Through Set 5 of the Goa auction: bought Deepak Chahar (₹4 Cr). Sent Shami & Siddharth to RR, brought in Sam Curran (₹2.4 Cr); Mitchell Marsh retired before the auction (₹3.4 Cr refunded), released Avesh, Nortje & Hasaranga. ₹46.85 Cr left.",
+    payroll: 113.2, purse: 130, rosterSize: 25, overseasCount: 6,
+    statusLine: "Auction complete in Goa: bought Siddharth Joon (₹19.75 Cr) and Uday Saharan (₹6.4 Cr) among eight buys totalling ₹34.05 Cr. Final squad 25 (6 overseas); ₹16.80 Cr left.",
   },
 ];
 
@@ -275,7 +275,7 @@ const STATIC_TRADES: Trade[] = [
 export const TRADES: Trade[] = [...AUTO_TRADES, ...STATIC_TRADES];
 
 export const SEASON_CONTEXT = {
-  today: "2026-12-16",
+  today: "2026-12-17",
   retentionDeadline: "17 Nov 2026",
   auctionDate: "16 Dec 2026",
   auctionVenue: "Goa",
@@ -283,7 +283,7 @@ export const SEASON_CONTEXT = {
   prunedList: "3 Dec 2026",
   lastChampion: "Royal Challengers Bengaluru (2026, defended 2025 title; beat GT by 5 wkts in final)",
   note:
-    "Auction day 16 Dec 2026 in Goa: sold players through Set 5 added to squads and removed from the released auction pool. Earlier: retentions locked 17 Nov 2026 — 184 players retained (55 overseas), 89 released; unlimited retentions inside the ₹130 Cr purse, exact contract fees deducted, no RTM cards. Squads cap at 25 players, 8 overseas.",
+    "TATA IPL 2027 auction completed in Goa on 16 Dec 2026: 68 players sold for ₹223.25 Cr across ten franchises (21 overseas, 43 uncapped); final squads and purses updated. Earlier: retentions locked 17 Nov 2026 — 184 players retained (55 overseas), 89 released; unlimited retentions inside the ₹130 Cr purse, exact contract fees deducted, no RTM cards. Squads cap at 25 players, 8 overseas.",
 };
 
 export function teamById(id: string): Team | undefined {

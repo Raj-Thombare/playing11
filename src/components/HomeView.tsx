@@ -158,9 +158,9 @@ export function HomeView({
       live: false,
     },
     {
-      label: "Mini auction",
-      value: `${seasonContext.auctionDate} · ${seasonContext.auctionVenue}`,
-      live: true,
+      label: "Auction",
+      value: `${seasonContext.auctionDate} · ${seasonContext.auctionVenue} · complete`,
+      live: false,
     },
   ];
 
@@ -176,12 +176,12 @@ export function HomeView({
         {/* season meta */}
         <div className='mt-5 flex flex-wrap items-center gap-2.5'>
           <MetaChip>2027 season</MetaChip>
-          <MetaChip tone='accent'>
-            <span className='h-1.5 w-1.5 rounded-full bg-[#ff5b5b] shadow-[0_0_8px_rgba(255,91,91,.8)]' />
+          <MetaChip>
             Retention deadline {seasonContext.retentionDeadline}
           </MetaChip>
-          <MetaChip>
-            Mini auction · {seasonContext.auctionVenue} ·{" "}
+          <MetaChip tone='accent'>
+            <span className='h-1.5 w-1.5 rounded-full bg-[#8fd694] shadow-[0_0_8px_rgba(143,214,148,.8)]' />
+            Auction complete · {seasonContext.auctionVenue} ·{" "}
             {seasonContext.auctionDate}
           </MetaChip>
         </div>
@@ -626,7 +626,7 @@ export function HomeView({
                   Purse leaders
                 </div>
                 <span className='text-[9px] uppercase tracking-[0.18em] text-white/30'>
-                  for Goa
+                  after auction
                 </span>
               </div>
               <div className='mt-3 space-y-2.5'>
@@ -703,10 +703,10 @@ export function HomeView({
               </span>
               <div className='min-w-0 flex-1'>
                 <div className='text-sm font-semibold text-white/85'>
-                  Released pool
+                  Unsold pool
                 </div>
                 <div className='text-[10px] uppercase tracking-[0.14em] text-white/35'>
-                  {auctionCount} players up for auction
+                  {auctionCount} players unsold at auction
                 </div>
               </div>
               <ArrowRight className='h-4 w-4 text-[#f6cc1b] transition-transform group-hover:translate-x-0.5' />

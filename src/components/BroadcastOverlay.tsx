@@ -564,7 +564,7 @@ export function BroadcastOverlay({
                     <span>Pant → DC · Kuldeep Yadav → LSG (Jun 23)</span>
                     <span>
                       Retentions locked 17 Nov 2026 · 184 retained, 89 released
-                      · Mini auction: 16 Dec 2026, Goa
+                      · Auction complete 16 Dec 2026, Goa · 68 sold, ₹223.25 Cr
                     </span>
                   </span>
                 ))}

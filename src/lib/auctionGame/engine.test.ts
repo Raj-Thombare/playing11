@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Role, TeamId } from "@/data/teams";
+import { PLAYERS } from "@/data/players";
 import auctionJson from "@/data/auction2027.json";
 import {
   AuctionError,
@@ -497,33 +498,23 @@ test("final round completes when there are no nominations", () => {
   assert.equal(s.phase, "complete");
 });
 
-test("the real data file has 270 remaining lots across 39 official sets with marked rating sources", () => {
-  assert.equal(DATA.lots.length, 270);
-  assert.equal(DATA.meta.totalLots, 270);
+test("the real data file has 215 unsold lots across 39 official sets with marked rating sources", () => {
+  assert.equal(DATA.lots.length, 215);
+  assert.equal(DATA.meta.totalLots, 215);
   assert.equal(DATA.meta.totalSets, 39);
   assert.equal(new Set(DATA.lots.map((l) => l.set)).size, 38);
   assert.equal(DATA.lots.filter((l) => l.set === 4).length, 0);
-  assert.equal(DATA.lots.filter((l) => l.ratingSource === "placeholder").length, 237);
-  assert.equal(DATA.lots.filter((l) => l.ratingSource === "stats").length, 33);
+  assert.equal(DATA.lots.filter((l) => l.ratingSource === "placeholder").length, 194);
+  assert.equal(DATA.lots.filter((l) => l.ratingSource === "stats").length, 21);
   assert.equal(Math.max(...DATA.lots.map((l) => l.basePrice)), 200);
   assert.equal(DATA.lots[0].lot, 1);
-  assert.equal(DATA.lots[269].lot, 270);
-  const soldThroughSet5 = [
-    "Deepak Chahar",
-    "Trent Boult",
-    "Akash Deep",
-    "Matheesha Pathirana",
-    "Shimron Hetmyer",
-    "Tushar Deshpande",
-    "Jaydev Unadkat",
-    "Avesh Khan",
-    "Anrich Nortje",
-    "Ben Stokes",
-    "Nathan Smith",
-    "Shai Hope",
-  ];
-  for (const name of soldThroughSet5) {
-    assert.equal(DATA.lots.some((l) => l.name === name), false, name + " should be off the auction list");
+  assert.equal(DATA.lots[214].lot, 215);
+  const sold = PLAYERS.filter((p) => p.status === "auction");
+  assert.equal(sold.length, 68);
+  const lotIds = new Set(DATA.lots.map((l) => l.playerId));
+  for (const player of sold) {
+    assert.equal(lotIds.has(player.id), false, player.name + " should be off the auction list");
+    assert.equal(player.onAuctionList, undefined, player.name + " should be off the auction list");
   }
   const phases: Phase[] = ["main", "accelerated-choice", "accelerated", "final-choice", "final", "complete"];
   assert.equal(new Set(phases).size, 6);
