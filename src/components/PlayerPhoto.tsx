@@ -55,9 +55,8 @@ export function setPhotoMode(m: PhotoMode): void {
 
 const resolved = new Map<string, string | null>(); // key -> src (null = no photo, use avatar)
 const inflight = new Map<string, Promise<string | null>>();
-// v4: name-matcher upgrade in iplPhotos.ts (nicknames, initials, spelling
-// drift) — invalidates stale "no photo" negatives from the old matcher
-const SS_KEY = "iplxi:photos:v4";
+// v5: older-season photo fallback when the newest asset bucket is a placeholder
+const SS_KEY = "iplxi:photos:v5";
 
 if (typeof window !== "undefined") {
   try {

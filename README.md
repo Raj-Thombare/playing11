@@ -176,7 +176,9 @@ Photos are scraped live from **IPLT20.com** and are official team headshots only
   - `GET /api/photo?name=…&team=MI&prev=PBKS&mode=ipl` → `{ src, source }` JSON (in-memory cache, 12 h)
   - `GET /api/photo?img=player/8903/1854/16096.png` → the image bytes (immutable cache, 7 d)
 - Players without a real headshot get an SVG placeholder from the CDN — those are **rejected** (verdict cached) so the
-  UI falls back to the club-colour avatar instead of a silhouette.
+  UI falls back to the club-colour avatar instead of a silhouette. When IPLT20's newest season asset bucket
+  (e.g. `player/9594/…`) still serves SVG placeholders, the resolver falls back to the player's photo in the previous
+  seasons' buckets (`player/8903/…`, `player/8502/…`) for the same franchise.
 - **Photo modes** (toggle chip in the builder header, per session):
   - 🛡️ **IPL only** (default): official IPL team headshots or nothing — no third-party photos.
   - 🌐 **IPL + Wiki** (opt-in): official first, Wikipedia fallback for players without an official headshot.
@@ -184,7 +186,7 @@ Photos are scraped live from **IPLT20.com** and are official team headshots only
   scraped one.
 
 Anti-flicker design (`src/components/PlayerPhoto.tsx`):
-- resolution cache lives at **module level** (plus `sessionStorage`, `iplxi:photos:v3`), so the same player appearing in
+- resolution cache lives at **module level** (plus `sessionStorage`, `iplxi:photos:v5`), so the same player appearing in
   the pool *and* the XI board reuses one resolution — adding a player to the XI never re-resolves anyone's photo;
 - the club avatar (with the team short-code watermarked at the base) is an **always-present underlay** and the headshot
   fades in on load — no blank frames, no layout shift;

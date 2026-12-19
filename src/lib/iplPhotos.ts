@@ -51,10 +51,38 @@ const FETCH_TIMEOUT = 15_000;
 export interface RosterEntry {
   /** decoded pathname, e.g. "player/8903/1854/16096.png" */
   pathname: string | null;
+  /**
+   * Older-season pathname candidates (same player, earlier asset buckets)
+   * tried in order when `pathname` resolves to an SVG placeholder — the
+   * live BFF's newest bucket can lag behind the CDN.
+   */
+  altPathnames?: string[];
   href?: string;
   role?: string;
   /** display name (rail objects carry playerName; the profiled player comes from og:title) */
   name?: string;
+}
+
+/** every candidate pathname for an entry, primary first */
+function pathnamesOf(e: RosterEntry): string[] {
+  const out: string[] = [];
+  if (e.pathname) out.push(e.pathname);
+  for (const p of e.altPathnames ?? []) {
+    if (p && !out.includes(p)) out.push(p);
+  }
+  return out;
+}
+
+/** merge a newer-season entry's candidates into the existing one */
+function mergeEntry(into: RosterEntry, add: RosterEntry): void {
+  const paths = pathnamesOf(into);
+  for (const p of pathnamesOf(add)) {
+    if (!paths.includes(p)) paths.push(p);
+  }
+  into.pathname = paths[0] ?? null;
+  into.altPathnames = paths.slice(1);
+  into.role ??= add.role;
+  into.href ??= add.href;
 }
 
 interface Roster {
@@ -288,7 +316,9 @@ async function isRealPhoto(pathname: string): Promise<boolean> {
         signal: AbortSignal.timeout(FETCH_TIMEOUT),
       });
       const type = (res.headers.get("content-type") || "").split(";")[0];
-      const real = res.ok && (type === "image/png" || type === "image/jpeg" || type === "image/webp");
+      // SVG = official "no headshot yet" placeholder (new asset buckets ship
+      // it for every player until photos are uploaded)
+      const real = res.ok && type.startsWith("image/") && type !== "image/svg+xml";
       verdictCache.set(pathname, real);
       verdictInflight.delete(pathname);
       return real;
@@ -351,12 +381,26 @@ async function loadRoster(teamId: string): Promise<Roster | null> {
   // 1) BFF team DTO (JSON) — since Dec 2026 the site no longer server-renders
   //    the squad rail (the HTML has zero /players/ links and the SSR payload
   //    ships an empty squad). Current season first, then the last published
-  //    seasons: squads are wiped between seasons and republished at the auction.
-  for (const season of ["", "&season=2026", "&season=2025"]) {
-    const body = await getPage(`https://www.iplt20.com/api/bff/cms/teams/${slug}?tab=squad${season}`);
+  //    seasons: squads are wiped between seasons and republished at the
+  //    auction. Merge all of them because the newest season's asset bucket
+  //    can still be serving SVG placeholders while older buckets (e.g.
+  //    2026's player/8903, 2025's player/8502) hold the real headshots.
+  const seasons = ["", "&season=2026", "&season=2025"];
+  const bodies = await Promise.all(
+    seasons.map((season) => getPage(`https://www.iplt20.com/api/bff/cms/teams/${slug}?tab=squad${season}`))
+  );
+  const merged = new Map<string, RosterEntry>();
+  for (const body of bodies) {
     const entries = body ? entriesFromSquadJson(body) : null;
-    if (entries) return rosterOf(entries);
+    if (!entries) continue;
+    for (const e of entries) {
+      const key = normKey(e.name ?? "");
+      const existing = merged.get(key);
+      if (existing) mergeEntry(existing, e);
+      else merged.set(key, { ...e, altPathnames: e.pathname ? [] : undefined });
+    }
   }
+  if (merged.size > 0) return rosterOf([...merged.values()]);
 
   // 2) legacy markup (pre-Dec 2026): the squad rail rendered on a profile page
   const squadHtml = await getPage(`https://www.iplt20.com/teams/${slug}/squad`);
@@ -469,9 +513,13 @@ export async function officialPhoto(teamId: string, name: string): Promise<strin
   const roster = await ensureRoster(teamId);
   if (!roster) return null;
   const entry = findEntry(roster, name);
-  if (!entry?.pathname) return null;
-  const real = await isRealPhoto(entry.pathname);
-  return real ? entry.pathname : null;
+  if (!entry) return null;
+  // newest candidate first; fall back to older season buckets when the
+  // current one serves the SVG placeholder (or misses the image)
+  for (const pathname of pathnamesOf(entry)) {
+    if (await isRealPhoto(pathname)) return pathname;
+  }
+  return null;
 }
 
 /** for diagnostics/tests */
@@ -480,7 +528,7 @@ export function rosterInfo(teamId: string): { entries: number; withPhoto: number
   if (!r) return null;
   return {
     entries: r.entries.length,
-    withPhoto: r.entries.filter((e) => e.pathname).length,
+    withPhoto: r.entries.filter((e) => pathnamesOf(e).length > 0).length,
     ageMin: Math.round((Date.now() - r.at) / 60000),
   };
 }
