@@ -46,6 +46,7 @@ export function SquadView({
     impactId: savedResolved.lineup.impactId,
   });
   const [pendingSwap, setPendingSwap] = useState<string | null>(null);
+  const [pendingImpactSwap, setPendingImpactSwap] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
   const flashTimer = useRef<number | null>(null);
 
@@ -60,6 +61,7 @@ export function SquadView({
       impactId: resolved.lineup.impactId,
     });
     setPendingSwap(null);
+    setPendingImpactSwap(false);
     // Only re-sync when the saved lineup or injury list actually changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature]);
@@ -118,6 +120,7 @@ export function SquadView({
     const order = draft.order.filter((_, i) => i !== idx);
     setDraft(withImpact({ order, impactId: draft.impactId }));
     setPendingSwap(null);
+    setPendingImpactSwap(false);
   };
 
   const swapIn = (benchId: string, xiIdx: number) => {
@@ -131,6 +134,29 @@ export function SquadView({
       })
     );
     setPendingSwap(null);
+    setPendingImpactSwap(false);
+  };
+
+  const canSwapImpactWith = (xiIdx: number) => {
+    const impact = draft.impactId ? byId.get(draft.impactId) : undefined;
+    const outgoing = byId.get(draft.order[xiIdx]);
+    if (!impact || !outgoing) return false;
+    const nextOrder = [...draft.order];
+    nextOrder[xiIdx] = impact.id;
+    const nextXI = nextOrder
+      .map((id) => byId.get(id))
+      .filter((p): p is Player => !!p);
+    return impactPlayerAllowed(nextXI, outgoing);
+  };
+
+  const swapImpactWith = (xiIdx: number) => {
+    if (locked || !canSwapImpactWith(xiIdx) || !draft.impactId) return;
+    const outgoingId = draft.order[xiIdx];
+    const order = [...draft.order];
+    order[xiIdx] = draft.impactId;
+    setDraft({ order, impactId: outgoingId });
+    setPendingSwap(null);
+    setPendingImpactSwap(false);
   };
 
   const benchAction = (id: string) => {
@@ -143,8 +169,10 @@ export function SquadView({
         })
       );
       setPendingSwap(null);
+      setPendingImpactSwap(false);
       return;
     }
+    setPendingImpactSwap(false);
     setPendingSwap((prev) => (prev === id ? null : id));
   };
 
@@ -153,6 +181,7 @@ export function SquadView({
     const next = defaultUserLineup(teamId, injured);
     setDraft(next);
     setPendingSwap(null);
+    setPendingImpactSwap(false);
   };
 
   const resetDraft = () => {
@@ -162,6 +191,7 @@ export function SquadView({
       impactId: savedResolved.lineup.impactId,
     });
     setPendingSwap(null);
+    setPendingImpactSwap(false);
   };
 
   const nominateImpact = (id: string) => {
@@ -169,6 +199,7 @@ export function SquadView({
     const pick = byId.get(id);
     if (!pick || !impactPlayerAllowed(players, pick)) return;
     setDraft({ order: [...draft.order], impactId: id });
+    setPendingImpactSwap(false);
   };
 
   const impactPick = draft.impactId ? byId.get(draft.impactId) : undefined;
@@ -267,6 +298,21 @@ export function SquadView({
               </div>
             )}
 
+            {pendingImpactSwap && impactPick && (
+              <div className='sn-swap-banner' role='status'>
+                <span>
+                  Swapping Impact Player <b>{impactPick.name}</b> into the XI —
+                  choose who he replaces.
+                </span>
+                <button
+                  type='button'
+                  className='sn-text-btn'
+                  onClick={() => setPendingImpactSwap(false)}>
+                  Cancel swap
+                </button>
+              </div>
+            )}
+
             <ol className='sn-lineup-list'>
               {draft.order.map((id, idx) => {
                 const p = byId.get(id);
@@ -275,7 +321,9 @@ export function SquadView({
                 return (
                   <li
                     key={id}
-                    className={`sn-lineup-row ${pendingSwap ? "is-swap-target" : ""}`}>
+                    className={`sn-lineup-row ${
+                      pendingSwap || pendingImpactSwap ? "is-swap-target" : ""
+                    }`}>
                     <span className='sn-order-num'>{idx + 1}</span>
                     <PlayerHead
                       playerId={p.id}
@@ -311,6 +359,19 @@ export function SquadView({
                         className='sn-btn is-gold is-sm sn-swap-here'
                         disabled={locked}
                         onClick={() => swapIn(pendingSwap, idx)}>
+                        Swap here
+                      </button>
+                    ) : pendingImpactSwap ? (
+                      <button
+                        type='button'
+                        className='sn-btn is-gold is-sm sn-swap-here'
+                        disabled={locked || !canSwapImpactWith(idx)}
+                        title={
+                          canSwapImpactWith(idx)
+                            ? `Swap ${p.name} with the Impact Player`
+                            : "This swap would put more than 4 overseas players in the XI"
+                        }
+                        onClick={() => swapImpactWith(idx)}>
                         Swap here
                       </button>
                     ) : (
@@ -359,6 +420,65 @@ export function SquadView({
                 </li>
               ))}
             </ol>
+
+            {impactPick && (
+              <div
+                className={`sn-lineup-row sn-lineup-impact ${
+                  pendingImpactSwap ? "is-swap-target" : ""
+                }`}>
+                <span className='sn-order-num is-impact'>IP</span>
+                <PlayerHead
+                  playerId={impactPick.id}
+                  teamId={teamId}
+                  name={impactPick.name}
+                  size={38}
+                />
+                <div className='sn-player-cell'>
+                  <div className='sn-player-name'>
+                    {impactPick.name}
+                    {impactPick.overseas && (
+                      <span
+                        className='sn-overseas'
+                        title={`Overseas · ${impactPick.country}`}>
+                        ✈
+                      </span>
+                    )}
+                    <span className='sn-impact-tag'>IMPACT</span>
+                  </div>
+                  <div className='sn-player-meta'>
+                    <span
+                      className={`sn-role-chip is-${impactPick.role.toLowerCase()}`}>
+                      {ROLE_CHIP[impactPick.role]}
+                    </span>
+                    <span>{fmtPrice(impactPick.price)}</span>
+                    <span className='sn-hide-xs'>· {impactPick.country}</span>
+                  </div>
+                </div>
+                <span className='sn-ovr' title='Game rating (derived from auction price)'>
+                  {playerRating(impactPick)}
+                  <small>OVR</small>
+                </span>
+                {pendingImpactSwap ? (
+                  <button
+                    type='button'
+                    className='sn-btn is-ghost is-sm'
+                    onClick={() => setPendingImpactSwap(false)}>
+                    Cancel
+                  </button>
+                ) : (
+                  <button
+                    type='button'
+                    className='sn-btn is-gold is-sm'
+                    disabled={locked || draft.order.length < 11}
+                    onClick={() => {
+                      setPendingSwap(null);
+                      setPendingImpactSwap(true);
+                    }}>
+                    Swap with XI
+                  </button>
+                )}
+              </div>
+            )}
 
             <div className='sn-save-bar'>
               <div className='sn-checks' aria-label='XI rules'>
@@ -417,8 +537,10 @@ export function SquadView({
               </Chip>
             </div>
             <p className='sn-hint'>
-              Nominate one bench player for the Impact Player rule. In a match
-              you can activate him once and choose who leaves the Playing XI.
+              Nominate one bench player for the Impact Player rule. Use{" "}
+              <b>Swap with XI</b> in the batting order to put him into the
+              Playing XI before the match. In a match you can also activate him
+              once and choose who leaves the Playing XI.
               If he is still unused at the innings break, he comes in
               automatically for the 2nd innings. Only 4 overseas players are
               allowed: if the Playing XI already has 4, the Impact Player must
@@ -539,8 +661,9 @@ export function SquadView({
             </div>
             <p className='sn-hint sn-bench-note'>
               To swap a player in: press <b>Swap in</b>, then <b>Swap here</b>{" "}
-              on the XI player to replace. Use ↑ ↓ to fine-tune the batting
-              order, or ✕ to send a player to the bench.
+              on the XI player to replace. Use <b>Swap with XI</b> on the Impact
+              Player row to put him into a batting slot. Use ↑ ↓ to fine-tune
+              the batting order, or ✕ to send a player to the bench.
             </p>
           </section>
 
