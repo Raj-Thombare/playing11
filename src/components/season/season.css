@@ -1,0 +1,7106 @@
+/* ==========================================================================
+   IPL 2027 Season Mode (Manager Mode)
+   Scoped under .season-room. Visual language matches the dark stadium /
+   gold broadcast styling used by the auction room and franchise pages.
+   ========================================================================== */
+
+.season-room {
+  --sn-bg: #05070d;
+  --sn-panel: rgba(15, 20, 36, 0.82);
+  --sn-line: rgba(255, 255, 255, 0.08);
+  --sn-line-strong: rgba(255, 255, 255, 0.14);
+  --sn-gold: #f6cc1b;
+  --sn-gold-2: #ffe08a;
+  --sn-green: #8fd694;
+  --sn-red: #ff7a7a;
+  --sn-blue: #7db7ff;
+  --sn-purple: #b9a2ff;
+  --sn-text: #f4f6fb;
+  --sn-muted: rgba(235, 240, 255, 0.6);
+  --sn-dim: rgba(235, 240, 255, 0.4);
+  position: relative;
+  min-height: 100vh;
+  color: var(--sn-text);
+  background: var(--sn-bg);
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+
+.season-room *,
+.season-room *::before,
+.season-room *::after {
+  box-sizing: border-box;
+}
+
+.season-room a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.season-room a:focus-visible,
+.season-room button:focus-visible,
+.season-room summary:focus-visible,
+.season-room [role="switch"]:focus-visible {
+  outline: 2px solid var(--sn-gold);
+  outline-offset: 2px;
+}
+
+.season-room h1,
+.season-room h2,
+.season-room h3,
+.season-room p {
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Layout & helpers
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-wrap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px 16px 72px;
+}
+
+.season-room .sn-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.season-room .sn-kicker {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--sn-gold-2);
+  line-height: 1.3;
+}
+
+.season-room .sn-h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  line-height: 1.08;
+  margin-top: 4px;
+  color: #fff;
+}
+
+.season-room .sn-h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 1.02rem;
+  line-height: 1.2;
+  margin-top: 3px;
+  color: #fff;
+}
+
+.season-room .sn-hint {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-muted {
+  color: var(--sn-muted);
+  font-family: var(--font-cond);
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+}
+
+.season-room .sn-strong {
+  font-weight: 700;
+  color: #fff;
+}
+
+.season-room .sn-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-cond);
+  letter-spacing: 0.02em;
+}
+
+.season-room .sn-pos-nrr {
+  color: var(--sn-green) !important;
+}
+
+.season-room .sn-neg-nrr {
+  color: var(--sn-red) !important;
+}
+
+.season-room .sn-hide-xs {
+  display: inline;
+}
+
+/* --------------------------------------------------------------------------
+   Cards & section headings
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-card {
+  position: relative;
+  border-radius: 16px;
+  border: 1px solid var(--sn-line);
+  background: linear-gradient(160deg, rgba(16, 22, 42, 0.88), rgba(8, 12, 24, 0.92));
+  padding: 16px;
+  box-shadow: 0 24px 60px -50px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  min-width: 0;
+}
+
+.season-room .sn-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-bottom: 11px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.84rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.88);
+  line-height: 1.25;
+}
+
+.season-room .sn-card-head .sn-muted {
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: none;
+}
+
+.season-room .sn-secthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 16px;
+}
+
+.season-room .sn-secthead-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.season-room .sn-empty-card {
+  padding: 28px;
+  text-align: center;
+}
+
+.season-room .sn-empty-card .sn-h2 {
+  margin-bottom: 8px;
+}
+
+.season-room .sn-empty-note {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--sn-muted);
+  padding: 12px 2px;
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Chips, team tags & avatars
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.68rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.season-room .sn-chip.is-default {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.season-room .sn-chip.is-gold {
+  color: var(--sn-gold-2);
+  border-color: rgba(246, 204, 27, 0.38);
+  background: rgba(246, 204, 27, 0.1);
+}
+
+.season-room .sn-chip.is-green {
+  color: #b6ecbb;
+  border-color: rgba(143, 214, 148, 0.38);
+  background: rgba(143, 214, 148, 0.1);
+}
+
+.season-room .sn-chip.is-red {
+  color: #ffb9b9;
+  border-color: rgba(255, 122, 122, 0.38);
+  background: rgba(255, 122, 122, 0.1);
+}
+
+.season-room .sn-chip.is-blue {
+  color: #c2dcff;
+  border-color: rgba(125, 183, 255, 0.38);
+  background: rgba(125, 183, 255, 0.1);
+}
+
+.season-room .sn-chip.is-purple {
+  color: #d8c8ff;
+  border-color: rgba(185, 162, 255, 0.4);
+  background: rgba(185, 162, 255, 0.12);
+}
+
+.season-room .sn-chip.is-muted {
+  color: rgba(255, 255, 255, 0.5);
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.season-room .sn-teamtag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  vertical-align: middle;
+}
+
+.season-room .sn-teamtag-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.82rem;
+  line-height: 1.15;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+}
+
+.season-room .sn-you-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.06rem 0.36rem;
+  margin-left: 0.3rem;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 204, 27, 0.36);
+  background: rgba(246, 204, 27, 0.14);
+  color: var(--sn-gold-2);
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.season-room .sn-avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: var(--font-cond);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  user-select: none;
+}
+
+.season-room .sn-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.season-room .sn-form-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.62rem;
+  line-height: 1;
+}
+
+.season-room .sn-form-pill.is-w {
+  background: rgba(143, 214, 148, 0.2);
+  color: #b9ecbd;
+  border: 1px solid rgba(143, 214, 148, 0.35);
+}
+
+.season-room .sn-form-pill.is-l {
+  background: rgba(255, 122, 122, 0.16);
+  color: #ffb1b1;
+  border: 1px solid rgba(255, 122, 122, 0.3);
+}
+
+.season-room .sn-form-empty {
+  color: var(--sn-dim);
+  font-family: var(--font-cond);
+}
+
+/* --------------------------------------------------------------------------
+   Segmented control
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-seg {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  border: 1px solid var(--sn-line);
+  background: rgba(255, 255, 255, 0.035);
+  width: fit-content;
+  max-width: 100%;
+}
+
+.season-room .sn-seg-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.58);
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 0.42rem 0.7rem;
+  border-radius: 9px;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.season-room .sn-seg-btn:hover:not(:disabled) {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.season-room .sn-seg-btn.is-active {
+  background: linear-gradient(180deg, #ffe268, #f6cc1b);
+  color: #181204;
+  box-shadow: 0 8px 20px -12px rgba(246, 204, 27, 0.8);
+}
+
+.season-room .sn-seg.is-sm {
+  padding: 2px;
+  border-radius: 9px;
+}
+
+.season-room .sn-seg.is-sm .sn-seg-btn {
+  padding: 0.28rem 0.55rem;
+  font-size: 0.7rem;
+  border-radius: 7px;
+}
+
+.season-room .sn-seg-btn:disabled {
+  opacity: 0.45;
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.62rem 1rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.86rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: translate 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.season-room .sn-btn:hover:not(:disabled) {
+  translate: 0 -1px;
+}
+
+.season-room .sn-btn:active:not(:disabled) {
+  translate: 0 0;
+}
+
+.season-room .sn-btn:disabled {
+  opacity: 0.42;
+}
+
+.season-room .sn-btn.is-primary {
+  background: linear-gradient(180deg, #ffe268 0%, #f6cc1b 100%);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #171204;
+  box-shadow: 0 12px 30px -16px rgba(246, 204, 27, 0.8);
+}
+
+.season-room .sn-btn.is-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffec8b 0%, #ffd84a 100%);
+  box-shadow: 0 16px 34px -16px rgba(246, 204, 27, 0.9);
+}
+
+.season-room .sn-btn.is-gold {
+  background: rgba(246, 204, 27, 0.12);
+  border-color: rgba(246, 204, 27, 0.42);
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-btn.is-gold:hover:not(:disabled) {
+  background: rgba(246, 204, 27, 0.22);
+}
+
+.season-room .sn-btn.is-ghost {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--sn-line-strong);
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.season-room .sn-btn.is-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+
+.season-room .sn-btn.is-ghost.is-active {
+  background: rgba(246, 204, 27, 0.15);
+  border-color: rgba(246, 204, 27, 0.45);
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-btn.is-danger {
+  background: rgba(255, 100, 100, 0.13);
+  border-color: rgba(255, 122, 122, 0.4);
+  color: #ffb9b9;
+}
+
+.season-room .sn-btn.is-danger:hover:not(:disabled) {
+  background: rgba(255, 100, 100, 0.24);
+  color: #ffdada;
+}
+
+.season-room .sn-btn.is-block {
+  width: 100%;
+}
+
+.season-room .sn-btn.is-big {
+  padding: 0.82rem 1.35rem;
+  font-size: 0.98rem;
+  border-radius: 12px;
+  letter-spacing: 0.08em;
+}
+
+.season-room .sn-btn.is-sm {
+  padding: 0.4rem 0.62rem;
+  font-size: 0.72rem;
+  border-radius: 8px;
+  letter-spacing: 0.06em;
+}
+
+.season-room .sn-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sn-gold-2);
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.season-room .sn-text-btn:hover {
+  color: #fff;
+}
+
+.season-room .sn-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 8px;
+  border: 1px solid var(--sn-line);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.78rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.season-room .sn-icon-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+.season-room .sn-icon-btn.is-danger:hover:not(:disabled) {
+  background: rgba(255, 100, 100, 0.16);
+  border-color: rgba(255, 122, 122, 0.4);
+  color: #ffb9b9;
+}
+
+.season-room .sn-icon-btn:disabled {
+  opacity: 0.3;
+}
+
+/* --------------------------------------------------------------------------
+   Alerts, toast, details, spinner, boot
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.78rem 0.95rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  margin-bottom: 12px;
+  font-size: 0.8rem;
+}
+
+.season-room .sn-alert > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.season-room .sn-alert b {
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.86rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff;
+  line-height: 1.3;
+}
+
+.season-room .sn-alert > div > span {
+  font-size: 0.77rem;
+  line-height: 1.45;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-alert-icon {
+  font-size: 1.05rem;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.season-room .sn-alert .sn-text-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.season-room .sn-alert.is-warn {
+  border-color: rgba(255, 175, 80, 0.32);
+  background: linear-gradient(110deg, rgba(255, 165, 60, 0.1), rgba(255, 255, 255, 0.02));
+}
+
+.season-room .sn-alert.is-info {
+  border-color: rgba(125, 183, 255, 0.3);
+  background: linear-gradient(110deg, rgba(125, 183, 255, 0.09), rgba(255, 255, 255, 0.02));
+}
+
+.season-room .sn-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 90;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(143, 214, 148, 0.45);
+  background: #0d2117;
+  color: #c8f1cc;
+  font-family: var(--font-cond);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.9);
+  animation: sn-toast-in 0.25s ease both;
+}
+
+.season-room .sn-details summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.82rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.86);
+  line-height: 1.3;
+}
+
+.season-room .sn-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.season-room .sn-details summary::after {
+  content: "+";
+  color: var(--sn-gold);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.season-room .sn-details[open] summary::after {
+  content: "–";
+}
+
+.season-room .sn-details[open] summary {
+  margin-bottom: 10px;
+}
+
+.season-room .sn-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-top-color: var(--sn-gold);
+  animation: sn-spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+.season-room .sn-boot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 60vh;
+  font-family: var(--font-cond);
+  font-size: 0.9rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sn-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Modals & conflict panel
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(2, 4, 10, 0.78);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: sn-fade 0.18s ease both;
+}
+
+.season-room .sn-modal {
+  width: min(580px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border-radius: 18px;
+  border: 1px solid rgba(246, 204, 27, 0.26);
+  background: linear-gradient(160deg, #121a30 0%, #080c18 100%);
+  box-shadow: 0 40px 90px -30px #000;
+  animation: sn-pop 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.season-room .sn-modal-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.12;
+  color: #fff;
+}
+
+.season-room .sn-modal-copy {
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-modal-copy b {
+  color: #fff;
+  font-weight: 600;
+}
+
+.season-room .sn-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.season-room .sn-conflict {
+  max-width: 720px;
+  margin: 44px auto 0;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: 22px;
+  border: 1px solid rgba(246, 204, 27, 0.28);
+  background:
+    radial-gradient(480px 220px at 0% 0%, rgba(246, 204, 27, 0.13), transparent 70%),
+    linear-gradient(150deg, #101830 0%, #080c18 100%);
+  box-shadow: 0 40px 90px -50px #000;
+}
+
+.season-room .sn-conflict-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 3.4vw, 2.2rem);
+  line-height: 1.06;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #fff8e3;
+}
+
+.season-room .sn-conflict-team {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0.8rem;
+  border-radius: 14px;
+  border: 1px solid var(--sn-line);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.season-room .sn-conflict-team > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.season-room .sn-conflict-team b {
+  font-family: var(--font-cond);
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+
+.season-room .sn-conflict-team span {
+  font-size: 0.76rem;
+  color: var(--sn-muted);
+  line-height: 1.4;
+}
+
+.season-room .sn-conflict-copy {
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-conflict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.season-room .sn-overwrite-teams {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid var(--sn-line);
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.season-room .sn-overwrite-vs {
+  color: var(--sn-gold);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* --------------------------------------------------------------------------
+   Dashboard header, tabs & footer
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-dash-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 18px;
+  margin-top: 16px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  border: 1px solid var(--sn-line-strong);
+  background:
+    radial-gradient(520px 220px at 0% 0%, rgba(246, 204, 27, 0.1), transparent 70%),
+    linear-gradient(130deg, rgba(18, 25, 46, 0.94) 0%, rgba(8, 12, 24, 0.94) 70%);
+  box-shadow: 0 30px 70px -50px #000, inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.season-room .sn-dash-team {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.season-room .sn-dash-team-text {
+  min-width: 0;
+}
+
+.season-room .sn-dash-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.45rem, 2.6vw, 2.1rem);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  margin-top: 3px;
+  color: #fff;
+}
+
+.season-room .sn-dash-sub {
+  margin-top: 4px;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-dash-meta {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.season-room .sn-dash-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 84px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--sn-line);
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.season-room .sn-dash-stat > span {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.season-room .sn-dash-stat b {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.32rem;
+  line-height: 1.05;
+  color: #fff;
+}
+
+.season-room .sn-dash-stat small {
+  font-family: var(--font-cond);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: var(--sn-muted);
+  line-height: 1.3;
+}
+
+.season-room .sn-dash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.season-room .sn-dash-progress {
+  grid-column: 1 / -1;
+}
+
+.season-room .sn-progress-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-cond);
+  font-size: 0.76rem;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.season-room .sn-progress-line b {
+  color: var(--sn-gold-2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.season-room .sn-progress-track {
+  height: 7px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.season-room .sn-progress-fill {
+  height: 100%;
+  min-width: 2px;
+  border-radius: inherit;
+  transition: width 0.4s ease;
+}
+
+.season-room .sn-tabs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 14px;
+  padding: 5px;
+  border-radius: 14px;
+  border: 1px solid var(--sn-line);
+  background: rgba(8, 11, 20, 0.8);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.season-room .sn-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.season-room .sn-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.52rem 0.85rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.82rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.season-room .sn-tab:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.season-room .sn-tab.is-active {
+  color: #ffe89a;
+  background: linear-gradient(180deg, rgba(246, 204, 27, 0.2), rgba(246, 204, 27, 0.09));
+  box-shadow: inset 0 0 0 1px rgba(246, 204, 27, 0.36);
+}
+
+.season-room .sn-tab-ico {
+  font-size: 0.92rem;
+  line-height: 1;
+}
+
+.season-room .sn-tab-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.26rem;
+  padding: 0.1rem 0.36rem;
+  border-radius: 999px;
+  background: rgba(255, 100, 100, 0.16);
+  color: #ffb4b4;
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+}
+
+.season-room .sn-tab-live i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ff6b6b;
+  animation: sn-pulse 1.4s ease-in-out infinite;
+}
+
+.season-room .sn-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgba(255, 100, 100, 0.22);
+  color: #ffc2c2;
+  font-size: 0.6rem;
+  line-height: 1;
+}
+
+.season-room .sn-tab-panel {
+  margin-top: 16px;
+}
+
+.season-room .sn-foot {
+  margin-top: 30px;
+  padding-top: 16px;
+  border-top: 1px solid var(--sn-line);
+  font-size: 0.72rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.36);
+}
+
+.season-room .sn-foot b {
+  color: rgba(255, 255, 255, 0.58);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Season home / franchise picker
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-home-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.season-room .sn-home-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sn-green);
+  box-shadow: 0 0 8px rgba(143, 214, 148, 0.8);
+}
+
+.season-room .sn-home-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: center;
+  gap: 24px;
+  margin-top: 20px;
+  padding: 26px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background:
+    radial-gradient(600px 260px at 0% 0%, rgba(246, 204, 27, 0.13), transparent 70%),
+    radial-gradient(480px 260px at 100% 100%, rgba(125, 183, 255, 0.09), transparent 70%),
+    linear-gradient(140deg, #0f1528 0%, #080c18 55%, #05070f 100%);
+  box-shadow: 0 36px 90px -60px #000;
+  overflow: hidden;
+}
+
+.season-room .sn-home-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.05rem, 4.6vw, 3.4rem);
+  line-height: 1.02;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  margin-top: 8px;
+  color: #fff8e3;
+  text-shadow: 0 10px 40px rgba(246, 204, 27, 0.18);
+}
+
+.season-room .sn-home-lede {
+  margin-top: 12px;
+  max-width: 640px;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: rgba(235, 240, 255, 0.68);
+}
+
+.season-room .sn-home-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.season-room .sn-fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.38rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.season-room .sn-fact b {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.08rem;
+  line-height: 1;
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-fact span {
+  font-family: var(--font-cond);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.season-room .sn-home-hero-art {
+  display: flex;
+  justify-content: center;
+}
+
+.season-room .sn-pass {
+  width: 100%;
+  max-width: 290px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(246, 204, 27, 0.32);
+  background: linear-gradient(155deg, rgba(246, 204, 27, 0.16), rgba(10, 14, 28, 0.92) 45%, rgba(6, 9, 18, 0.96));
+  box-shadow: 0 30px 70px -40px rgba(246, 204, 27, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  rotate: 1.5deg;
+}
+
+.season-room .sn-pass-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.season-room .sn-pass-top span {
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-pass-top b {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.season-room .sn-pass-mid {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.season-room .sn-pass-mid strong {
+  font-size: 1.9rem;
+  line-height: 1;
+  filter: drop-shadow(0 8px 16px rgba(246, 204, 27, 0.35));
+}
+
+.season-room .sn-pass-mid span {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #fff7e0;
+}
+
+.season-room .sn-pass-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.season-room .sn-pass-rows > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.season-room .sn-pass-rows i {
+  font-style: normal;
+  font-family: var(--font-cond);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.season-room .sn-pass-rows b {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.76rem;
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.86);
+  text-align: right;
+}
+
+.season-room .sn-resume {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(143, 214, 148, 0.3);
+  background: linear-gradient(110deg, rgba(143, 214, 148, 0.1), rgba(10, 16, 28, 0.78));
+  box-shadow: 0 24px 60px -45px rgba(143, 214, 148, 0.55);
+}
+
+.season-room .sn-resume-main {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.season-room .sn-resume-main .sn-kicker {
+  color: #9fe3a4;
+}
+
+.season-room .sn-resume-title {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 1.25;
+  color: #fff;
+}
+
+.season-room .sn-resume-sub {
+  margin-top: 2px;
+  font-family: var(--font-cond);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.season-room .sn-resume-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.season-room .sn-resume-confirm {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffb1b1;
+}
+
+.season-room .sn-pick-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.season-room .sn-pick-note {
+  max-width: 430px;
+  font-family: var(--font-cond);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.4);
+  text-align: right;
+}
+
+.season-room .sn-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+  margin-top: 14px;
+}
+
+.season-room .sn-pick-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0a0c17;
+  color: inherit;
+  text-decoration: none;
+  transition: translate 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.season-room .sn-pick-card:hover {
+  translate: 0 -4px;
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+.season-room .sn-pick-card.is-saved {
+  border-color: rgba(246, 204, 27, 0.42);
+}
+
+.season-room .sn-pick-art {
+  position: relative;
+  aspect-ratio: 332 / 152;
+  width: 100%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.season-room .sn-pick-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.season-room .sn-pick-bg.is-mobile {
+  display: none;
+}
+
+.season-room .sn-pick-logo {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+  transition: scale 0.25s ease;
+}
+
+.season-room .sn-pick-card:hover .sn-pick-logo {
+  scale: 1.06;
+}
+
+.season-room .sn-pick-wave {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  translate: 0 1px;
+  pointer-events: none;
+}
+
+.season-room .sn-pick-live {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 204, 27, 0.45);
+  background: rgba(0, 0, 0, 0.62);
+  color: var(--sn-gold-2);
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.35;
+}
+
+.season-room .sn-pick-live i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--sn-gold);
+  animation: sn-pulse 1.4s ease-in-out infinite;
+}
+
+.season-room .sn-pick-namebar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px 12px;
+}
+
+.season-room .sn-pick-namebar span {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.82rem;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.season-room .sn-pick-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 12px 12px;
+  background: #0a0c17;
+}
+
+.season-room .sn-pick-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.season-room .sn-pick-meta > span:first-child {
+  font-family: var(--font-cond);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.season-room .sn-pick-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.season-room .sn-pick-rows > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.season-room .sn-pick-rows span {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.season-room .sn-pick-rows b {
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.86);
+  text-align: right;
+}
+
+.season-room .sn-pick-rows b.sn-pick-venue {
+  font-weight: 500;
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.season-room .sn-pick-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.season-room .sn-pick-coach {
+  font-family: var(--font-cond);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.42);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-pick-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.44rem 0.5rem;
+  border-radius: 9px;
+  border: 1px solid rgba(246, 204, 27, 0.28);
+  background: rgba(246, 204, 27, 0.1);
+  color: var(--sn-gold-2);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: center;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.season-room .sn-pick-card:hover .sn-pick-cta {
+  background: var(--sn-gold);
+  border-color: var(--sn-gold);
+  color: #141004;
+}
+
+.season-room .sn-home-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.season-room .sn-home-info .sn-card {
+  padding: 18px 20px;
+}
+
+.season-room .sn-home-info .sn-h3 {
+  margin-bottom: 8px;
+}
+
+.season-room .sn-how-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.season-room .sn-how-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.season-room .sn-how-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  border: 1px solid rgba(246, 204, 27, 0.32);
+  background: rgba(246, 204, 27, 0.1);
+  color: var(--sn-gold-2);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.7rem;
+  line-height: 1;
+  margin-top: 1px;
+}
+
+.season-room .sn-how-list li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.season-room .sn-how-list b {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  line-height: 1.4;
+}
+
+.season-room .sn-how-list span {
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-about-card .sn-hint + .sn-hint {
+  margin-top: 8px;
+}
+
+.season-room .sn-about-disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.season-room .sn-about-disclaimer .sn-chip {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.season-room .sn-about-disclaimer p {
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.44);
+}
+
+/* --------------------------------------------------------------------------
+   Match hub (pre-matchday)
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-hub-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  align-items: start;
+}
+
+.season-room .sn-hub-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.season-room .sn-next-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 20px;
+  border: 1px solid var(--sn-line-strong);
+  overflow: hidden;
+  box-shadow: 0 30px 70px -50px #000, inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.season-room .sn-next-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.season-room .sn-next-venue {
+  margin-top: 3px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.86rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.season-room .sn-next-teams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.season-room .sn-next-team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.season-room .sn-next-team.is-away {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.season-room .sn-next-team-text {
+  min-width: 0;
+}
+
+.season-room .sn-next-teamname {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+  line-height: 1.12;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #fff;
+}
+
+.season-room .sn-next-team.is-away .sn-next-teamname {
+  justify-content: flex-end;
+}
+
+.season-room .sn-next-teamsub {
+  margin-top: 2px;
+  font-family: var(--font-cond);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sn-muted);
+  line-height: 1.35;
+}
+
+.season-room .sn-next-vs {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.season-room .sn-next-vs span {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+  color: var(--sn-gold);
+}
+
+.season-room .sn-next-vs small {
+  max-width: 130px;
+  font-family: var(--font-cond);
+  font-size: 0.62rem;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sn-dim);
+}
+
+.season-room .sn-next-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.season-room .sn-metachip {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.28rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.05);
+  font-family: var(--font-cond);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.82);
+  line-height: 1.35;
+}
+
+.season-room .sn-metachip i {
+  font-style: normal;
+  font-weight: 600;
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.season-room .sn-next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.season-room .sn-next-note {
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.season-room .sn-next-note b {
+  color: rgba(255, 255, 255, 0.76);
+  font-weight: 600;
+}
+
+.season-room .sn-xi-preview {
+  display: flex;
+  flex-direction: column;
+}
+
+.season-room .sn-xi-prev-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.8rem;
+}
+
+.season-room .sn-xi-prev-row:last-child {
+  border-bottom: 0;
+}
+
+.season-room .sn-xi-prev-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.season-room .sn-xi-prev-name {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-xi-prev-meta {
+  font-family: var(--font-cond);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--sn-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-xi-prev-ovr {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.72rem;
+  color: rgba(255, 224, 138, 0.9);
+  white-space: nowrap;
+}
+
+.season-room .sn-mini-table {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.season-room .sn-mini-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 22px 30px 54px;
+  align-items: center;
+  gap: 6px;
+  padding: 0.32rem 0.3rem;
+  border-radius: 8px;
+  font-size: 0.78rem;
+}
+
+.season-room .sn-mini-row.is-head {
+  padding-bottom: 1px;
+  font-family: var(--font-cond);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sn-dim);
+}
+
+.season-room .sn-mini-row > span,
+.season-room .sn-mini-row > b {
+  font-family: var(--font-cond);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.season-room .sn-mini-row > span:nth-child(3) {
+  text-align: center;
+}
+
+.season-room .sn-mini-row > .sn-teamtag {
+  text-align: left;
+  justify-self: start;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.season-room .sn-mini-row .sn-teamtag-name {
+  font-size: 0.76rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-mini-row b {
+  color: #fff;
+  font-weight: 700;
+}
+
+.season-room .sn-mini-row.is-user {
+  background: rgba(246, 204, 27, 0.09);
+  box-shadow: inset 0 0 0 1px rgba(246, 204, 27, 0.22);
+}
+
+.season-room .sn-mini-row.is-user-below {
+  margin-top: 2px;
+}
+
+.season-room .sn-mini-row.is-head .sn-mini-pos {
+  background: transparent;
+  color: inherit;
+}
+
+.season-room .sn-mini-pos {
+  font-family: var(--font-display) !important;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.82);
+  text-align: center !important;
+}
+
+.season-room .sn-mini-note {
+  margin-top: 9px;
+  line-height: 1.45;
+}
+
+.season-room .sn-news-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.season-room .sn-news-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.season-room .sn-news-item:last-child {
+  border-bottom: 0;
+}
+
+.season-room .sn-news-item .sn-chip {
+  flex-shrink: 0;
+  min-width: 52px;
+  margin-top: 1px;
+}
+
+.season-room .sn-news-item p {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* --------------------------------------------------------------------------
+   Match centre stages: toss / ready / innings break
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.season-room .sn-stage-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.season-room .sn-stage-title {
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+  line-height: 1.08;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #fff;
+}
+
+.season-room .sn-stage-title span {
+  padding: 0 0.14em;
+  font-size: 0.76em;
+  color: var(--sn-gold);
+}
+
+.season-room .sn-stage-sub {
+  margin-top: 4px;
+  font-family: var(--font-cond);
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-stage-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.season-room .sn-stage-note {
+  flex: 1 1 220px;
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--sn-dim);
+}
+
+/* ---- toss ---- */
+
+.season-room .sn-toss-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px;
+  background:
+    radial-gradient(500px 220px at 50% 0%, rgba(246, 204, 27, 0.08), transparent 70%),
+    linear-gradient(160deg, rgba(16, 22, 40, 0.95), rgba(7, 11, 22, 0.96));
+}
+
+.season-room .sn-toss-teams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.season-room .sn-toss-team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.season-room .sn-toss-teams > .sn-toss-team:last-child {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.season-room .sn-toss-team-text {
+  min-width: 0;
+}
+
+.season-room .sn-toss-teamname {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #fff;
+}
+
+.season-room .sn-toss-teams > .sn-toss-team:last-child .sn-toss-teamname {
+  justify-content: flex-end;
+}
+
+.season-room .sn-toss-teamsub {
+  margin-top: 2px;
+  font-family: var(--font-cond);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-toss-vs {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.season-room .sn-toss-vs span {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.08rem;
+  letter-spacing: 0.1em;
+  color: var(--sn-gold);
+}
+
+.season-room .sn-toss-vs small {
+  max-width: 130px;
+  font-family: var(--font-cond);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sn-dim);
+  line-height: 1.35;
+}
+
+.season-room .sn-toss-call {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0 4px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+  text-align: center;
+}
+
+.season-room .sn-toss-outcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.season-room .sn-coin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 82px;
+  height: 82px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, 0.35);
+  background: radial-gradient(circle at 35% 30%, #fff2b0, #f6cc1b 55%, #b88906);
+  color: #2a1d02;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1;
+  box-shadow: 0 0 0 6px rgba(246, 204, 27, 0.12), 0 18px 40px -18px rgba(246, 204, 27, 0.8);
+  animation: sn-coin-glow 3s ease-in-out infinite;
+}
+
+.season-room .sn-coin.is-result {
+  animation: sn-pop 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.season-room .sn-toss-q {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.12rem, 2vw, 1.45rem);
+  line-height: 1.15;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+
+.season-room .sn-toss-hint {
+  max-width: 560px;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-call-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.season-room .sn-call-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 1.15rem 0.42rem 0.42rem;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 204, 27, 0.42);
+  background: rgba(246, 204, 27, 0.1);
+  color: #ffe9a3;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: translate 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.season-room .sn-call-btn:hover {
+  translate: 0 -2px;
+  background: rgba(246, 204, 27, 0.2);
+  border-color: rgba(246, 204, 27, 0.7);
+}
+
+.season-room .sn-call-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #fff2b0, #d8a90e);
+  color: #241802;
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.season-room .sn-call-btn.is-tails {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.season-room .sn-call-btn.is-tails .sn-call-icon {
+  background: linear-gradient(160deg, #e8edf8, #8d99b5);
+  color: #10131c;
+}
+
+.season-room .sn-call-btn.is-tails:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.season-room .sn-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: min(640px, 100%);
+  margin-top: 4px;
+}
+
+.season-room .sn-choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 16px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(246, 204, 27, 0.3);
+  background: linear-gradient(165deg, rgba(246, 204, 27, 0.12), rgba(255, 255, 255, 0.02));
+  color: #fff;
+  text-align: center;
+  transition: translate 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.season-room .sn-choice-card:hover {
+  translate: 0 -2px;
+  border-color: rgba(246, 204, 27, 0.62);
+  background: linear-gradient(165deg, rgba(246, 204, 27, 0.2), rgba(255, 255, 255, 0.03));
+}
+
+.season-room .sn-choice-card.is-alt {
+  border-color: rgba(125, 183, 255, 0.3);
+  background: linear-gradient(165deg, rgba(125, 183, 255, 0.12), rgba(255, 255, 255, 0.02));
+}
+
+.season-room .sn-choice-card.is-alt:hover {
+  border-color: rgba(125, 183, 255, 0.58);
+  background: linear-gradient(165deg, rgba(125, 183, 255, 0.2), rgba(255, 255, 255, 0.03));
+}
+
+.season-room .sn-choice-icon {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.season-room .sn-choice-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.04rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
+.season-room .sn-choice-desc {
+  max-width: 240px;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-choice-cta {
+  margin-top: 4px;
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-choice-card.is-alt .sn-choice-cta {
+  color: #c2dcff;
+}
+
+/* ---- ready ---- */
+
+.season-room .sn-toss-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(246, 204, 27, 0.22);
+  background: linear-gradient(100deg, rgba(246, 204, 27, 0.1), rgba(255, 255, 255, 0.02));
+}
+
+.season-room .sn-toss-banner-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.season-room .sn-toss-banner > div {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.season-room .sn-toss-banner b {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.4;
+}
+
+.season-room .sn-toss-banner > div > span {
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-ready-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.season-room .sn-xi-card {
+  padding: 16px;
+}
+
+.season-room .sn-xi-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.season-room .sn-xi-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 3px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.82rem;
+}
+
+.season-room .sn-xi-item:last-child {
+  border-bottom: 0;
+}
+
+.season-room .sn-xi-num {
+  width: 18px;
+  flex-shrink: 0;
+  text-align: center;
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.74rem;
+  color: var(--sn-dim);
+}
+
+.season-room .sn-xi-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.season-room .sn-xi-name {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-xi-role {
+  font-family: var(--font-cond);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-ovr {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0.14rem 0.38rem;
+  border-radius: 7px;
+  border: 1px solid rgba(246, 204, 27, 0.25);
+  background: rgba(246, 204, 27, 0.1);
+  color: var(--sn-gold-2);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.82rem;
+  line-height: 1.1;
+}
+
+.season-room .sn-ovr small {
+  margin-top: 1px;
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.5rem;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.season-room .sn-cap-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.24rem;
+  border-radius: 4px;
+  background: var(--sn-gold);
+  color: #1a1302;
+  font-style: normal;
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.56rem;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+
+.season-room .sn-xi-impact {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.season-room .sn-xi-impact-label {
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-xi-impact-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.season-room .sn-xi-impact-name small {
+  margin-left: 0.2rem;
+  font-family: var(--font-cond);
+  font-weight: 500;
+  font-size: 0.7rem;
+  color: var(--sn-muted);
+}
+
+/* ---- innings break ---- */
+
+.season-room .sn-break-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.season-room .sn-break-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 18px;
+  border: 1px solid var(--sn-line-strong);
+  overflow: hidden;
+  box-shadow: 0 30px 70px -50px #000;
+}
+
+.season-room .sn-break-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.season-room .sn-break-score {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 1px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.3rem, 5vw, 3.3rem);
+  line-height: 0.95;
+  color: #fff;
+}
+
+.season-room .sn-break-score > span {
+  font-size: 0.62em;
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-break-score small {
+  flex-basis: 100%;
+  margin-top: 5px;
+  font-family: var(--font-cond);
+  font-weight: 500;
+  font-size: 0.76rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-break-performers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.season-room .sn-break-performers .sn-control-label {
+  margin-bottom: 3px;
+}
+
+.season-room .sn-break-perf-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.78rem;
+}
+
+.season-room .sn-break-perf-row:last-child {
+  border-bottom: 0;
+}
+
+.season-room .sn-break-perf-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.season-room .sn-break-perf-row b {
+  font-family: var(--font-cond);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.season-room .sn-break-perf-row b small {
+  margin-left: 0.12rem;
+  font-weight: 500;
+  font-size: 0.72rem;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-break-chase {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  padding: 0.75rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid var(--sn-line);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.season-room .sn-break-chase > div {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.season-room .sn-break-chase b {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.4;
+}
+
+.season-room .sn-break-chase small {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-cond);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  color: var(--sn-muted);
+  line-height: 1.4;
+}
+
+.season-room .sn-break-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.season-room .sn-break-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.season-room .sn-break-note {
+  padding: 14px;
+}
+
+.season-room .sn-break-note .sn-card-head {
+  margin-bottom: 4px;
+}
+
+.season-room .sn-break-side .sn-card:first-child {
+  padding: 14px;
+}
+
+.season-room .sn-break-side .sn-details .sn-scorecards {
+  margin-top: 10px;
+}
+
+/* --------------------------------------------------------------------------
+   Live match
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-live {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.season-room .sn-scoreboard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  border: 1px solid var(--sn-line-strong);
+  overflow: hidden;
+  box-shadow: 0 30px 70px -50px #000, inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.season-room .sn-sb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.season-room .sn-sb-team {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.season-room .sn-sb-team-text {
+  min-width: 0;
+}
+
+.season-room .sn-sb-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.05rem, 2vw, 1.4rem);
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #fff;
+}
+
+.season-room .sn-sb-sub {
+  margin-top: 3px;
+  font-family: var(--font-cond);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.48);
+  line-height: 1.35;
+}
+
+.season-room .sn-sb-score {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-left: auto;
+}
+
+.season-room .sn-sb-runs {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.3rem, 5vw, 3.5rem);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  color: #fff;
+}
+
+.season-room .sn-sb-runs span {
+  margin-left: 2px;
+  font-size: 0.58em;
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-sb-overs {
+  font-family: var(--font-cond);
+  font-size: 0.86rem;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+}
+
+.season-room .sn-sb-overs small {
+  font-size: 0.76em;
+  color: var(--sn-dim);
+}
+
+.season-room .sn-rolechip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.46rem;
+  border-radius: 999px;
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.season-room .sn-rolechip.is-bat {
+  background: rgba(125, 183, 255, 0.18);
+  border: 1px solid rgba(125, 183, 255, 0.36);
+  color: #cfe4ff;
+}
+
+.season-room .sn-rolechip.is-bowl {
+  background: rgba(246, 204, 27, 0.16);
+  border: 1px solid rgba(246, 204, 27, 0.36);
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-sb-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.season-room .sn-sb-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 82px;
+  padding: 0.35rem 0.65rem;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.season-room .sn-sb-stat span {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.season-room .sn-sb-stat b {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.86rem;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+}
+
+.season-room .sn-sb-stat b small {
+  font-weight: 500;
+  font-size: 0.86em;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-sb-stat.is-highlight {
+  border-color: rgba(246, 204, 27, 0.35);
+  background: rgba(246, 204, 27, 0.1);
+}
+
+.season-room .sn-sb-stat.is-highlight b {
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-sb-chase {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 11px;
+  border: 1px solid rgba(246, 204, 27, 0.24);
+  background: linear-gradient(90deg, rgba(246, 204, 27, 0.14), rgba(246, 204, 27, 0.03));
+}
+
+.season-room .sn-sb-chase b {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.88rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #fff3c8;
+}
+
+.season-room .sn-sb-chase span {
+  font-family: var(--font-cond);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.season-room .sn-sb-chase.is-first {
+  border-color: var(--sn-line);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.season-room .sn-sb-chase.is-first b {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.season-room .sn-sb-inningsbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+  font-family: var(--font-cond);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.46);
+}
+
+.season-room .sn-live-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: 14px;
+  align-items: start;
+}
+
+.season-room .sn-live-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.season-room .sn-live-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.season-room .sn-crease-card {
+  padding: 14px 16px;
+}
+
+.season-room .sn-batters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.season-room .sn-batter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  border-radius: 12px;
+  border: 1px solid var(--sn-line);
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.season-room .sn-batter.is-striker {
+  border-color: rgba(246, 204, 27, 0.38);
+  background: linear-gradient(120deg, rgba(246, 204, 27, 0.1), rgba(0, 0, 0, 0.26));
+}
+
+.season-room .sn-batter-id {
+  flex: 1;
+  min-width: 0;
+}
+
+.season-room .sn-batter-name {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.94);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-onstrike {
+  margin-left: 1px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1;
+  color: var(--sn-gold);
+}
+
+.season-room .sn-batter-role {
+  margin-top: 1px;
+  font-family: var(--font-cond);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sn-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-batter-nums {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.season-room .sn-batter-runs {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.season-room .sn-batter-runs small {
+  margin-left: 2px;
+  font-family: var(--font-cond);
+  font-weight: 500;
+  font-size: 0.7rem;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-batter-mini {
+  margin-top: 3px;
+  font-family: var(--font-cond);
+  font-size: 0.6rem;
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.42);
+  white-space: nowrap;
+}
+
+.season-room .sn-bowler-line {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.season-room .sn-bowler-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.season-room .sn-bowler-label .sn-teamtag-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.season-room .sn-bowler-current {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.42rem 0.6rem;
+  border-radius: 10px;
+  border: 1px solid var(--sn-line);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.season-room .sn-bowler-id {
+  flex: 1;
+  min-width: 0;
+}
+
+.season-room .sn-bowler-id b {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-bowler-id small {
+  display: block;
+  margin-top: 1px;
+  font-family: var(--font-cond);
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  color: var(--sn-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-figure {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--sn-gold-2);
+  white-space: nowrap;
+}
+
+.season-room .sn-bowler-empty {
+  padding: 0.5rem 0.6rem;
+  border-radius: 10px;
+  border: 1px dashed rgba(246, 204, 27, 0.25);
+  background: rgba(246, 204, 27, 0.05);
+  font-family: var(--font-cond);
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-thisover {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.season-room .sn-thisover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.season-room .sn-balls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 30px;
+}
+
+.season-room .sn-ball {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.78);
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.78rem;
+  line-height: 1;
+  animation: sn-pop 0.25s ease both;
+}
+
+.season-room .sn-ball.is-dot {
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.season-room .sn-ball.is-run {
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+}
+
+.season-room .sn-ball.is-four {
+  border-radius: 9px;
+  border-color: rgba(125, 183, 255, 0.45);
+  background: rgba(125, 183, 255, 0.22);
+  color: #cfe4ff;
+}
+
+.season-room .sn-ball.is-six {
+  border-radius: 9px;
+  border-color: rgba(185, 162, 255, 0.5);
+  background: rgba(185, 162, 255, 0.24);
+  color: #e6dbff;
+}
+
+.season-room .sn-ball.is-wicket {
+  border-radius: 9px;
+  border-color: rgba(255, 90, 90, 0.5);
+  background: rgba(255, 90, 90, 0.24);
+  color: #ffc0c0;
+}
+
+.season-room .sn-ball.is-extra {
+  min-width: 34px;
+  border-radius: 999px;
+  border-color: rgba(255, 190, 90, 0.38);
+  background: rgba(255, 190, 90, 0.16);
+  color: #ffd79a;
+  font-size: 0.68rem;
+  padding: 0 7px;
+}
+
+.season-room .sn-ball-empty {
+  padding: 0.2rem 0;
+  font-family: var(--font-cond);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+/* ---- over chart ---- */
+
+.season-room .sn-chart-card {
+  padding: 12px 14px;
+}
+
+.season-room .sn-chart-card .sn-card-head {
+  margin-bottom: 8px;
+}
+
+.season-room .sn-overchart {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  align-items: end;
+  gap: 3px;
+  height: 132px;
+  padding-top: 4px;
+}
+
+.season-room .sn-overcol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  height: 100%;
+  min-width: 0;
+}
+
+.season-room .sn-overval {
+  height: 10px;
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.6rem;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+}
+
+.season-room .sn-overcol.is-empty .sn-overval {
+  color: rgba(255, 255, 255, 0.22);
+}
+
+.season-room .sn-overcol-track {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.035);
+  overflow: hidden;
+}
+
+.season-room .sn-overcol.is-empty .sn-overcol-track {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px dashed rgba(255, 255, 255, 0.05);
+}
+
+.season-room .sn-overbar {
+  display: block;
+  width: 72%;
+  max-width: 14px;
+  min-height: 2px;
+  border-radius: 4px 4px 2px 2px;
+  transition: height 0.2s ease;
+}
+
+.season-room .sn-overwkt {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: #ff6b6b;
+  box-shadow: 0 0 6px rgba(255, 107, 107, 0.8);
+}
+
+.season-room .sn-overcol-num {
+  font-family: var(--font-cond);
+  font-size: 0.54rem;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.28);
+}
+
+.season-room .sn-overcol.is-current .sn-overcol-num {
+  color: var(--sn-gold);
+}
+
+.season-room .sn-overcol.is-wicket .sn-overcol-num {
+  color: #ff9a9a;
+}
+
+/* ---- commentary feed ---- */
+
+.season-room .sn-feed-card {
+  padding: 14px 16px;
+}
+
+.season-room .sn-feed-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.season-room .sn-feed-tabs {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--sn-line);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.season-room .sn-feed-tabs button {
+  border: 0;
+  background: transparent;
+  padding: 0.36rem 0.65rem;
+  border-radius: 7px;
+  color: rgba(255, 255, 255, 0.58);
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.season-room .sn-feed-tabs button:hover {
+  color: #fff;
+}
+
+.season-room .sn-feed-tabs button.is-active {
+  background: var(--sn-gold);
+  color: #141004;
+  box-shadow: 0 6px 16px -10px rgba(246, 204, 27, 0.7);
+}
+
+.season-room .sn-commentary {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+.season-room .sn-comment {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 0.68rem 0.2rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+}
+
+.season-room .sn-comment:last-child {
+  border-bottom: 0;
+}
+
+.season-room .sn-comment.is-big {
+  background: linear-gradient(90deg, rgba(246, 204, 27, 0.07), transparent 78%);
+}
+
+.season-room .sn-comment-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 5px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.82);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.74rem;
+  line-height: 1;
+}
+
+.season-room .sn-comment.is-dot .sn-comment-badge {
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.season-room .sn-comment.is-four .sn-comment-badge {
+  border-color: rgba(125, 183, 255, 0.35);
+  background: rgba(125, 183, 255, 0.2);
+  color: #bfdcff;
+}
+
+.season-room .sn-comment.is-six .sn-comment-badge {
+  border-color: rgba(185, 162, 255, 0.4);
+  background: rgba(185, 162, 255, 0.22);
+  color: #e0d3ff;
+}
+
+.season-room .sn-comment.is-wicket .sn-comment-badge {
+  border-color: rgba(255, 90, 90, 0.4);
+  background: rgba(255, 90, 90, 0.22);
+  color: #ffb7b7;
+}
+
+.season-room .sn-comment.is-extra .sn-comment-badge {
+  border-color: rgba(255, 190, 90, 0.3);
+  background: rgba(255, 190, 90, 0.14);
+  color: #ffd79a;
+}
+
+.season-room .sn-comment.is-over .sn-comment-badge {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+}
+
+.season-room .sn-comment.is-innings .sn-comment-badge,
+.season-room .sn-comment.is-match .sn-comment-badge,
+.season-room .sn-comment.is-milestone .sn-comment-badge,
+.season-room .sn-comment.is-impact .sn-comment-badge {
+  border-color: rgba(246, 204, 27, 0.35);
+  background: rgba(246, 204, 27, 0.18);
+  color: var(--sn-gold-2);
+  font-size: 0.62rem;
+}
+
+.season-room .sn-comment-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.season-room .sn-comment-text {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.season-room .sn-comment.is-big .sn-comment-text {
+  color: #fff;
+  font-weight: 500;
+}
+
+.season-room .sn-comment-detail {
+  margin: 3px 0 0;
+  font-family: var(--font-cond);
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+  line-height: 1.45;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-comment-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  gap: 2px;
+  min-width: 62px;
+  font-family: var(--font-cond);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sn-dim);
+  white-space: nowrap;
+}
+
+.season-room .sn-comment-meta b {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.season-room .sn-more {
+  display: block;
+  margin: 12px auto 2px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--sn-line-strong);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.75);
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.season-room .sn-more:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+}
+
+/* ---- captain's controls ---- */
+
+.season-room .sn-control-label {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.season-room .sn-control-label .sn-muted {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.season-room .sn-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.season-room .sn-controls .sn-card-head {
+  margin-bottom: 0;
+}
+
+.season-room .sn-controls .sn-seg {
+  width: 100%;
+}
+
+.season-room .sn-controls .sn-hint {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.season-room .sn-control-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 2px;
+  padding: 0.55rem 0.65rem;
+  border-radius: 11px;
+  border: 1px solid var(--sn-line);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.season-room .sn-control-toggle > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.season-room .sn-control-toggle b {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+  line-height: 1.35;
+}
+
+.season-room .sn-control-toggle span {
+  font-size: 0.68rem;
+  line-height: 1.35;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 22px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.season-room .sn-switch > span {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  transition: translate 0.18s ease, background 0.18s ease;
+}
+
+.season-room .sn-switch.is-on {
+  border-color: rgba(246, 204, 27, 0.6);
+  background: rgba(246, 204, 27, 0.34);
+}
+
+.season-room .sn-switch.is-on > span {
+  translate: 18px 0;
+  background: #ffe489;
+}
+
+.season-room .sn-bowler-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 0.6rem 0.65rem;
+  border-radius: 12px;
+  border: 1px solid rgba(246, 204, 27, 0.24);
+  background: rgba(246, 204, 27, 0.05);
+}
+
+.season-room .sn-bowler-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 270px;
+  overflow-y: auto;
+}
+
+.season-room .sn-bowler-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.42rem 0.55rem;
+  border-radius: 9px;
+  border: 1px solid var(--sn-line);
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  text-align: left;
+  transition: translate 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.season-room .sn-bowler-btn:hover {
+  translate: 0 -1px;
+  border-color: rgba(246, 204, 27, 0.45);
+  background: rgba(246, 204, 27, 0.1);
+}
+
+.season-room .sn-bowler-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.season-room .sn-bowler-info b {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-bowler-info small {
+  display: block;
+  font-family: var(--font-cond);
+  font-size: 0.64rem;
+  letter-spacing: 0.03em;
+  color: var(--sn-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-bowler-left {
+  flex-shrink: 0;
+  padding: 0.12rem 0.35rem;
+  border-radius: 6px;
+  border: 1px solid rgba(246, 204, 27, 0.2);
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--sn-gold-2);
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.season-room .sn-await-note {
+  padding: 0.3rem 0;
+  font-family: var(--font-cond);
+  font-size: 0.74rem;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-action-row {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.season-room .sn-action-row > .sn-btn {
+  width: 100%;
+}
+
+.season-room .sn-action-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.season-room .sn-action-sub .sn-btn {
+  flex: 1 1 auto;
+}
+
+.season-room .sn-impact {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px 16px;
+}
+
+.season-room .sn-impact .sn-card-head {
+  margin-bottom: 0;
+}
+
+.season-room .sn-impact-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.season-room .sn-impact-row > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.season-room .sn-impact-row b {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.3;
+}
+
+.season-room .sn-impact-row small {
+  font-family: var(--font-cond);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-impact .sn-hint {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.season-room .sn-impact.is-used {
+  opacity: 0.84;
+}
+
+.season-room .sn-matchinfo {
+  padding: 14px 16px;
+}
+
+.season-room .sn-matchinfo .sn-card-head {
+  margin-bottom: 5px;
+}
+
+.season-room .sn-info-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.76rem;
+}
+
+.season-room .sn-info-row:last-child {
+  border-bottom: 0;
+}
+
+.season-room .sn-info-row span {
+  flex-shrink: 0;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-info-row b {
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.86);
+  text-align: right;
+  line-height: 1.35;
+}
+
+/* --------------------------------------------------------------------------
+   Full scorecard
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-scorecards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.season-room .sn-scorecards.is-embedded {
+  gap: 12px;
+}
+
+.season-room .sn-innings-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.season-room .sn-innings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--sn-line);
+}
+
+.season-room .sn-innings-head-team {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.season-room .sn-innings-head-team .sn-teamtag-name {
+  font-size: 0.94rem;
+}
+
+.season-room .sn-innings-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.28);
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-innings-status.is-live {
+  border-color: rgba(255, 122, 122, 0.4);
+  background: rgba(255, 100, 100, 0.12);
+  color: #ffb9b9;
+}
+
+.season-room .sn-innings-head-score {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  margin-left: auto;
+}
+
+.season-room .sn-innings-score {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.season-room .sn-innings-score span {
+  font-size: 0.64em;
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-innings-overs {
+  font-family: var(--font-cond);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: var(--sn-muted);
+  white-space: nowrap;
+}
+
+.season-room .sn-innings-overs small {
+  font-size: 0.92em;
+  color: var(--sn-dim);
+}
+
+.season-room .sn-innings-card .sn-tablewrap {
+  padding: 0 4px;
+}
+
+.season-room .sn-sc-table {
+  width: 100%;
+  min-width: 540px;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.season-room .sn-sc-table thead th {
+  padding: 0.5rem 0.45rem;
+  border-bottom: 1px solid var(--sn-line);
+  background: rgba(255, 255, 255, 0.02);
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.season-room .sn-sc-table thead th.sn-col-name,
+.season-room .sn-sc-table thead th.sn-col-how {
+  text-align: left;
+}
+
+.season-room .sn-sc-table tbody tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.season-room .sn-sc-table tbody tr.is-striker {
+  background: rgba(246, 204, 27, 0.06);
+}
+
+.season-room .sn-sc-table tbody tr.is-current {
+  background: rgba(246, 204, 27, 0.06);
+}
+
+.season-room .sn-sc-table tbody td,
+.season-room .sn-sc-table tbody th {
+  padding: 0.42rem 0.45rem;
+  vertical-align: middle;
+}
+
+.season-room .sn-sc-table tbody th.sn-col-name {
+  text-align: left;
+  font-weight: inherit;
+  min-width: 170px;
+}
+
+.season-room .sn-sc-table .sn-col-how {
+  text-align: left;
+  min-width: 130px;
+}
+
+.season-room .sn-sc-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.season-room .sn-sc-player-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+}
+
+.season-room .sn-sc-star {
+  margin-left: 2px;
+  color: var(--sn-gold);
+  font-weight: 700;
+}
+
+.season-room .sn-out {
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-notout {
+  font-family: var(--font-cond);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #a9e2ae;
+}
+
+.season-room .sn-sc-table tfoot td {
+  padding: 0.48rem 0.45rem;
+  font-size: 0.78rem;
+  text-align: left;
+}
+
+.season-room .sn-sc-table tfoot tr.sn-sc-extras td {
+  border-top: 1px solid var(--sn-line);
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.season-room .sn-sc-table tfoot tr.sn-sc-extras td.sn-num {
+  text-align: right;
+}
+
+.season-room .sn-sc-table tfoot tr.sn-sc-total td {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.025);
+  font-family: var(--font-cond);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #fff;
+}
+
+.season-room .sn-sc-table tfoot tr.sn-sc-total td.sn-num {
+  text-align: right;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-dnb,
+.season-room .sn-fow {
+  margin: 0;
+  padding: 0.55rem 0.9rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-dnb span,
+.season-room .sn-fow span {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.season-room .sn-bowl-wrap {
+  border-top: 1px solid var(--sn-line);
+}
+
+.season-room .sn-bowl-table {
+  min-width: 480px;
+}
+
+.season-room .sn-bowl-live {
+  color: #ffb0b0;
+  font-size: 0.7rem;
+}
+
+.season-room .sn-superover-note {
+  margin: 0;
+  padding: 0.55rem 0.9rem;
+  border-top: 1px solid rgba(246, 204, 27, 0.2);
+  background: rgba(246, 204, 27, 0.07);
+  font-family: var(--font-cond);
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  color: var(--sn-gold-2);
+}
+
+/* --------------------------------------------------------------------------
+   Post-match
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-post {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.season-room .sn-post-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 22px;
+  border: 1px solid var(--sn-line-strong);
+  overflow: hidden;
+  box-shadow: 0 30px 80px -50px #000, inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.season-room .sn-post-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.season-room .sn-post-verdict {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.season-room .sn-post-winnerline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.season-room .sn-post-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.7rem, 3.6vw, 2.7rem);
+  line-height: 1.02;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #fff6d8;
+  text-shadow: 0 10px 36px rgba(246, 204, 27, 0.16);
+}
+
+.season-room .sn-post-margin {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: clamp(0.95rem, 1.6vw, 1.12rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sn-gold-2);
+  line-height: 1.35;
+}
+
+.season-room .sn-post-sub {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-post-scores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.season-room .sn-post-score {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0.8rem 0.9rem;
+  border-radius: 14px;
+  border: 1px solid var(--sn-line);
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.season-room .sn-post-score.is-winner {
+  border-color: rgba(246, 204, 27, 0.36);
+  background: linear-gradient(150deg, rgba(246, 204, 27, 0.1), rgba(0, 0, 0, 0.32));
+}
+
+.season-room .sn-post-score.is-user {
+  box-shadow: inset 0 0 0 1px rgba(125, 183, 255, 0.16);
+}
+
+.season-room .sn-post-score-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-cond);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sn-dim);
+}
+
+.season-room .sn-post-score-head .sn-teamtag-name {
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.season-room .sn-post-score-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.season-room .sn-post-score-main b {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.65rem, 3vw, 2.15rem);
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.season-room .sn-post-score-main b span {
+  margin-left: 1px;
+  font-size: 0.62em;
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-post-score-main small {
+  font-family: var(--font-cond);
+  font-size: 0.74rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sn-muted);
+  white-space: nowrap;
+}
+
+.season-room .sn-post-score-win {
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-post-hero-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-cond);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.season-room .sn-post-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 16px;
+  align-items: start;
+}
+
+.season-room .sn-post-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.season-room .sn-post-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.season-room .sn-pom-card {
+  padding: 16px;
+}
+
+.season-room .sn-pom-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.season-room .sn-pom-id {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.season-room .sn-pom-id > b {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  line-height: 1.15;
+}
+
+.season-room .sn-pom-id > span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.season-room .sn-pom-line {
+  flex: 1 1 220px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--sn-line);
+  background: rgba(0, 0, 0, 0.3);
+  font-family: var(--font-cond);
+  font-size: 0.84rem;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  color: #ffe9a8;
+}
+
+.season-room .sn-post-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.season-room .sn-post-next {
+  padding: 16px;
+}
+
+.season-room .sn-post-next .sn-card-head {
+  margin-bottom: 8px;
+}
+
+.season-room .sn-post-next-title {
+  margin-bottom: 4px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.season-room .sn-post-next-teams {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 8px;
+}
+
+.season-room .sn-post-next-teams > span {
+  font-family: var(--font-cond);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--sn-dim);
+}
+
+.season-room .sn-post-next-teams > div {
+  flex: 1 1 130px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.season-room .sn-post-next-teams b {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  line-height: 1.35;
+}
+
+.season-room .sn-post-next-teams small {
+  display: block;
+  font-family: var(--font-cond);
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  color: var(--sn-muted);
+  line-height: 1.4;
+}
+
+.season-room .sn-other-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.season-room .sn-other-results li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.season-room .sn-other-results li:last-child {
+  border-bottom: 0;
+}
+
+.season-room .sn-other-results li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.season-room .sn-other-results b {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.season-room .sn-other-results small {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-cond);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  color: var(--sn-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Points table
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-table-panel {
+  min-width: 0;
+}
+
+.season-room .sn-table-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.season-room .sn-stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0.8rem 0.9rem;
+  border-radius: 14px;
+  border: 1px solid var(--sn-line);
+  background: linear-gradient(160deg, rgba(16, 22, 40, 0.84), rgba(8, 12, 24, 0.88));
+  min-width: 0;
+}
+
+.season-room .sn-stat-tile > span {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sn-dim);
+}
+
+.season-room .sn-stat-tile b {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+  line-height: 1.05;
+  color: #fff;
+}
+
+.season-room .sn-stat-tile small {
+  font-family: var(--font-cond);
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+  color: var(--sn-muted);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-stat-tile b .sn-form {
+  margin-top: 2px;
+}
+
+.season-room .sn-table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.season-room .sn-tablewrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.season-room .sn-standings {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.season-room .sn-standings thead th {
+  padding: 0.65rem 0.6rem;
+  border-bottom: 1px solid var(--sn-line);
+  background: rgba(255, 255, 255, 0.025);
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.season-room .sn-standings thead th.sn-st-pos {
+  text-align: center;
+  width: 46px;
+}
+
+.season-room .sn-standings thead th.sn-st-team {
+  text-align: left;
+}
+
+.season-room .sn-standings thead th.sn-st-form {
+  text-align: left;
+}
+
+.season-room .sn-standings tbody tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: background 0.15s ease;
+}
+
+.season-room .sn-standings tbody tr.is-top4 {
+  background: linear-gradient(90deg, rgba(246, 204, 27, 0.05), transparent 60%);
+}
+
+.season-room .sn-standings tbody tr.is-user {
+  background: linear-gradient(90deg, rgba(246, 204, 27, 0.14), rgba(246, 204, 27, 0.03) 70%);
+  box-shadow: inset 3px 0 0 var(--sn-gold);
+}
+
+.season-room .sn-standings tbody td,
+.season-room .sn-standings tbody th {
+  padding: 0.6rem 0.6rem;
+  vertical-align: middle;
+}
+
+.season-room .sn-standings tbody th.sn-st-team {
+  text-align: left;
+  font-weight: inherit;
+  min-width: 170px;
+}
+
+.season-room .sn-standings tbody th.sn-st-team .sn-teamtag-name {
+  font-size: 0.92rem;
+}
+
+.season-room .sn-standings td.sn-st-pos {
+  text-align: center;
+}
+
+.season-room .sn-standings td.sn-st-form {
+  text-align: left;
+}
+
+.season-room .sn-pos-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.8);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+.season-room .sn-pos-badge.is-top4 {
+  background: rgba(246, 204, 27, 0.16);
+  color: var(--sn-gold-2);
+  box-shadow: inset 0 0 0 1px rgba(246, 204, 27, 0.32);
+}
+
+.season-room .sn-standings .sn-st-pts {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-standings .sn-st-nrr {
+  font-size: 0.82rem;
+}
+
+.season-room .sn-standings tr.sn-cutline td {
+  padding: 0.22rem 0.6rem;
+  border-bottom: 0;
+  background: transparent;
+}
+
+.season-room .sn-cutline td span {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(246, 204, 27, 0.78);
+  white-space: nowrap;
+}
+
+.season-room .sn-cutline td span::before,
+.season-room .sn-cutline td span::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(246, 204, 27, 0.5));
+}
+
+.season-room .sn-cutline td span::after {
+  background: linear-gradient(90deg, rgba(246, 204, 27, 0.5), transparent);
+}
+
+.season-room .sn-table-note {
+  margin: 0;
+  padding: 12px 14px;
+  border-top: 1px solid var(--sn-line);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-table-note .sn-muted {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.7rem;
+  color: var(--sn-dim);
+}
+
+.season-room .sn-table-panel.is-embedded .sn-table-note {
+  padding: 10px 14px;
+}
+
+/* --------------------------------------------------------------------------
+   Fixtures & playoffs bracket
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-fixtures,
+.season-room .sn-leaders {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.season-room .sn-fixtures > .sn-secthead,
+.season-room .sn-leaders > .sn-secthead {
+  margin-bottom: 0;
+}
+
+.season-room .sn-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.season-room .sn-subtab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.48rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--sn-line);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.65);
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.season-room .sn-subtab:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
+
+.season-room .sn-subtab.is-active {
+  border-color: rgba(246, 204, 27, 0.42);
+  background: rgba(246, 204, 27, 0.16);
+  color: #ffe69a;
+}
+
+.season-room .sn-subtab-count {
+  padding: 0.06rem 0.38rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.season-room .sn-fixture-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.season-room .sn-fixture-section > .sn-alert {
+  margin-bottom: 0;
+}
+
+.season-room .sn-fixture-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.season-room .sn-fixture {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--sn-line);
+  background: linear-gradient(160deg, rgba(15, 21, 38, 0.86), rgba(8, 12, 23, 0.9));
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.season-room .sn-fixture.is-user {
+  box-shadow: inset 3px 0 0 rgba(246, 204, 27, 0.5);
+}
+
+.season-room .sn-fixture.is-next {
+  border-color: rgba(246, 204, 27, 0.48);
+  background: linear-gradient(160deg, rgba(28, 27, 32, 0.92), rgba(11, 12, 20, 0.94));
+  box-shadow: 0 18px 40px -30px rgba(246, 204, 27, 0.55), inset 3px 0 0 var(--sn-gold);
+}
+
+.season-room .sn-fixture-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.5rem;
+  font-family: var(--font-cond);
+  font-size: 0.66rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  line-height: 1.35;
+}
+
+.season-room .sn-fixture-tag {
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.season-room .sn-fixture-venue {
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.season-room .sn-fixture-meta .sn-chip {
+  margin-left: auto;
+}
+
+.season-room .sn-fixture-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.season-room .sn-fx-team {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.season-room .sn-fx-team.is-away {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.season-room .sn-fx-team .sn-teamtag {
+  max-width: 100%;
+}
+
+.season-room .sn-fx-team .sn-teamtag-name {
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.season-room .sn-fx-team.is-winner .sn-teamtag-name {
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-fx-score {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.78);
+  white-space: nowrap;
+  line-height: 1.25;
+}
+
+.season-room .sn-fx-team.is-winner .sn-fx-score {
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-fx-mid {
+  min-width: 58px;
+  max-width: 118px;
+  text-align: center;
+}
+
+.season-room .sn-fx-mid b {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  line-height: 1.25;
+}
+
+.season-room .sn-fx-mid small {
+  display: block;
+  margin-top: 1px;
+  font-family: var(--font-cond);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  color: var(--sn-dim);
+  line-height: 1.35;
+}
+
+.season-room .sn-fixture-result {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.season-room .sn-fixture-result .sn-muted {
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+}
+
+.season-room .sn-fixture-note {
+  line-height: 1.5;
+}
+
+.season-room .sn-round-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.season-room .sn-round-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 48px;
+  padding: 0.35rem 0.42rem;
+  border-radius: 10px;
+  border: 1px solid var(--sn-line);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.6);
+  font-family: var(--font-cond);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.season-room .sn-round-pill:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.season-room .sn-round-pill b {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+}
+
+.season-room .sn-round-pill span {
+  font-size: 0.54rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sn-dim);
+  line-height: 1.3;
+}
+
+.season-room .sn-round-pill.has-user {
+  border-color: rgba(246, 204, 27, 0.24);
+}
+
+.season-room .sn-round-pill.has-user b {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.season-room .sn-round-pill.is-done {
+  background: rgba(143, 214, 148, 0.07);
+}
+
+.season-room .sn-round-pill.is-done span {
+  color: rgba(143, 214, 148, 0.82);
+}
+
+.season-room .sn-round-pill.is-started {
+  border-color: rgba(125, 183, 255, 0.36);
+}
+
+.season-room .sn-round-pill.is-started span {
+  color: var(--sn-blue);
+}
+
+.season-room .sn-round-pill.is-active {
+  border-color: rgba(246, 204, 27, 0.55);
+  background: rgba(246, 204, 27, 0.16);
+  box-shadow: 0 8px 22px -16px rgba(246, 204, 27, 0.8);
+}
+
+.season-room .sn-round-pill.is-active b {
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-round-pill.is-active span {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.season-room .sn-round-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.season-room .sn-round-head .sn-hint {
+  max-width: 620px;
+  margin-top: 3px;
+  line-height: 1.45;
+}
+
+.season-room .sn-bracket {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.season-room .sn-bracket-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.season-room .sn-bracket-col-head {
+  padding: 0 0.1rem 0.35rem;
+  border-bottom: 1px solid var(--sn-line);
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.season-room .sn-bracket-node {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--sn-line);
+  background: linear-gradient(160deg, rgba(16, 22, 42, 0.9), rgba(8, 12, 24, 0.92));
+}
+
+.season-room .sn-bracket-node.is-done {
+  border-color: rgba(246, 204, 27, 0.22);
+}
+
+.season-room .sn-bracket-node-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.season-room .sn-bracket-node-head small {
+  font-family: var(--font-cond);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sn-dim);
+  white-space: nowrap;
+}
+
+.season-room .sn-bracket-label {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.season-room .sn-bracket-node.is-done .sn-bracket-label {
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-bracket-teams {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.season-room .sn-bracket-team {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.35rem 0.45rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.season-room .sn-bracket-team.is-tbd {
+  border: 1px dashed rgba(255, 255, 255, 0.11);
+  background: transparent;
+  color: var(--sn-dim);
+}
+
+.season-room .sn-bracket-team.is-winner {
+  border-color: rgba(246, 204, 27, 0.35);
+  background: rgba(246, 204, 27, 0.09);
+}
+
+.season-room .sn-bracket-dot {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+}
+
+.season-room .sn-bracket-name {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.82);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-bracket-team.is-tbd .sn-bracket-name {
+  font-weight: 500;
+  color: var(--sn-dim);
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.season-room .sn-bracket-team.is-winner .sn-bracket-name {
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-bracket-score {
+  flex-shrink: 0;
+  margin-left: auto;
+  font-family: var(--font-cond);
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+}
+
+.season-room .sn-bracket-team.is-winner .sn-bracket-score {
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-bracket-node-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 7px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  font-size: 0.7rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.season-room .sn-bracket-venue {
+  font-family: var(--font-cond);
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sn-dim);
+}
+
+.season-room .sn-champion-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(246, 204, 27, 0.32);
+  background:
+    radial-gradient(280px 120px at 50% 0%, rgba(246, 204, 27, 0.18), transparent 70%),
+    rgba(0, 0, 0, 0.25);
+  text-align: center;
+  overflow: hidden;
+}
+
+.season-room .sn-champion-team {
+  margin-top: 2px;
+}
+
+.season-room .sn-champion-trophy {
+  font-size: 2.2rem;
+  line-height: 1;
+  filter: drop-shadow(0 8px 18px rgba(246, 204, 27, 0.4));
+}
+
+.season-room .sn-champion-box.is-empty {
+  border-style: dashed;
+  border-color: var(--sn-line);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.season-room .sn-champion-tbd {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sn-dim);
+}
+
+/* --------------------------------------------------------------------------
+   Leaderboards
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-cap-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.season-room .sn-cap-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--sn-line-strong);
+  background: linear-gradient(160deg, rgba(16, 22, 40, 0.9), rgba(8, 12, 24, 0.92));
+  overflow: hidden;
+}
+
+.season-room .sn-cap-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--cap-bar, linear-gradient(90deg, #f6cc1b, #fff0a8));
+}
+
+.season-room .sn-cap-card.is-orange {
+  --cap-bar: linear-gradient(90deg, #ff9d3c, #ffd28a);
+  border-color: rgba(255, 157, 60, 0.26);
+}
+
+.season-room .sn-cap-card.is-purple {
+  --cap-bar: linear-gradient(90deg, #9b6bff, #d5bbff);
+  border-color: rgba(155, 107, 255, 0.28);
+}
+
+.season-room .sn-cap-card.is-gold {
+  --cap-bar: linear-gradient(90deg, #f6cc1b, #fff0a8);
+  border-color: rgba(246, 204, 27, 0.26);
+}
+
+.season-room .sn-cap-kicker {
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.64rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.66);
+  line-height: 1.4;
+}
+
+.season-room .sn-cap-card.is-orange .sn-cap-kicker {
+  color: #ffb25c;
+}
+
+.season-room .sn-cap-card.is-purple .sn-cap-kicker {
+  color: #c8adff;
+}
+
+.season-room .sn-cap-card.is-gold .sn-cap-kicker {
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-cap-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.season-room .sn-cap-id {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.season-room .sn-cap-id b {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-cap-id > span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.season-room .sn-cap-id small {
+  font-family: var(--font-cond);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-cap-value {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.season-room .sn-cap-empty {
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--sn-dim);
+}
+
+.season-room .sn-cat-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--sn-line);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.season-room .sn-cat-tab {
+  border: 0;
+  background: transparent;
+  padding: 0.42rem 0.7rem;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.6);
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.25;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.season-room .sn-cat-tab:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+}
+
+.season-room .sn-cat-tab.is-active {
+  background: rgba(246, 204, 27, 0.16);
+  color: #ffe69a;
+  box-shadow: inset 0 0 0 1px rgba(246, 204, 27, 0.36);
+}
+
+.season-room .sn-leader-card {
+  padding: 14px 0 0;
+  overflow: hidden;
+}
+
+.season-room .sn-leader-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0 16px 10px;
+}
+
+.season-room .sn-leader-head .sn-hint {
+  margin-top: 2px;
+}
+
+.season-room .sn-leader-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.season-room .sn-leader-row {
+  display: grid;
+  grid-template-columns: 30px 42px minmax(0, 1.35fr) minmax(72px, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 0.58rem 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  transition: background 0.15s ease;
+}
+
+.season-room .sn-leader-row:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.season-room .sn-leader-row.is-top {
+  background: linear-gradient(90deg, rgba(246, 204, 27, 0.06), transparent 70%);
+}
+
+.season-room .sn-leader-row.is-user {
+  box-shadow: inset 3px 0 0 rgba(125, 183, 255, 0.65);
+}
+
+.season-room .sn-leader-row.is-user.is-top {
+  box-shadow: inset 3px 0 0 var(--sn-gold);
+}
+
+.season-room .sn-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.55);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.88rem;
+  line-height: 1;
+}
+
+.season-room .sn-rank.is-rank-1 {
+  background: linear-gradient(160deg, #ffe585, #e0a90a);
+  color: #211702;
+}
+
+.season-room .sn-rank.is-rank-2 {
+  background: linear-gradient(160deg, #e8edf5, #98a3b8);
+  color: #141821;
+}
+
+.season-room .sn-rank.is-rank-3 {
+  background: linear-gradient(160deg, #e2a778, #a8653a);
+  color: #1d0f05;
+}
+
+.season-room .sn-leader-id {
+  min-width: 0;
+}
+
+.season-room .sn-leader-name {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.93);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-leader-sub {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 2px;
+  font-family: var(--font-cond);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: var(--sn-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-leader-sub > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-leader-val {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+
+.season-room .sn-leader-val b {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.08rem;
+  line-height: 1;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.season-room .sn-leader-val b.is-good {
+  color: var(--sn-green);
+}
+
+.season-room .sn-leader-val small {
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.56rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sn-dim);
+}
+
+.season-room .sn-leader-detail {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-family: var(--font-cond);
+  font-size: 0.74rem;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.55);
+  text-align: right;
+}
+
+.season-room .sn-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 26px 16px;
+  text-align: center;
+}
+
+.season-room .sn-empty-state > span {
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+.season-room .sn-empty-state b {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.season-room .sn-empty-state p {
+  max-width: 420px;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-leader-note {
+  line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+   Squad & XI editor
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-squad {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.season-room .sn-squad > .sn-alert {
+  margin-bottom: 0;
+}
+
+.season-room .sn-squad-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+  align-items: start;
+}
+
+.season-room .sn-squad-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.season-room .sn-squad-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.season-room .sn-lineup-card {
+  padding: 16px 16px 14px;
+}
+
+.season-room .sn-swap-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+  padding: 0.6rem 0.8rem;
+  border-radius: 11px;
+  border: 1px solid rgba(246, 204, 27, 0.36);
+  background: linear-gradient(100deg, rgba(246, 204, 27, 0.14), rgba(246, 204, 27, 0.03));
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.season-room .sn-swap-banner b {
+  color: var(--sn-gold-2);
+  font-weight: 600;
+}
+
+.season-room .sn-lineup-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.season-room .sn-lineup-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.025);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.season-room .sn-lineup-row:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.season-room .sn-lineup-row.is-swap-target {
+  border-style: dashed;
+  border-color: rgba(246, 204, 27, 0.36);
+  background: rgba(246, 204, 27, 0.04);
+}
+
+.season-room .sn-lineup-row.is-empty {
+  justify-content: flex-start;
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.1);
+  background: transparent;
+}
+
+.season-room .sn-lineup-row.is-empty:hover {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: transparent;
+}
+
+.season-room .sn-order-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.65);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.74rem;
+  line-height: 1;
+}
+
+.season-room .sn-lineup-row.is-empty .sn-order-num {
+  background: transparent;
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  color: var(--sn-dim);
+}
+
+.season-room .sn-player-cell {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.season-room .sn-player-name {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.94);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-player-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-cond);
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+  color: var(--sn-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-overseas {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  border: 1px solid rgba(125, 183, 255, 0.3);
+  background: rgba(125, 183, 255, 0.1);
+  color: #a9d0ff;
+  font-size: 0.58rem;
+  line-height: 1;
+}
+
+.season-room .sn-role-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.04rem 0.36rem;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.season-room .sn-role-chip.is-bat {
+  border-color: rgba(125, 183, 255, 0.32);
+  background: rgba(125, 183, 255, 0.12);
+  color: #c2dcff;
+}
+
+.season-room .sn-role-chip.is-wk {
+  border-color: rgba(143, 214, 148, 0.32);
+  background: rgba(143, 214, 148, 0.12);
+  color: #bcebc0;
+}
+
+.season-room .sn-role-chip.is-ar {
+  border-color: rgba(185, 162, 255, 0.36);
+  background: rgba(185, 162, 255, 0.14);
+  color: #d8c8ff;
+}
+
+.season-room .sn-role-chip.is-pace {
+  border-color: rgba(255, 122, 122, 0.32);
+  background: rgba(255, 122, 122, 0.12);
+  color: #ffc0c0;
+}
+
+.season-room .sn-role-chip.is-spin {
+  border-color: rgba(246, 204, 27, 0.34);
+  background: rgba(246, 204, 27, 0.12);
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-empty-slot-text {
+  padding: 0.2rem 0;
+  font-family: var(--font-cond);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: var(--sn-dim);
+}
+
+.season-room .sn-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.season-room .sn-swap-here {
+  flex-shrink: 0;
+}
+
+.season-room .sn-save-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sn-line);
+}
+
+.season-room .sn-checks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.season-room .sn-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.16rem 0.46rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.64rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.6);
+  white-space: nowrap;
+}
+
+.season-room .sn-check i {
+  font-style: normal;
+  font-size: 0.62rem;
+  line-height: 1;
+}
+
+.season-room .sn-check.is-ok {
+  border-color: rgba(143, 214, 148, 0.32);
+  background: rgba(143, 214, 148, 0.08);
+  color: #b6e7ba;
+}
+
+.season-room .sn-check.is-bad {
+  border-color: rgba(255, 122, 122, 0.36);
+  background: rgba(255, 122, 122, 0.09);
+  color: #ffb3b3;
+}
+
+.season-room .sn-save-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.season-room .sn-validation-msg {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: #ffb3b3;
+  text-align: right;
+}
+
+.season-room .sn-impact-card {
+  padding: 16px;
+}
+
+.season-room .sn-impact-card .sn-hint {
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+
+.season-room .sn-impact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.season-room .sn-impact-opt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 0.42rem 0.5rem;
+  border-radius: 11px;
+  border: 1px solid var(--sn-line);
+  background: rgba(255, 255, 255, 0.03);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.season-room .sn-impact-opt:hover:not(:disabled) {
+  border-color: rgba(246, 204, 27, 0.38);
+  background: rgba(246, 204, 27, 0.06);
+}
+
+.season-room .sn-impact-opt.is-selected {
+  border-color: rgba(246, 204, 27, 0.55);
+  background: linear-gradient(120deg, rgba(246, 204, 27, 0.16), rgba(246, 204, 27, 0.04));
+  box-shadow: inset 0 0 0 1px rgba(246, 204, 27, 0.16);
+}
+
+.season-room .sn-impact-opt:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.season-room .sn-impact-opt-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.season-room .sn-impact-opt-info b {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-impact-opt-info small {
+  font-family: var(--font-cond);
+  font-size: 0.64rem;
+  letter-spacing: 0.03em;
+  color: var(--sn-muted);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-impact-opt .sn-ovr {
+  padding: 0.1rem 0.3rem;
+  font-size: 0.72rem;
+}
+
+.season-room .sn-impact-opt-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  flex-shrink: 0;
+  color: var(--sn-gold);
+  font-size: 0.76rem;
+  line-height: 1;
+}
+
+.season-room .sn-bench-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.season-room .sn-bench-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0.36rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.season-room .sn-bench-row:last-child {
+  border-bottom: 0;
+}
+
+.season-room .sn-bench-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.season-room .sn-bench-info b {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-bench-info small {
+  display: block;
+  margin-top: 1px;
+  font-family: var(--font-cond);
+  font-size: 0.66rem;
+  letter-spacing: 0.03em;
+  color: var(--sn-muted);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-impact-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.04rem 0.3rem;
+  border-radius: 4px;
+  border: 1px solid rgba(246, 204, 27, 0.4);
+  background: rgba(246, 204, 27, 0.16);
+  color: var(--sn-gold-2);
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.54rem;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+}
+
+.season-room .sn-bench-row .sn-btn {
+  flex-shrink: 0;
+}
+
+.season-room .sn-bench-note {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.09);
+  line-height: 1.5;
+}
+
+.season-room .sn-bench-note b {
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 600;
+}
+
+.season-room .sn-injury-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.season-room .sn-injury-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0.42rem 0.5rem;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 122, 122, 0.22);
+  background: rgba(255, 122, 122, 0.05);
+}
+
+.season-room .sn-injury-list li > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.season-room .sn-injury-list b {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-injury-list small {
+  font-family: var(--font-cond);
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  color: #ffb3b3;
+}
+
+.season-room .sn-unavailable-note {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.09);
+  line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+   Season end
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-end {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.season-room .sn-end-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 30px 24px 26px;
+  border-radius: 24px;
+  border: 1px solid rgba(246, 204, 27, 0.28);
+  background:
+    radial-gradient(640px 300px at 50% -10%, rgba(246, 204, 27, 0.2), transparent 72%),
+    linear-gradient(160deg, #131a2e 0%, #080d1a 60%, #050810 100%);
+  box-shadow: 0 40px 100px -60px #000, inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  text-align: center;
+}
+
+.season-room .sn-end-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(from 190deg at 50% -20%, rgba(255, 255, 255, 0.03) 0deg 3deg, transparent 3deg 12deg);
+  pointer-events: none;
+}
+
+.season-room .sn-end-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.season-room .sn-end-trophy {
+  font-size: clamp(3rem, 7vw, 4.6rem);
+  line-height: 1;
+  margin-bottom: 4px;
+  filter: drop-shadow(0 14px 30px rgba(246, 204, 27, 0.45));
+  animation: sn-trophy 3.6s ease-in-out infinite;
+}
+
+.season-room .sn-end-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 4.6vw, 3.2rem);
+  line-height: 1.02;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #fff6d8;
+  text-shadow: 0 12px 44px rgba(246, 204, 27, 0.2);
+}
+
+.season-room .sn-end-champ {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  padding: 0.6rem 1rem 0.6rem 0.75rem;
+  border-radius: 16px;
+  border: 1px solid rgba(246, 204, 27, 0.36);
+  background: rgba(0, 0, 0, 0.32);
+  text-align: left;
+}
+
+.season-room .sn-end-champ > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.season-room .sn-end-champ b {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  line-height: 1.15;
+}
+
+.season-room .sn-end-champ span {
+  font-family: var(--font-cond);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: var(--sn-muted);
+  line-height: 1.4;
+}
+
+.season-room .sn-end-copy {
+  max-width: 580px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: rgba(235, 240, 255, 0.72);
+}
+
+.season-room .sn-end-final-scores {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.season-room .sn-end-final-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0.45rem 0.7rem;
+  border-radius: 11px;
+  border: 1px solid var(--sn-line);
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.season-room .sn-end-final-score.is-winner {
+  border-color: rgba(246, 204, 27, 0.4);
+  background: rgba(246, 204, 27, 0.1);
+}
+
+.season-room .sn-end-final-score .sn-teamtag-name {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.season-room .sn-end-final-score b {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.08rem;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.season-room .sn-end-final-score.is-winner b {
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-end-final-score small {
+  font-family: var(--font-cond);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--sn-muted);
+  white-space: nowrap;
+}
+
+.season-room .sn-end-usercard {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.season-room .sn-end-usercard > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 108px;
+  padding: 0.55rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid var(--sn-line);
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.season-room .sn-end-usercard i {
+  font-style: normal;
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.season-room .sn-end-usercard b {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.28rem;
+  line-height: 1.05;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.season-room .sn-end-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.season-room .sn-end-awards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.season-room .sn-award-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  padding: 14px 15px 13px;
+  border-radius: 16px;
+  border: 1px solid var(--sn-line-strong);
+  background: linear-gradient(160deg, rgba(16, 22, 42, 0.9), rgba(8, 12, 24, 0.94));
+  overflow: hidden;
+  box-shadow: 0 24px 60px -50px #000;
+}
+
+.season-room .sn-award-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--award-bar, linear-gradient(90deg, #f6cc1b, #fff0a8));
+}
+
+.season-room .sn-award-card.is-orange {
+  --award-bar: linear-gradient(90deg, #ff9d3c, #ffd28a);
+  border-color: rgba(255, 157, 60, 0.26);
+}
+
+.season-room .sn-award-card.is-purple {
+  --award-bar: linear-gradient(90deg, #9b6bff, #d5bbff);
+  border-color: rgba(155, 107, 255, 0.28);
+}
+
+.season-room .sn-award-card.is-gold {
+  --award-bar: linear-gradient(90deg, #f6cc1b, #fff0a8);
+  border-color: rgba(246, 204, 27, 0.26);
+}
+
+.season-room .sn-award-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.season-room .sn-award-kicker {
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sn-gold-2);
+  line-height: 1.4;
+}
+
+.season-room .sn-award-card.is-orange .sn-award-kicker {
+  color: #ffb25c;
+}
+
+.season-room .sn-award-card.is-purple .sn-award-kicker {
+  color: #c8adff;
+}
+
+.season-room .sn-award-title {
+  margin-top: 1px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.94rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  line-height: 1.15;
+}
+
+.season-room .sn-award-value {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.18rem;
+  line-height: 1.1;
+  color: var(--sn-gold-2);
+  white-space: nowrap;
+  text-align: right;
+}
+
+.season-room .sn-award-card.is-orange .sn-award-value {
+  color: #ffb25c;
+}
+
+.season-room .sn-award-card.is-purple .sn-award-value {
+  color: #c8adff;
+}
+
+.season-room .sn-award-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.season-room .sn-award-id {
+  min-width: 0;
+  flex: 1;
+}
+
+.season-room .sn-award-id b {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-award-id > span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 2px;
+}
+
+.season-room .sn-award-id small {
+  font-family: var(--font-cond);
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-award-detail {
+  padding-top: 8px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.09);
+  font-family: var(--font-cond);
+  font-size: 0.74rem;
+  letter-spacing: 0.03em;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.season-room .sn-end-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.season-room .sn-end-playoffs {
+  padding: 16px;
+}
+
+.season-room .sn-end-playoffs .sn-card-head {
+  margin-bottom: 10px;
+}
+
+.season-room .sn-end-po-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.season-room .sn-end-po-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0.6rem 0.7rem;
+  border-radius: 12px;
+  border: 1px solid var(--sn-line);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.season-room .sn-end-po-item.is-done {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.season-room .sn-end-po-item.is-final {
+  border-color: rgba(246, 204, 27, 0.32);
+  background: linear-gradient(120deg, rgba(246, 204, 27, 0.09), rgba(255, 255, 255, 0.02));
+}
+
+.season-room .sn-end-po-label {
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--sn-gold-2);
+  line-height: 1.35;
+}
+
+.season-room .sn-end-po-teams {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-family: var(--font-cond);
+  font-size: 0.74rem;
+  color: var(--sn-dim);
+  line-height: 1.4;
+}
+
+.season-room .sn-end-po-teams > span:not(.sn-end-po-res):not(.sn-teamtag) {
+  color: var(--sn-dim);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+}
+
+.season-room .sn-end-po-teams .sn-teamtag-name {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.season-room .sn-end-po-teams .is-winner .sn-teamtag-name {
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-end-po-res {
+  margin-left: auto;
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
+  border: 1px solid rgba(246, 204, 27, 0.24);
+  background: rgba(246, 204, 27, 0.08);
+  font-family: var(--font-cond);
+  font-weight: 600;
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: var(--sn-gold-2);
+  white-space: nowrap;
+}
+
+.season-room .sn-end-po-summary {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.season-room .sn-end-po-scores {
+  margin: 0;
+  font-family: var(--font-cond);
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  color: var(--sn-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Hub helpers & misc
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-hub {
+  min-width: 0;
+}
+
+.season-room .sn-hub-side {
+  min-width: 0;
+}
+
+.season-room .sn-hub-xi-btn {
+  margin-left: auto;
+}
+
+.season-room .sn-bench-row .sn-btn,
+.season-room .sn-save-actions .sn-btn {
+  white-space: nowrap;
+}
+
+.season-room .sn-end .sn-table-panel .sn-table-card {
+  padding: 0;
+}
+
+.season-room .sn-end .sn-table-note {
+  font-size: 0.7rem;
+}
+
+/* --------------------------------------------------------------------------
+   Keyframes
+   -------------------------------------------------------------------------- */
+
+@keyframes sn-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sn-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  70% {
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes sn-toast-in {
+  from {
+    opacity: 0;
+    translate: -50% 14px;
+  }
+  to {
+    opacity: 1;
+    translate: -50% 0;
+  }
+}
+
+@keyframes sn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sn-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes sn-coin-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 6px rgba(246, 204, 27, 0.1), 0 18px 40px -18px rgba(246, 204, 27, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(246, 204, 27, 0.05), 0 18px 44px -14px rgba(246, 204, 27, 0.9);
+  }
+}
+
+@keyframes sn-trophy {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(2deg);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1180px) {
+  .season-room .sn-pick-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .season-room .sn-live-grid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+
+  .season-room .sn-hub-grid {
+    grid-template-columns: minmax(0, 1fr) 290px;
+  }
+
+  .season-room .sn-post-grid {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}
+
+@media (max-width: 1020px) {
+  .season-room .sn-pick-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .season-room .sn-live-grid,
+  .season-room .sn-hub-grid,
+  .season-room .sn-squad-grid,
+  .season-room .sn-post-grid,
+  .season-room .sn-break-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .season-room .sn-live-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .season-room .sn-live-side > .sn-controls {
+    grid-column: 1 / -1;
+  }
+
+  .season-room .sn-live-side > .sn-impact,
+  .season-room .sn-live-side > .sn-matchinfo {
+    grid-column: auto;
+  }
+
+  .season-room .sn-hub-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .season-room .sn-squad-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .season-room .sn-post-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .season-room .sn-end-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .season-room .sn-home-hero {
+    grid-template-columns: minmax(0, 1fr) 250px;
+  }
+}
+
+@media (max-width: 860px) {
+  .season-room .sn-wrap {
+    padding: 12px 12px 60px;
+  }
+
+  .season-room .sn-home-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .season-room .sn-home-hero-art {
+    display: none;
+  }
+
+  .season-room .sn-pick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .season-room .sn-home-info {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .season-room .sn-dash-head {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+
+  .season-room .sn-dash-meta {
+    width: 100%;
+  }
+
+  .season-room .sn-dash-stat {
+    flex: 1 1 84px;
+  }
+
+  .season-room .sn-dash-actions {
+    justify-content: flex-start;
+  }
+
+  .season-room .sn-table-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .season-room .sn-end-awards,
+  .season-room .sn-cap-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .season-room .sn-bracket {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .season-room .sn-fixture-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .season-room .sn-ready-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .season-room .sn-xi-preview {
+    max-height: 420px;
+    overflow-y: auto;
+  }
+
+  .season-room .sn-batters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .season-room .sn-post-scores {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .season-room .sn-leader-row {
+    grid-template-columns: 28px 38px minmax(0, 1fr) auto;
+  }
+
+  .season-room .sn-leader-detail {
+    display: none;
+  }
+
+  .season-room .sn-toss-teams {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .season-room .sn-pick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .season-room .sn-pick-body {
+    padding: 9px 9px 10px;
+  }
+
+  .season-room .sn-pick-rows > div:nth-child(4),
+  .season-room .sn-pick-coach {
+    display: none;
+  }
+
+  .season-room .sn-pick-cta {
+    font-size: 0.64rem;
+    padding: 0.4rem 0.35rem;
+  }
+
+  .season-room .sn-pick-note {
+    text-align: left;
+  }
+
+  .season-room .sn-resume {
+    padding: 12px;
+  }
+
+  .season-room .sn-resume-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .season-room .sn-home-facts {
+    gap: 6px;
+  }
+
+  .season-room .sn-fact {
+    padding: 0.32rem 0.55rem;
+  }
+
+  .season-room .sn-tabs {
+    width: 100%;
+  }
+
+  .season-room .sn-dash-team {
+    align-items: flex-start;
+  }
+
+  .season-room .sn-tab {
+    padding: 0.5rem 0.68rem;
+    font-size: 0.76rem;
+  }
+
+  .season-room .sn-next-teams {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .season-room .sn-next-team.is-away {
+    flex-direction: row;
+    text-align: left;
+  }
+
+  .season-room .sn-next-team.is-away .sn-next-teamname {
+    justify-content: flex-start;
+  }
+
+  .season-room .sn-next-vs {
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .season-room .sn-live-side,
+  .season-room .sn-hub-side,
+  .season-room .sn-squad-side,
+  .season-room .sn-post-side {
+    display: flex;
+  }
+
+  .season-room .sn-toss-teams {
+    grid-template-columns: minmax(0, 1fr);
+    text-align: left;
+  }
+
+  .season-room .sn-toss-teams > .sn-toss-team:last-child {
+    flex-direction: row;
+    text-align: left;
+  }
+
+  .season-room .sn-toss-teams > .sn-toss-team:last-child .sn-toss-teamname {
+    justify-content: flex-start;
+  }
+
+  .season-room .sn-toss-vs {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .season-room .sn-choice-grid,
+  .season-room .sn-impact-grid,
+  .season-room .sn-break-performers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .season-room .sn-scoreboard {
+    padding: 14px;
+  }
+
+  .season-room .sn-sb-score {
+    margin-left: 0;
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+
+  .season-room .sn-overchart {
+    height: 108px;
+    gap: 2px;
+  }
+
+  .season-room .sn-overcol-num {
+    font-size: 0.48rem;
+  }
+
+  .season-room .sn-comment-meta {
+    min-width: 48px;
+  }
+
+  .season-room .sn-comment-text {
+    font-size: 0.8rem;
+  }
+
+  .season-room .sn-lineup-row {
+    padding: 0.36rem 0.4rem;
+    gap: 7px;
+  }
+
+  .season-room .sn-lineup-row .sn-ovr {
+    display: none;
+  }
+
+  .season-room .sn-lineup-row .sn-role-chip + span + span,
+  .season-room .sn-hide-xs {
+    display: none;
+  }
+
+  .season-room .sn-order-num {
+    width: 19px;
+    height: 19px;
+    font-size: 0.66rem;
+  }
+
+  .season-room .sn-save-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .season-room .sn-save-actions .sn-btn {
+    flex: 1 1 auto;
+  }
+
+  .season-room .sn-validation-msg {
+    text-align: left;
+  }
+
+  .season-room .sn-post-hero,
+  .season-room .sn-end-hero {
+    padding: 16px;
+  }
+
+  .season-room .sn-post-title {
+    font-size: 1.6rem;
+  }
+
+  .season-room .sn-dash-name {
+    font-size: 1.35rem;
+  }
+
+  .season-room .sn-dash-stat b {
+    font-size: 1.12rem;
+  }
+
+  .season-room .sn-dash-stat {
+    min-width: 70px;
+    padding: 0.42rem 0.55rem;
+  }
+
+  .season-room .sn-table-summary {
+    gap: 8px;
+  }
+
+  .season-room .sn-leader-row {
+    grid-template-columns: 26px 34px minmax(0, 1fr) auto;
+    gap: 7px;
+    padding: 0.52rem 12px;
+  }
+
+  .season-room .sn-leader-head {
+    padding: 0 12px 9px;
+  }
+
+  .season-room .sn-cap-card {
+    padding: 11px 12px;
+  }
+
+  .season-room .sn-modal {
+    padding: 16px;
+  }
+
+  .season-room .sn-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .season-room .sn-modal-actions .sn-btn {
+    width: 100%;
+  }
+
+  .season-room .sn-break-score {
+    font-size: 2.2rem;
+  }
+
+  .season-room .sn-end-usercard > span {
+    flex: 1 1 calc(50% - 8px);
+    min-width: 0;
+  }
+
+  .season-room .sn-foot {
+    font-size: 0.68rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .season-room .sn-pick-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .season-room .sn-pick-art {
+    aspect-ratio: 332 / 140;
+  }
+
+  .season-room .sn-pick-rows > div:nth-child(4),
+  .season-room .sn-pick-coach {
+    display: flex;
+  }
+
+  .season-room .sn-end-final-scores {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .season-room .sn-end-final-score {
+    justify-content: space-between;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .season-room *,
+  .season-room *::before,
+  .season-room *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

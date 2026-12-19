@@ -256,6 +256,59 @@ export function HomeView({
           </div>
         </div>
 
+        {/* season mode banner */}
+        <Link
+          href='/season'
+          className='group relative mt-6 flex flex-col gap-5 overflow-hidden rounded-2xl border border-[#f6cc1b]/25 p-5 transition-colors hover:border-[#f6cc1b]/50 sm:p-6 lg:flex-row lg:items-center lg:justify-between'
+          style={{
+            background:
+              "radial-gradient(560px 240px at 0% 0%, rgba(246,204,27,.15), transparent 70%), linear-gradient(130deg, #111729 0%, #080c18 100%)",
+            boxShadow: "0 30px 70px -50px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.05)",
+          }}>
+          <div className='min-w-0'>
+            <div className='flex flex-wrap items-center gap-2'>
+              <span
+                className='rounded-full border border-[#8fd694]/35 bg-[#8fd694]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#a9e6ad]'
+                style={{ fontFamily: "var(--font-cond)" }}>
+                New · Manager mode
+              </span>
+              <span
+                className='text-[10px] font-bold uppercase tracking-[0.3em] text-[#ffe28a]'
+                style={{ fontFamily: "var(--font-cond)" }}>
+                IPL 2027 Season
+              </span>
+            </div>
+            <h2
+              className='mt-2 text-2xl font-bold uppercase leading-none tracking-wide text-[#fff8e3] sm:text-3xl'
+              style={{
+                fontFamily: "var(--font-display)",
+                textShadow: "0 10px 36px rgba(246,204,27,.18)",
+              }}>
+              Take charge of your franchise
+            </h2>
+            <p className='mt-2 max-w-[640px] text-sm leading-relaxed text-white/60'>
+              Pick one of the ten final squads, set your XI and Impact Player,
+              call the toss and play all 14 league matches plus the
+              playoffs — ball by ball or fast-sim. Injuries, live table,
+              leaderboards and season awards included.
+            </p>
+          </div>
+
+          <div className='flex shrink-0 flex-wrap items-center gap-3 lg:flex-col lg:items-end'>
+            <span
+              className='inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-[#ffe268] to-[#f6cc1b] px-5 py-3 text-sm font-bold uppercase tracking-[0.08em] text-[#171204] shadow-[0_14px_34px_-16px_rgba(246,204,27,.85)] transition-transform group-hover:-translate-y-0.5'
+              style={{ fontFamily: "var(--font-cond)" }}>
+              Play season mode
+              <ArrowRight className='h-4 w-4' />
+            </span>
+            <span
+              className='text-[11px] uppercase tracking-[0.14em] text-white/40'
+              style={{ fontFamily: "var(--font-cond)" }}>
+              14 matches · 70 fixtures · 4 playoffs
+            </span>
+          </div>
+        </Link>
+
         {/* team grid */}
         <h1
           id='franchises'

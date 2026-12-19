@@ -42,6 +42,15 @@ export function SiteHeader({ auctionCount }: { auctionCount?: number }) {
             )}
           </Link>
           <Link
+            href='/season'
+            className='inline-flex items-center gap-1.5 rounded-lg border border-[#f6cc1b]/35 bg-[#f6cc1b]/[0.08] px-3 py-2 text-sm font-semibold text-[#ffe28a] transition-colors hover:border-[#f6cc1b]/60 hover:bg-[#f6cc1b]/[0.16] hover:text-white'>
+            <span
+              className='h-1.5 w-1.5 rounded-full bg-[#8fd694] shadow-[0_0_8px_rgba(143,214,148,.8)]'
+              aria-hidden='true'
+            />
+            Season
+          </Link>
+          <Link
             href='/auction'
             className='rounded-lg bg-[#f6cc1b] px-4 py-2 text-sm font-semibold text-[#111214] shadow-[0_10px_30px_-14px_rgba(246,204,27,.75)] transition-colors hover:bg-[#ffd84a]'>
             Auction

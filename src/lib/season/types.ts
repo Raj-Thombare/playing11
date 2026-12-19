@@ -1,0 +1,336 @@
+import type { Role, TeamId } from "@/data/teams";
+
+/* ====================================================================
+ * IPL 2027 Season — Manager Mode
+ * Shared types for the pure simulation engine + local save format.
+ * ==================================================================== */
+
+/** Batting intent chosen by the user (or the CPU captain). */
+export type Approach = "steady" | "normal" | "attack";
+/** Fielding plan chosen by the user (or the CPU captain). */
+export type FieldSetting = "defend" | "normal" | "attack";
+
+export interface MatchPlayer {
+  id: string;
+  name: string;
+  role: Role;
+  /** 1–100 game rating derived from the player's price (auction bid / retention fee). */
+  rating: number;
+  price: number;
+  overseas: boolean;
+  country: string;
+}
+
+export interface BatterCard {
+  playerId: string;
+  name: string;
+  role: Role;
+  rating: number;
+  runs: number;
+  balls: number;
+  fours: number;
+  sixes: number;
+  /** true once he has walked out to bat */
+  batted: boolean;
+  out: boolean;
+  dismissal?: string;
+}
+
+export interface BowlerCard {
+  playerId: string;
+  name: string;
+  role: Role;
+  rating: number;
+  /** legal balls bowled */
+  balls: number;
+  runs: number;
+  wickets: number;
+  wides: number;
+  noBalls: number;
+}
+
+export interface FallOfWicket {
+  score: number;
+  over: string;
+  player: string;
+}
+
+export type BallChipKind = "dot" | "run" | "four" | "six" | "wicket" | "extra";
+
+export interface BallChip {
+  label: string;
+  kind: BallChipKind;
+}
+
+export type BallKind =
+  | "dot"
+  | "run"
+  | "four"
+  | "six"
+  | "wicket"
+  | "extra"
+  | "over"
+  | "innings"
+  | "match"
+  | "milestone"
+  | "impact";
+
+export interface InningsState {
+  battingTeam: TeamId;
+  bowlingTeam: TeamId;
+  runs: number;
+  wickets: number;
+  /** legal balls bowled */
+  balls: number;
+  extras: number;
+  wides: number;
+  noBalls: number;
+  batters: BatterCard[];
+  bowlers: BowlerCard[];
+  strikerIdx: number;
+  nonStrikerIdx: number;
+  /** index of the next batter to walk in */
+  nextBatterIdx: number;
+  currentBowlerId: string | null;
+  /** bowler who bowled the previous completed over (cannot bowl back-to-back) */
+  lastOverBowlerId: string | null;
+  fallOfWickets: FallOfWicket[];
+  /** runs scored in each over (index 0 = over 1); includes the current over */
+  overRuns: number[];
+  /** whether an over contained a wicket (index 0 = over 1) */
+  overWickets: boolean[];
+  /** deliveries of the current over (cleared at the start of each new over) */
+  recentBalls: BallChip[];
+  partnershipRuns: number;
+  partnershipBalls: number;
+  /** true once the innings is over */
+  closed: boolean;
+  closeReason?: "allOut" | "overs" | "target";
+}
+
+export interface CommentaryEvent {
+  id: number;
+  kind: BallKind;
+  over: number;
+  ballLabel: string;
+  short: string;
+  text: string;
+  detail?: string;
+  scoreAfter: string;
+  inningsIndex: number;
+  batter?: string;
+  bowler?: string;
+  big?: boolean;
+}
+
+export interface MatchResult {
+  winnerTeam: TeamId;
+  loserTeam: TeamId;
+  winnerName?: string;
+  marginText: string;
+  summary: string;
+  playerOfMatch: {
+    playerId: string;
+    name: string;
+    team: TeamId;
+    rating: number;
+    line: string;
+  };
+  inningsSummaries: {
+    team: TeamId;
+    runs: number;
+    wickets: number;
+    balls: number;
+  }[];
+  superOver?: boolean;
+}
+
+export interface TossState {
+  called: boolean;
+  call?: "heads" | "tails";
+  coin?: "heads" | "tails";
+  winner: TeamId | null;
+  decision?: "bat" | "bowl";
+  userWon: boolean;
+}
+
+export interface MatchState {
+  fixtureId: string;
+  label: string;
+  homeTeam: TeamId;
+  awayTeam: TeamId;
+  venue: string;
+  userTeam: TeamId;
+  userIsHome: boolean;
+  seed: number;
+  /** mutable PRNG state carried inside the saved match */
+  rngState: number;
+  stage: "toss" | "ready" | "live" | "break" | "complete";
+  toss: TossState;
+  homeXI: MatchPlayer[];
+  awayXI: MatchPlayer[];
+  currentInnings: 0 | 1;
+  innings: InningsState[];
+  target: number | null;
+  /** user tactics — AI controls its own decisions */
+  approach: Approach;
+  field: FieldSetting;
+  autoBowler: boolean;
+  awaitingBowler: boolean;
+  /** optional impact player (user team only) */
+  impactPlayer: MatchPlayer | null;
+  impactUsed: boolean;
+  commentary: CommentaryEvent[];
+  eventSeq: number;
+  result?: MatchResult;
+}
+
+export type LeagueStage = "league" | "qualifier1" | "eliminator" | "qualifier2" | "final";
+export type PlayoffStage = Exclude<LeagueStage, "league">;
+
+export interface SeasonFixture {
+  id: string;
+  matchNo: number;
+  round: number;
+  stage: LeagueStage;
+  label: string;
+  homeTeam: TeamId;
+  awayTeam: TeamId;
+  venue: string;
+  /** 1–14 for the user's league fixtures */
+  userMatchNo?: number;
+}
+
+export interface InningsSummaryRecord {
+  team: TeamId;
+  runs: number;
+  wickets: number;
+  balls: number;
+}
+
+export interface MatchResultRecord {
+  fixtureId: string;
+  winner: TeamId;
+  loser: TeamId;
+  summary: string;
+  marginText: string;
+  superOver?: boolean;
+  playerOfMatch: {
+    playerId: string;
+    name: string;
+    team: TeamId;
+    rating: number;
+    line: string;
+  };
+  innings: InningsSummaryRecord[];
+}
+
+export interface PlayerSeasonStats {
+  playerId: string;
+  name: string;
+  teamId: TeamId;
+  role: Role;
+  rating: number;
+  matches: number;
+  /** batting innings (times he walked out to bat) */
+  innings: number;
+  runs: number;
+  ballsFaced: number;
+  fours: number;
+  sixes: number;
+  highest: number;
+  fifties: number;
+  hundreds: number;
+  notOuts: number;
+  wickets: number;
+  ballsBowled: number;
+  runsConceded: number;
+  bestWickets: number;
+  bestRuns: number;
+  mvp: number;
+}
+
+export interface InjuryRecord {
+  playerId: string;
+  playerName: string;
+  teamId: TeamId;
+  matchesOut: number;
+  description: string;
+  fixtureId: string;
+}
+
+export interface NewsItem {
+  id: number;
+  kind: "result" | "injury" | "season" | "playoff" | "award";
+  text: string;
+  teamId?: TeamId;
+  at: number;
+}
+
+export interface UserLineup {
+  /** 11 player IDs in batting order (1–11) */
+  order: string[];
+  impactId: string | null;
+}
+
+export type SeasonPhase = "league" | "playoffs" | "complete";
+
+export interface SeasonState {
+  version: 1;
+  id: string;
+  seed: number;
+  userTeam: TeamId;
+  createdAt: number;
+  updatedAt: number;
+  fixtures: SeasonFixture[];
+  results: Record<string, MatchResultRecord>;
+  stats: Record<string, PlayerSeasonStats>;
+  injuries: Record<string, InjuryRecord>;
+  lineup: UserLineup;
+  activeMatch: MatchState | null;
+  /** completed details of the user's most recent match, until acknowledged */
+  lastUserMatch?: MatchState | null;
+  news: NewsItem[];
+  phase: SeasonPhase;
+  champion?: TeamId;
+  runnerUp?: TeamId;
+  userEliminated?: boolean;
+  finishedAt?: number;
+  /** initial fixture list remains the 14 league rounds; playoffs append */
+  playoffSeeded?: boolean;
+  /** fixture just completed by the user — powers the post-match screen until acknowledged */
+  lastUserFixtureId?: string;
+}
+
+export interface TableRow {
+  teamId: TeamId;
+  position: number;
+  played: number;
+  won: number;
+  lost: number;
+  points: number;
+  nrr: number;
+  runsFor: number;
+  runsAgainst: number;
+  ballsFor: number;
+  ballsAgainst: number;
+  form: ("W" | "L")[];
+}
+
+export interface LeaderRow {
+  playerId: string;
+  name: string;
+  teamId: TeamId;
+  role: Role;
+  rating: number;
+  value: number;
+  detail: string;
+  stats: PlayerSeasonStats;
+}
+
+export const SEASON_VERSION = 1 as const;
+export const LEAGUE_ROUNDS = 14;
+export const LEAGUE_MATCHES = 70;
+export const MAX_BALLS = 120;
+export const MAX_OVERS_PER_BOWLER = 4;
+export const WICKETS_ALL_OUT = 10;

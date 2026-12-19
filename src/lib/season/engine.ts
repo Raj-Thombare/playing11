@@ -1,0 +1,1555 @@
+import type { TeamId } from "@/data/teams";
+import { TEAMS } from "@/data/teams";
+import {
+  battingAptitude,
+  bowlerPlan,
+  bowlingAptitude,
+  fmtOvers,
+  isBowlerRole,
+} from "./ratings";
+import { hashSeed, nextRandom } from "./rng";
+import {
+  MAX_BALLS,
+  MAX_OVERS_PER_BOWLER,
+  WICKETS_ALL_OUT,
+  type Approach,
+  type BallChip,
+  type BallKind,
+  type BatterCard,
+  type BowlerCard,
+  type CommentaryEvent,
+  type FieldSetting,
+  type InningsState,
+  type MatchPlayer,
+  type MatchResult,
+  type MatchState,
+} from "./types";
+
+/* ====================================================================
+ * IPL 2027 Season — ball-by-ball match engine
+ * Pure, deterministic (seeded PRNG state lives in MatchState).
+ * ==================================================================== */
+
+const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+
+function teamName(id: TeamId): string {
+  return TEAMS.find((t) => t.id === id)?.name ?? id;
+}
+
+function teamShort(id: TeamId): string {
+  return TEAMS.find((t) => t.id === id)?.short ?? id;
+}
+
+const OTHER_TEAM = (a: TeamId, b: TeamId, id: TeamId): TeamId =>
+  id === a ? b : a;
+
+function rand(m: MatchState): number {
+  const [v, next] = nextRandom(m.rngState);
+  m.rngState = next;
+  return v;
+}
+
+function pickOne<T>(m: MatchState, arr: readonly T[]): T {
+  return arr[Math.floor(rand(m) * arr.length) % arr.length];
+}
+
+function weightedIndex(weights: number[], roll: number): number {
+  const total = weights.reduce((n, w) => n + w, 0);
+  let r = roll * total;
+  for (let i = 0; i < weights.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return i;
+  }
+  return weights.length - 1;
+}
+
+/* ------------------------------------------------------------------ */
+/* match setup                                                         */
+/* ------------------------------------------------------------------ */
+
+export interface CreateMatchOptions {
+  fixtureId: string;
+  label: string;
+  homeTeam: TeamId;
+  awayTeam: TeamId;
+  venue: string;
+  userTeam: TeamId;
+  homeXI: MatchPlayer[];
+  awayXI: MatchPlayer[];
+  seed: number;
+  userImpact?: MatchPlayer | null;
+}
+
+export function createMatch(opts: CreateMatchOptions): MatchState {
+  const homeXI = opts.homeXI.map((p) => ({ ...p }));
+  const awayXI = opts.awayXI.map((p) => ({ ...p }));
+  const userIsHome = opts.homeTeam === opts.userTeam;
+  const userXI = userIsHome ? homeXI : awayXI;
+  const impact =
+    opts.userImpact && !userXI.some((p) => p.id === opts.userImpact!.id)
+      ? { ...opts.userImpact }
+      : null;
+  return {
+    fixtureId: opts.fixtureId,
+    label: opts.label,
+    homeTeam: opts.homeTeam,
+    awayTeam: opts.awayTeam,
+    venue: opts.venue,
+    userTeam: opts.userTeam,
+    userIsHome,
+    seed: opts.seed >>> 0,
+    rngState: (opts.seed >>> 0) || 0x9e3779b9,
+    stage: "toss",
+    toss: { called: false, winner: null, userWon: false },
+    homeXI,
+    awayXI,
+    currentInnings: 0,
+    innings: [],
+    target: null,
+    approach: "normal",
+    field: "normal",
+    autoBowler: false,
+    awaitingBowler: false,
+    impactPlayer: impact,
+    impactUsed: false,
+    commentary: [],
+    eventSeq: 0,
+  };
+}
+
+function userParticipates(m: MatchState): boolean {
+  return m.userTeam === m.homeTeam || m.userTeam === m.awayTeam;
+}
+
+function opponentOfUser(m: MatchState): TeamId {
+  return m.userTeam === m.homeTeam ? m.awayTeam : m.homeTeam;
+}
+
+function teamXI(m: MatchState, team: TeamId): MatchPlayer[] {
+  return team === m.homeTeam ? m.homeXI : m.awayXI;
+}
+
+function currentInningsOf(m: MatchState): InningsState | undefined {
+  return m.innings[m.currentInnings];
+}
+
+/** Exported wrapper — adds a single ball to a cloned match. */
+export function bowlNextBall(match: MatchState): MatchState {
+  const m = clone(match);
+  if (m.stage !== "live") return m;
+  const inn = currentInningsOf(m);
+  if (!inn || inn.closed) return m;
+
+  if (m.awaitingBowler || !inn.currentBowlerId) {
+    const id = chooseAiBowler(m, inn);
+    if (id) {
+      assignBowler(m, inn, id);
+    } else {
+      finishInningsDraft(m, "allOut");
+      return m;
+    }
+  }
+  deliverBall(m, inn);
+  return m;
+}
+
+/** Exported — call the coin toss. If the user wins, stage stays "toss"
+ *  awaiting `chooseTossDecision`; if the CPU wins it picks and moves to "ready". */
+export function callToss(match: MatchState, call: "heads" | "tails"): MatchState {
+  const m = clone(match);
+  return callTossDraft(m, call);
+}
+
+function callTossDraft(m: MatchState, call: "heads" | "tails"): MatchState {
+  if (m.stage !== "toss" || m.toss.called) return m;
+  const coin: "heads" | "tails" = rand(m) < 0.5 ? "heads" : "tails";
+  const userWon = coin === call;
+  const winner: TeamId = userWon
+    ? m.userTeam
+    : m.userTeam === m.homeTeam
+      ? m.awayTeam
+      : m.homeTeam;
+  m.toss = {
+    called: true,
+    call,
+    coin,
+    winner,
+    userWon,
+    decision: undefined,
+  };
+  if (userWon) {
+    m.stage = "toss";
+  } else {
+    m.toss.decision = aiTossDecision(m);
+    m.stage = "ready";
+  }
+  return m;
+}
+
+function aiTossDecision(m: MatchState): "bat" | "bowl" {
+  // Modern T20 captains overwhelmingly prefer to chase.
+  return rand(m) < 0.64 ? "bowl" : "bat";
+}
+
+/** User (toss winner) chooses to bat or bowl. */
+export function chooseTossDecision(
+  match: MatchState,
+  decision: "bat" | "bowl"
+): MatchState {
+  const m = clone(match);
+  if (m.stage !== "toss" || !m.toss.called || !m.toss.winner) return m;
+  if (!m.toss.userWon) return m;
+  m.toss.decision = decision;
+  m.stage = "ready";
+  return m;
+}
+
+/** Start the first innings after the toss decision is made. */
+export function startMatch(match: MatchState): MatchState {
+  const m = clone(match);
+  startMatchDraft(m);
+  return m;
+}
+
+function startMatchDraft(m: MatchState): void {
+  if (m.stage !== "ready" || !m.toss.decision || !m.toss.winner) return;
+  const battingFirst =
+    m.toss.decision === "bat"
+      ? m.toss.winner
+      : m.toss.winner === m.homeTeam
+        ? m.awayTeam
+        : m.homeTeam;
+  startInningsDraft(m, battingFirst);
+}
+
+/** Leave the innings break and begin the chase. */
+export function startSecondInnings(match: MatchState): MatchState {
+  const m = clone(match);
+  startSecondInningsDraft(m);
+  return m;
+}
+
+function startSecondInningsDraft(m: MatchState): void {
+  if (m.stage !== "break") return;
+  const first = m.innings[0];
+  if (!first) return;
+  startInningsDraft(m, first.bowlingTeam);
+}
+
+function startInningsDraft(m: MatchState, battingTeam: TeamId): void {
+  const bowlingTeam: TeamId =
+    battingTeam === m.homeTeam ? m.awayTeam : m.homeTeam;
+  const battingXI = teamXI(m, battingTeam);
+  const batters: BatterCard[] = battingXI.map((p) => ({
+    playerId: p.id,
+    name: p.name,
+    role: p.role,
+    rating: p.rating,
+    runs: 0,
+    balls: 0,
+    fours: 0,
+    sixes: 0,
+    batted: false,
+    out: false,
+  }));
+  if (batters[0]) batters[0].batted = true;
+  if (batters[1]) batters[1].batted = true;
+
+  const inningsIndex = m.innings.length;
+  const inn: InningsState = {
+    battingTeam,
+    bowlingTeam,
+    runs: 0,
+    wickets: 0,
+    balls: 0,
+    extras: 0,
+    wides: 0,
+    noBalls: 0,
+    batters,
+    bowlers: [],
+    strikerIdx: 0,
+    nonStrikerIdx: 1,
+    nextBatterIdx: Math.min(2, batters.length),
+    currentBowlerId: null,
+    lastOverBowlerId: null,
+    fallOfWickets: [],
+    overRuns: [],
+    overWickets: [],
+    recentBalls: [],
+    partnershipRuns: 0,
+    partnershipBalls: 0,
+    closed: false,
+  };
+  m.innings.push(inn);
+  m.currentInnings = (inningsIndex === 1 ? 1 : 0) as 0 | 1;
+  m.stage = "live";
+  m.awaitingBowler = false;
+
+  const chaseText =
+    m.target != null
+      ? ` Chasing ${m.target} to win.`
+      : " First innings under way.";
+  pushEvent(m, {
+    kind: "innings",
+    over: 0,
+    ballLabel: "—",
+    short: inningsIndex === 0 ? "1ST INN" : "2ND INN",
+    text: `${teamName(battingTeam)} innings begins at ${m.venue}.${chaseText}`,
+    detail: `Toss: ${m.toss.winner ? teamShort(m.toss.winner) : ""} won${m.toss.decision ? ` and chose to ${m.toss.decision}` : ""}`,
+    scoreAfter: "0/0",
+    big: true,
+  });
+
+  prepareBowlerForOver(m, inn);
+}
+
+/* ------------------------------------------------------------------ */
+/* commentary                                                          */
+/* ------------------------------------------------------------------ */
+
+interface EventInput {
+  kind: BallKind;
+  over: number;
+  ballLabel: string;
+  short: string;
+  text: string;
+  detail?: string;
+  scoreAfter: string;
+  batter?: string;
+  bowler?: string;
+  big?: boolean;
+}
+
+function pushEvent(m: MatchState, input: EventInput): CommentaryEvent {
+  m.eventSeq += 1;
+  const ev: CommentaryEvent = {
+    id: m.eventSeq,
+    inningsIndex: m.currentInnings,
+    ...input,
+  };
+  m.commentary.push(ev);
+  return ev;
+}
+
+/* ------------------------------------------------------------------ */
+/* bowling selection                                                   */
+/* ------------------------------------------------------------------ */
+
+function ensureBowlerCard(inn: InningsState, mp: MatchPlayer): BowlerCard {
+  let card = inn.bowlers.find((b) => b.playerId === mp.id);
+  if (!card) {
+    card = {
+      playerId: mp.id,
+      name: mp.name,
+      role: mp.role,
+      rating: mp.rating,
+      balls: 0,
+      runs: 0,
+      wickets: 0,
+      wides: 0,
+      noBalls: 0,
+    };
+    inn.bowlers.push(card);
+  }
+  return card;
+}
+
+function assignBowler(m: MatchState, inn: InningsState, playerId: string): void {
+  const mp = teamXI(m, inn.bowlingTeam).find((p) => p.id === playerId);
+  if (!mp) return;
+  ensureBowlerCard(inn, mp);
+  inn.currentBowlerId = playerId;
+  m.awaitingBowler = false;
+}
+
+/** All bowlers who may start the next over for the current bowling side. */
+export function eligibleBowlers(match: MatchState): MatchPlayer[] {
+  const inn = currentInningsOf(match);
+  if (!inn || inn.closed) return [];
+  const xi = teamXI(match, inn.bowlingTeam);
+  const eligible = xi.filter((p) => {
+    if (p.id === inn.lastOverBowlerId) return false;
+    const card = inn.bowlers.find((b) => b.playerId === p.id);
+    const balls = card?.balls ?? 0;
+    return balls < MAX_OVERS_PER_BOWLER * 6;
+  });
+  return [...eligible].sort(
+    (a, b) =>
+      bowlingAptitude(b.role, b.rating) - bowlingAptitude(a.role, a.rating) ||
+      b.rating - a.rating ||
+      a.name.localeCompare(b.name)
+  );
+}
+
+function chooseAiBowler(m: MatchState, inn: InningsState): string | null {
+  let pool = eligibleBowlers(m);
+  if (pool.length === 0) {
+    // fallback: ignore the back-to-back rule if a squad is oddly constructed
+    pool = teamXI(m, inn.bowlingTeam).filter((p) => {
+      const card = inn.bowlers.find((b) => b.playerId === p.id);
+      return (card?.balls ?? 0) < MAX_OVERS_PER_BOWLER * 6;
+    });
+  }
+  if (pool.length === 0) {
+    pool = teamXI(m, inn.bowlingTeam);
+  }
+  if (pool.length === 0) return null;
+
+  const overIndex = Math.floor(inn.balls / 6);
+  const phase = overIndex < 6 ? "pp" : overIndex < 16 ? "middle" : "death";
+  let bestId = pool[0].id;
+  let bestScore = -Infinity;
+  for (const p of pool) {
+    let score = bowlingAptitude(p.role, p.rating);
+    if (p.role === "PACE") {
+      if (phase === "pp") score += 5;
+      else if (phase === "death") score += 4;
+    } else if (p.role === "SPIN") {
+      if (phase === "middle") score += 5;
+      else if (phase === "death") score -= 4;
+      else if (phase === "pp") score -= 2;
+    } else if (p.role === "AR") {
+      score += 1;
+    }
+    const card = inn.bowlers.find((b) => b.playerId === p.id);
+    const ballsBowled = card?.balls ?? 0;
+    if (ballsBowled === 0 && overIndex >= 6) score += 2.5;
+    if (phase === "death" && ballsBowled >= 18) score += 1.5;
+    // non-bowling role part-timers only in emergencies
+    if (!isBowlerRole(p.role)) score -= 18;
+    score += rand(m) * 5;
+    if (score > bestScore) {
+      bestScore = score;
+      bestId = p.id;
+    }
+  }
+  return bestId;
+}
+
+function prepareBowlerForOver(m: MatchState, inn: InningsState): void {
+  if (inn.closed) return;
+  if (inn.balls % 6 !== 0) return;
+  const userControls =
+    inn.bowlingTeam === m.userTeam && !m.autoBowler && userParticipates(m);
+  if (userControls) {
+    inn.currentBowlerId = null;
+    m.awaitingBowler = true;
+    return;
+  }
+  m.awaitingBowler = false;
+  const id = chooseAiBowler(m, inn);
+  if (id) {
+    assignBowler(m, inn, id);
+  } else {
+    finishInningsDraft(m, "allOut");
+  }
+}
+
+/** User picks the bowler for the next over. */
+export function selectBowler(match: MatchState, playerId: string): MatchState {
+  const m = clone(match);
+  if (m.stage !== "live" || !m.awaitingBowler) return m;
+  const inn = currentInningsOf(m);
+  if (!inn || inn.closed) return m;
+  const ok = eligibleBowlers(m).some((p) => p.id === playerId);
+  if (!ok) return m;
+  assignBowler(m, inn, playerId);
+  return m;
+}
+
+/* ------------------------------------------------------------------ */
+/* user tactics                                                        */
+/* ------------------------------------------------------------------ */
+
+export function setApproach(match: MatchState, approach: Approach): MatchState {
+  const m = clone(match);
+  if (m.stage === "live") m.approach = approach;
+  return m;
+}
+
+export function setField(match: MatchState, field: FieldSetting): MatchState {
+  const m = clone(match);
+  if (m.stage === "live") m.field = field;
+  return m;
+}
+
+export function setAutoBowler(match: MatchState, auto: boolean): MatchState {
+  const m = clone(match);
+  m.autoBowler = auto;
+  if (auto && m.stage === "live" && m.awaitingBowler) {
+    const inn = currentInningsOf(m);
+    if (inn && !inn.closed) {
+      const id = chooseAiBowler(m, inn);
+      if (id) assignBowler(m, inn, id);
+    }
+  }
+  return m;
+}
+
+/* ------------------------------------------------------------------ */
+/* impact player                                                       */
+/* ------------------------------------------------------------------ */
+
+export function canActivateImpact(match: MatchState): boolean {
+  if (!match.impactPlayer || match.impactUsed || match.stage !== "live") return false;
+  if (!userParticipates(match)) return false;
+  const inn = currentInningsOf(match);
+  if (!inn || inn.closed) return false;
+  if (inn.battingTeam === match.userTeam) {
+    return inn.nextBatterIdx < inn.batters.length;
+  }
+  if (inn.bowlingTeam === match.userTeam) return true;
+  return false;
+}
+
+/** User activates the nominated Impact Player once during a live match. */
+export function activateImpact(match: MatchState): MatchState {
+  const m = clone(match);
+  return activateImpactDraft(m);
+}
+
+function activateImpactDraft(m: MatchState): MatchState {
+  if (!canActivateImpact(m) || !m.impactPlayer) return m;
+  const inn = currentInningsOf(m)!;
+  const userXI = teamXI(m, m.userTeam);
+  const impact = { ...m.impactPlayer };
+  let replacedName = "";
+
+  if (inn.battingTeam === m.userTeam) {
+    // Impact player walks in next: drop the lowest-rated batter who has not
+    // yet batted and slot the Impact Player in at the next batting position.
+    let target = -1;
+    let lowest = Infinity;
+    for (let i = inn.nextBatterIdx; i < inn.batters.length; i++) {
+      const b = inn.batters[i];
+      if (!b || b.batted) continue;
+      if (b.rating < lowest) {
+        lowest = b.rating;
+        target = i;
+      }
+    }
+    if (target < 0) return m;
+    const oldCard = inn.batters[target];
+    replacedName = oldCard.name;
+    const impactCard: BatterCard = {
+      playerId: impact.id,
+      name: impact.name,
+      role: impact.role,
+      rating: impact.rating,
+      runs: 0,
+      balls: 0,
+      fours: 0,
+      sixes: 0,
+      batted: false,
+      out: false,
+    };
+    inn.batters.splice(target, 1);
+    const insertAt = Math.min(inn.nextBatterIdx, inn.batters.length);
+    inn.batters.splice(insertAt, 0, impactCard);
+    const xiIdx = userXI.findIndex((p) => p.id === oldCard.playerId);
+    if (xiIdx >= 0) userXI[xiIdx] = impact;
+    else userXI.push(impact);
+  } else {
+    // User is bowling: replace the lowest-rated XI player (not the current bowler)
+    // and make the Impact Player available immediately.
+    let target = -1;
+    let lowest = Infinity;
+    for (let i = 0; i < userXI.length; i++) {
+      const p = userXI[i];
+      if (p.id === inn.currentBowlerId) continue;
+      if (p.rating < lowest) {
+        lowest = p.rating;
+        target = i;
+      }
+    }
+    if (target < 0) return m;
+    replacedName = userXI[target].name;
+    userXI[target] = impact;
+  }
+
+  m.impactUsed = true;
+  pushEvent(m, {
+    kind: "impact",
+    over: Math.floor(inn.balls / 6) + 1,
+    ballLabel: fmtOvers(inn.balls),
+    short: "IMPACT",
+    text: `Impact Player: ${impact.name} (${Math.round(impact.rating)} OVR) comes into the match for ${teamShort(m.userTeam)}, replacing ${replacedName}.`,
+    scoreAfter: `${inn.runs}/${inn.wickets}`,
+    big: false,
+  });
+  return m;
+}
+
+/* ------------------------------------------------------------------ */
+/* AI tactics                                                          */
+/* ------------------------------------------------------------------ */
+
+function aiBattingApproach(m: MatchState, inn: InningsState): Approach {
+  const ballsLeft = MAX_BALLS - inn.balls;
+  const wktsLeft = WICKETS_ALL_OUT - inn.wickets;
+
+  if (m.target != null) {
+    const need = m.target - inn.runs;
+    if (need <= 0 || ballsLeft <= 0) return "normal";
+    const rrr = (need / ballsLeft) * 6;
+    if (wktsLeft <= 3) return rrr > 12 ? "attack" : "steady";
+    if (rrr >= 10.4) return wktsLeft >= 5 ? "attack" : "normal";
+    if (rrr >= 8.8) return wktsLeft >= 6 ? "attack" : "normal";
+    if (rrr <= 6.6 && wktsLeft >= 4) return "steady";
+    return "normal";
+  }
+
+  const over = Math.floor(inn.balls / 6);
+  if (over < 6) {
+    if (inn.wickets >= 3) return "steady";
+    if (over >= 3 && inn.wickets <= 1) return "attack";
+    return "normal";
+  }
+  if (over < 16) {
+    if (inn.wickets >= 7) return "normal";
+    if (inn.wickets >= 5) return "steady";
+    if (inn.wickets <= 3 && over >= 11) return "attack";
+    return "normal";
+  }
+  return inn.wickets >= 8 ? "normal" : "attack";
+}
+
+function aiFieldSetting(m: MatchState, inn: InningsState): FieldSetting {
+  const ballsLeft = MAX_BALLS - inn.balls;
+  const wktsLeft = WICKETS_ALL_OUT - inn.wickets;
+  const over = Math.floor(inn.balls / 6);
+
+  if (m.target != null) {
+    const need = m.target - inn.runs;
+    const rrr = ballsLeft > 0 ? (need / ballsLeft) * 6 : 99;
+    if (rrr >= 11.4) return "defend";
+    if (rrr <= 7.2) return "attack";
+    if (wktsLeft <= 4) return "attack";
+    return "normal";
+  }
+  if (over < 6) return wktsLeft >= 8 ? "attack" : "normal";
+  if (over < 16) {
+    if (wktsLeft <= 4) return "attack";
+    return "normal";
+  }
+  return "defend";
+}
+
+/* ------------------------------------------------------------------ */
+/* ball outcome model                                                  */
+/* ------------------------------------------------------------------ */
+
+function dismissalFor(
+  m: MatchState,
+  batter: BatterCard,
+  bowler: BowlerCard,
+  bowlingXI: MatchPlayer[]
+): { text: string; headline: string; creditsBowler: boolean } {
+  const keeper =
+    bowlingXI.find((p) => p.role === "WK")?.name ?? "the keeper";
+  const fielders = bowlingXI.filter((p) => p.id !== bowler.playerId);
+  const fielder = fielders.length
+    ? pickOne(m, fielders).name
+    : keeper;
+
+  let table: Array<{ type: string; w: number }>;
+  if (bowler.role === "SPIN") {
+    table = [
+      { type: "bowled", w: 24 },
+      { type: "caught", w: 30 },
+      { type: "lbw", w: 19 },
+      { type: "stumped", w: 15 },
+      { type: "caught-bowled", w: 5 },
+      { type: "run-out", w: 7 },
+    ];
+  } else if (bowler.role === "PACE" || bowler.role === "AR") {
+    table = [
+      { type: "bowled", w: 32 },
+      { type: "caught", w: 34 },
+      { type: "lbw", w: 10 },
+      { type: "caught-behind", w: 11 },
+      { type: "caught-bowled", w: 6 },
+      { type: "run-out", w: 7 },
+    ];
+  } else {
+    table = [
+      { type: "caught", w: 46 },
+      { type: "bowled", w: 24 },
+      { type: "lbw", w: 13 },
+      { type: "run-out", w: 17 },
+    ];
+  }
+  const type =
+    table[
+      weightedIndex(
+        table.map((t) => t.w),
+        rand(m)
+      )
+    ].type;
+
+  switch (type) {
+    case "bowled":
+      return {
+        text: `b ${bowler.name}`,
+        headline: pickOne(m, [
+          `${bowler.name} knocks over ${batter.name}! Clean bowled.`,
+          `Through the gate — ${batter.name} is bowled by ${bowler.name}.`,
+          `Timber! ${bowler.name} crashes into the stumps.`,
+        ]),
+        creditsBowler: true,
+      };
+    case "caught":
+      return {
+        text: `c ${fielder} b ${bowler.name}`,
+        headline: pickOne(m, [
+          `${batter.name} holes out — ${fielder} takes it cleanly!`,
+          `Up in the air and taken! ${fielder} holds on off ${bowler.name}.`,
+          `Straight to ${fielder}! ${batter.name} falls to ${bowler.name}.`,
+        ]),
+        creditsBowler: true,
+      };
+    case "caught-behind":
+      return {
+        text: `c ${keeper} b ${bowler.name}`,
+        headline: pickOne(m, [
+          `Edged and taken behind! ${keeper} pouches it off ${bowler.name}.`,
+          `${batter.name} feathers it through to ${keeper} — gone!`,
+        ]),
+        creditsBowler: true,
+      };
+    case "lbw":
+      return {
+        text: `lbw b ${bowler.name}`,
+        headline: pickOne(m, [
+          `Trapped in front! ${batter.name} lbw b ${bowler.name}.`,
+          `Dead in front — the finger goes up! ${bowler.name} gets his man.`,
+        ]),
+        creditsBowler: true,
+      };
+    case "stumped":
+      return {
+        text: `st ${keeper} b ${bowler.name}`,
+        headline: pickOne(m, [
+          `Sharp work behind the stumps — ${batter.name} is stumped off ${bowler.name}!`,
+          `Beaten in the flight and ${keeper} whips the bails off!`,
+        ]),
+        creditsBowler: true,
+      };
+    case "caught-bowled":
+      return {
+        text: `c & b ${bowler.name}`,
+        headline: pickOne(m, [
+          `${bowler.name} takes it himself! ${batter.name} c & b.`,
+          `Leading edge and ${bowler.name} dives to take the return catch!`,
+        ]),
+        creditsBowler: true,
+      };
+    default:
+      return {
+        text: `run out (${fielder})`,
+        headline: pickOne(m, [
+          `Mix-up! ${batter.name} is run out by ${fielder}.`,
+          `Direct hit! ${fielder} catches ${batter.name} short of the crease.`,
+        ]),
+        creditsBowler: false,
+      };
+  }
+}
+
+function deliverBall(m: MatchState, inn: InningsState): void {
+  if (inn.closed || m.stage !== "live") return;
+  const battingXI = teamXI(m, inn.battingTeam);
+  const bowlingXI = teamXI(m, inn.bowlingTeam);
+  const striker = inn.batters[inn.strikerIdx];
+  if (!striker || striker.out) {
+    // repair in case a loaded state ever points at an out batter
+    const alive = inn.batters.findIndex((b) => !b.out && b.batted);
+    if (alive >= 0) inn.strikerIdx = alive;
+    else {
+      finishInningsDraft(m, "allOut");
+      return;
+    }
+  }
+  const batter = inn.batters[inn.strikerIdx];
+  const bowlerMP =
+    bowlingXI.find((p) => p.id === inn.currentBowlerId) ??
+    bowlingXI[0];
+  if (!bowlerMP) {
+    finishInningsDraft(m, "allOut");
+    return;
+  }
+  const bowler = ensureBowlerCard(inn, bowlerMP);
+  inn.currentBowlerId = bowlerMP.id;
+
+  // clear last over's chips when the first delivery of a new over arrives
+  if (inn.balls > 0 && inn.balls % 6 === 0) inn.recentBalls = [];
+
+  const overIdx = Math.floor(inn.balls / 6);
+  if (inn.overRuns.length <= overIdx) {
+    inn.overRuns.push(0);
+    inn.overWickets.push(false);
+  }
+  const overNumber = overIdx + 1;
+  const ballLabel = fmtOvers(inn.balls + 1);
+  const userBatting = inn.battingTeam === m.userTeam && userParticipates(m);
+  const userBowling = inn.bowlingTeam === m.userTeam && userParticipates(m);
+  const approach: Approach = userBatting
+    ? m.approach
+    : aiBattingApproach(m, inn);
+  const field: FieldSetting = userBowling ? m.field : aiFieldSetting(m, inn);
+  const phase: "pp" | "middle" | "death" =
+    inn.balls < 36 ? "pp" : inn.balls < 96 ? "middle" : "death";
+
+  const batApt = battingAptitude(batter.role, batter.rating);
+  const bowlApt = bowlingAptitude(bowlerMP.role, bowlerMP.rating);
+  const z = (batApt - bowlApt) / 22;
+
+  const scoreAfter = () => `${inn.runs}/${inn.wickets}`;
+
+  function noteBall(
+    kind: BallKind,
+    short: string,
+    text: string,
+    chip: BallChip,
+    opts?: { big?: boolean; detail?: string; label?: string }
+  ): void {
+    inn.recentBalls.push(chip);
+    pushEvent(m, {
+      kind,
+      over: overNumber,
+      ballLabel: opts?.label ?? ballLabel,
+      short,
+      text,
+      detail: opts?.detail,
+      scoreAfter: scoreAfter(),
+      batter: batter.name,
+      bowler: bowler.name,
+      big: opts?.big,
+    });
+  }
+
+  /* ----------------------- extras ----------------------- */
+  const specialist = bowlerMP.role === "PACE" || bowlerMP.role === "SPIN";
+  const bowlerAccuracy = (bowlerMP.rating - 60) / 40;
+  const wideProb =
+    (specialist ? 0.038 : bowlerMP.role === "AR" ? 0.048 : 0.07) *
+    (phase === "death" ? 1.25 : 1) *
+    (1 - Math.max(-0.3, Math.min(0.6, bowlerAccuracy)) * 0.35);
+  const noBallProb =
+    (specialist ? 0.008 : 0.014) * (phase === "death" ? 1.3 : 1);
+  const extraRoll = rand(m);
+
+  if (extraRoll < wideProb) {
+    inn.runs += 1;
+    inn.extras += 1;
+    inn.wides += 1;
+    inn.overRuns[overIdx] += 1;
+    inn.partnershipRuns += 1;
+    bowler.runs += 1;
+    bowler.wides += 1;
+    noteBall(
+      "extra",
+      "wd",
+      pickOne(m, [
+        `${bowler.name} sprays it down the leg side — wide.`,
+        `Too wide outside off, the umpire signals a wide.`,
+        `${bowler.name} loses his radar, one extra run.`,
+      ]),
+      { label: "wd", kind: "extra" },
+      { detail: "Wide" }
+    );
+    checkInningsEndAfterDelivery(m, inn, false);
+    return;
+  }
+  if (extraRoll < wideProb + noBallProb) {
+    inn.runs += 1;
+    inn.extras += 1;
+    inn.noBalls += 1;
+    inn.overRuns[overIdx] += 1;
+    inn.partnershipRuns += 1;
+    bowler.runs += 1;
+    bowler.noBalls += 1;
+    noteBall(
+      "extra",
+      "nb",
+      pickOne(m, [
+        `No ball! ${bowler.name} oversteps.`,
+        `Front foot over the line — no ball called.`,
+      ]),
+      { label: "nb", kind: "extra" },
+      { detail: "No ball" }
+    );
+    checkInningsEndAfterDelivery(m, inn, false);
+    return;
+  }
+
+  /* ----------------------- outcome weights ----------------------- */
+  const [W_DOT, W_ONE, W_TWO, W_THREE, W_FOUR, W_SIX, W_WICKET] = [0, 1, 2, 3, 4, 5, 6];
+  const w: number[] = [0, 0, 0, 0, 0, 0, 0];
+  w[W_DOT] = 30.5;
+  w[W_ONE] = 37.5;
+  w[W_TWO] = 8;
+  w[W_THREE] = 0.55;
+  w[W_FOUR] = 12.8;
+  w[W_SIX] = 5.8;
+  w[W_WICKET] = 3.8;
+
+  // player quality differential
+  w[W_FOUR] *= Math.exp(0.42 * z);
+  w[W_SIX] *= Math.exp(0.52 * z);
+  w[W_ONE] *= Math.exp(0.08 * z);
+  w[W_TWO] *= Math.exp(0.14 * z);
+  w[W_DOT] *= Math.exp(-0.32 * z);
+  w[W_WICKET] *= Math.exp(-0.5 * z);
+
+  // match phase
+  if (phase === "pp") {
+    w[W_FOUR] *= 1.12;
+    w[W_SIX] *= 0.95;
+    w[W_WICKET] *= 1.08;
+  } else if (phase === "middle") {
+    w[W_FOUR] *= 0.9;
+    w[W_SIX] *= 0.96;
+    w[W_WICKET] *= 0.95;
+    w[W_DOT] *= 1.05;
+  } else {
+    w[W_FOUR] *= 1.12;
+    w[W_SIX] *= 1.5;
+    w[W_WICKET] *= 1.35;
+    w[W_DOT] *= 0.95;
+  }
+
+  // batting approach
+  if (approach === "steady") {
+    w[W_FOUR] *= 0.72;
+    w[W_SIX] *= 0.55;
+    w[W_WICKET] *= 0.72;
+    w[W_DOT] *= 1.12;
+    w[W_ONE] *= 1.12;
+    w[W_TWO] *= 1.05;
+  } else if (approach === "attack") {
+    w[W_FOUR] *= 1.28;
+    w[W_SIX] *= 1.75;
+    w[W_WICKET] *= 1.48;
+    w[W_DOT] *= 1.08;
+    w[W_ONE] *= 0.86;
+    w[W_TWO] *= 0.9;
+  }
+
+  // fielding plan
+  if (field === "defend") {
+    w[W_FOUR] *= 0.82;
+    w[W_SIX] *= 0.82;
+    w[W_WICKET] *= 0.82;
+    w[W_ONE] *= 1.1;
+    w[W_TWO] *= 1.05;
+  } else if (field === "attack") {
+    w[W_FOUR] *= 1.18;
+    w[W_SIX] *= 1.16;
+    w[W_WICKET] *= 1.22;
+    w[W_ONE] *= 0.94;
+    w[W_DOT] *= 1.02;
+  }
+
+  // batter settling in
+  if (batter.balls < 4) {
+    w[W_WICKET] *= 1.18;
+    w[W_FOUR] *= 0.9;
+    w[W_SIX] *= 0.85;
+  } else if (batter.balls >= 18) {
+    w[W_FOUR] *= 1.08;
+    w[W_SIX] *= 1.1;
+    w[W_DOT] *= 0.95;
+  }
+
+  // chase pressure: wickets in hand / asking rate slightly lifts risk
+  if (m.target != null) {
+    const ballsLeft = MAX_BALLS - inn.balls;
+    const need = m.target - inn.runs;
+    if (ballsLeft > 0) {
+      const rrr = (need / ballsLeft) * 6;
+      if (rrr > 12) w[W_WICKET] *= 1.12;
+      if (WICKETS_ALL_OUT - inn.wickets <= 1) w[W_WICKET] *= 0.85;
+    }
+  }
+
+  const outcome = weightedIndex(w, rand(m));
+
+  /* ----------------------- wicket ----------------------- */
+  if (outcome === W_WICKET) {
+    const d = dismissalFor(m, batter, bowler, bowlingXI);
+    const wasLegal = true;
+    inn.balls += 1;
+    batter.balls += 1;
+    bowler.balls += 1;
+    inn.partnershipBalls += 1;
+    if (d.creditsBowler) bowler.wickets += 1;
+    inn.wickets += 1;
+    batter.out = true;
+    batter.dismissal = d.text;
+    inn.overWickets[overIdx] = true;
+    inn.fallOfWickets.push({
+      score: inn.runs,
+      over: fmtOvers(inn.balls),
+      player: batter.name,
+    });
+    inn.partnershipRuns = 0;
+    inn.partnershipBalls = 0;
+
+    const incoming =
+      inn.wickets < WICKETS_ALL_OUT && inn.nextBatterIdx < inn.batters.length
+        ? inn.batters[inn.nextBatterIdx]
+        : null;
+    noteBall(
+      "wicket",
+      "W",
+      d.headline,
+      { label: "W", kind: "wicket" },
+      { big: true, detail: `${batter.name} ${d.text}` }
+    );
+    if (incoming) {
+      incoming.batted = true;
+      inn.strikerIdx = inn.nextBatterIdx;
+      inn.nextBatterIdx += 1;
+    }
+    if (wasLegal) checkInningsEndAfterDelivery(m, inn, true);
+    return;
+  }
+
+  /* ----------------------- runs / dot ----------------------- */
+  const runValues = [0, 1, 2, 3, 4, 6];
+  const runs = runValues[outcome];
+  const prevBatterRuns = batter.runs;
+  const prevTeamRuns = inn.runs;
+
+  inn.balls += 1;
+  batter.balls += 1;
+  bowler.balls += 1;
+  inn.partnershipBalls += 1;
+  inn.runs += runs;
+  batter.runs += runs;
+  bowler.runs += runs;
+  inn.partnershipRuns += runs;
+  inn.overRuns[overIdx] += runs;
+  if (runs === 4) batter.fours += 1;
+  if (runs === 6) batter.sixes += 1;
+
+  if (outcome === W_DOT) {
+    const templates =
+      phase === "death"
+        ? [
+            `${bowler.name} nails the yorker, ${batter.name} digs it out. No run.`,
+            `Dot ball — ${bowler.name} keeps it full and straight.`,
+            `${batter.name} swings and misses! Dot ball.`,
+            `Straight to the fielder — no run.`,
+          ]
+        : [
+            `Dot ball — ${bowler.name} beats ${batter.name} outside off.`,
+            `${batter.name} defends ${bowler.name} back down the pitch.`,
+            `No run. Tight line from ${bowler.name}.`,
+            `${batter.name} pushes it to cover, no run there.`,
+            `Good length from ${bowler.name}, ${batter.name} blocks.`,
+          ];
+    noteBall("dot", "•", pickOne(m, templates), { label: "•", kind: "dot" });
+  } else if (runs === 4) {
+    noteBall(
+      "four",
+      "4",
+      pickOne(m, [
+        `FOUR! ${batter.name} finds the gap through covers.`,
+        `Cracking shot — ${batter.name} drives ${bowler.name} to the fence.`,
+        `${batter.name} pierces the field, four runs.`,
+        `Short and wide from ${bowler.name}, ${batter.name} cuts it for four.`,
+        `FOUR! Fine timing from ${batter.name} down the ground.`,
+      ]),
+      { label: "4", kind: "four" },
+      { big: true, detail: `4 runs off ${bowler.name}` }
+    );
+  } else if (runs === 6) {
+    noteBall(
+      "six",
+      "6",
+      pickOne(m, [
+        `${batter.name} launches ${bowler.name} over long-on for SIX!`,
+        `SIX! ${batter.name} clears the ropes with ease.`,
+        `That's massive — ${batter.name} deposits ${bowler.name} into the stands!`,
+        `${bowler.name} drops it short and ${batter.name} pulls it for six!`,
+        `Clean strike! ${batter.name} sends it sailing over cow corner.`,
+      ]),
+      { label: "6", kind: "six" },
+      { big: true, detail: `6 runs off ${bowler.name}` }
+    );
+  } else if (runs === 1) {
+    noteBall(
+      "run",
+      "1",
+      pickOne(m, [
+        `${batter.name} works ${bowler.name} into the leg side for one.`,
+        `Push and run — single for ${batter.name}.`,
+        `${batter.name} taps it to cover and takes one.`,
+        `Inside edge, they scamper through for a single.`,
+      ]),
+      { label: "1", kind: "run" }
+    );
+  } else if (runs === 2) {
+    noteBall(
+      "run",
+      "2",
+      pickOne(m, [
+        `Good running! ${batter.name} comes back for two.`,
+        `Placed into the deep, two runs for ${batter.name}.`,
+        `${batter.name} clips it into the gap and they take two.`,
+      ]),
+      { label: "2", kind: "run" }
+    );
+  } else if (runs === 3) {
+    noteBall(
+      "run",
+      "3",
+      pickOne(m, [
+        `Into the deep and they run three! ${batter.name} keeps the scoreboard moving.`,
+        `Three runs for ${batter.name} — excellent running.`,
+      ]),
+      { label: "3", kind: "run" }
+    );
+  } else {
+    noteBall("run", "•", `${batter.name} defends solidly.`, {
+      label: "•",
+      kind: "dot",
+    });
+  }
+
+  /* ----------------------- milestones ----------------------- */
+  for (const mark of [50, 100]) {
+    if (prevBatterRuns < mark && batter.runs >= mark) {
+      pushEvent(m, {
+        kind: "milestone",
+        over: overNumber,
+        ballLabel,
+        short: `${mark}`,
+        text: `${mark === 100 ? "CENTURY" : "FIFTY"}! ${batter.name} reaches ${mark} off ${batter.balls} balls.`,
+        detail: `${teamShort(inn.battingTeam)} ${inn.runs}/${inn.wickets}`,
+        scoreAfter: scoreAfter(),
+        batter: batter.name,
+        big: true,
+      });
+    }
+  }
+  for (const mark of [50, 100, 150, 200]) {
+    if (prevTeamRuns < mark && inn.runs >= mark) {
+      pushEvent(m, {
+        kind: "milestone",
+        over: overNumber,
+        ballLabel,
+        short: `${mark}`,
+        text: `${teamName(inn.battingTeam)} bring up ${mark} in ${fmtOvers(inn.balls)} overs.`,
+        scoreAfter: scoreAfter(),
+        big: mark >= 100,
+      });
+    }
+  }
+
+  if (runs % 2 === 1) {
+    const tmp = inn.strikerIdx;
+    inn.strikerIdx = inn.nonStrikerIdx;
+    inn.nonStrikerIdx = tmp;
+  }
+
+  checkInningsEndAfterDelivery(m, inn, true);
+}
+
+function checkInningsEndAfterDelivery(
+  m: MatchState,
+  inn: InningsState,
+  legal: boolean
+): void {
+  if (legal && inn.balls > 0 && inn.balls % 6 === 0) {
+    const overIdx = Math.floor((inn.balls - 1) / 6);
+    const overNumber = Math.floor((inn.balls - 1) / 6) + 1;
+    const runsThisOver = inn.overRuns[overIdx] ?? 0;
+    const wicketsThisOver = inn.overWickets[overIdx] ? 1 : 0;
+    if (inn.currentBowlerId) inn.lastOverBowlerId = inn.currentBowlerId;
+    pushEvent(m, {
+      kind: "over",
+      over: overNumber,
+      ballLabel: fmtOvers(inn.balls),
+      short: `END ${overNumber}`,
+      text: `End of over ${overNumber}: ${inn.runs}/${inn.wickets}. ${runsThisOver} run${runsThisOver === 1 ? "" : "s"}${wicketsThisOver ? ", 1 wicket" : ""} from the over.`,
+      scoreAfter: `${inn.runs}/${inn.wickets}`,
+    });
+  }
+
+  const chaseDone = m.target != null && inn.runs >= m.target;
+  const allOut = inn.wickets >= WICKETS_ALL_OUT;
+  const oversDone = inn.balls >= MAX_BALLS;
+
+  if (chaseDone || allOut || oversDone) {
+    const reason = chaseDone ? "target" : allOut ? "allOut" : "overs";
+    finishInningsDraft(m, reason);
+    return;
+  }
+
+  if (legal && inn.balls % 6 === 0) {
+    // swap ends after a completed over
+    const tmp = inn.strikerIdx;
+    inn.strikerIdx = inn.nonStrikerIdx;
+    inn.nonStrikerIdx = tmp;
+    prepareBowlerForOver(m, inn);
+  }
+}
+
+function finishInningsDraft(m: MatchState, reason?: InningsState["closeReason"]): void {
+  const inn = m.innings[m.currentInnings];
+  if (!inn || inn.closed) return;
+  inn.closed = true;
+  inn.closeReason =
+    reason ??
+    (inn.wickets >= WICKETS_ALL_OUT
+      ? "allOut"
+      : m.target != null && inn.runs >= m.target
+        ? "target"
+        : "overs");
+  m.awaitingBowler = false;
+
+  if (m.currentInnings === 0) {
+    m.target = inn.runs + 1;
+    m.stage = "break";
+    pushEvent(m, {
+      kind: "innings",
+      over: Math.ceil(inn.balls / 6),
+      ballLabel: fmtOvers(inn.balls),
+      short: "INNINGS BREAK",
+      text: `Innings break: ${teamName(inn.battingTeam)} ${inn.runs}/${inn.wickets} (${fmtOvers(inn.balls)} overs). ${teamName(inn.bowlingTeam)} need ${m.target} to win.`,
+      scoreAfter: `${inn.runs}/${inn.wickets}`,
+      big: true,
+    });
+    return;
+  }
+
+  m.stage = "complete";
+  const result = buildResult(m);
+  m.result = result;
+}
+
+function buildResult(m: MatchState): MatchResult {
+  const inn1 = m.innings[0];
+  const inn2 = m.innings[1];
+  const firstTeam = inn1.battingTeam;
+  const secondTeam = inn2.battingTeam;
+  const target = m.target ?? inn1.runs + 1;
+
+  let winner: TeamId;
+  let loser: TeamId;
+  let marginText: string;
+  let superOver = false;
+
+  if (inn2.runs >= target) {
+    winner = secondTeam;
+    loser = firstTeam;
+    const wktsLeft = WICKETS_ALL_OUT - inn2.wickets;
+    const ballsLeft = Math.max(0, MAX_BALLS - inn2.balls);
+    marginText = `${wktsLeft} wicket${wktsLeft === 1 ? "" : "s"}${
+      ballsLeft > 0
+        ? ` (${ballsLeft} ball${ballsLeft === 1 ? "" : "s"} left)`
+        : ""
+    }`;
+  } else if (inn2.runs === inn1.runs) {
+    superOver = true;
+    const firstWins = rand(m) < 0.5;
+    winner = firstWins ? firstTeam : secondTeam;
+    loser = firstWins ? secondTeam : firstTeam;
+    marginText = "Super Over";
+  } else {
+    winner = firstTeam;
+    loser = secondTeam;
+    const margin = inn1.runs - inn2.runs;
+    marginText = `${margin} run${margin === 1 ? "" : "s"}`;
+  }
+
+  const summary = superOver
+    ? `${teamName(winner)} beat ${teamName(loser)} in a Super Over`
+    : `${teamName(winner)} beat ${teamName(loser)} by ${marginText}`;
+
+  // aggregate player contributions across both innings for Player of the Match
+  interface Agg {
+    playerId: string;
+    name: string;
+    team: TeamId;
+    rating: number;
+    runs: number;
+    balls: number;
+    notOut: boolean;
+    fours: number;
+    sixes: number;
+    wickets: number;
+    runsConceded: number;
+    ballsBowled: number;
+    batted: boolean;
+  }
+  const aggs = new Map<string, Agg>();
+  const register = (team: TeamId, xi: MatchPlayer[]) => {
+    for (const p of xi) {
+      if (!aggs.has(p.id)) {
+        aggs.set(p.id, {
+          playerId: p.id,
+          name: p.name,
+          team,
+          rating: p.rating,
+          runs: 0,
+          balls: 0,
+          notOut: false,
+          fours: 0,
+          sixes: 0,
+          wickets: 0,
+          runsConceded: 0,
+          ballsBowled: 0,
+          batted: false,
+        });
+      }
+    }
+  };
+  register(m.homeTeam, m.homeXI);
+  register(m.awayTeam, m.awayXI);
+
+  for (const inn of m.innings) {
+    const battingTeam = inn.battingTeam;
+    for (const b of inn.batters) {
+      if (!b.batted) continue;
+      let agg = aggs.get(b.playerId);
+      if (!agg) {
+        agg = {
+          playerId: b.playerId,
+          name: b.name,
+          team: battingTeam,
+          rating: b.rating,
+          runs: 0,
+          balls: 0,
+          notOut: false,
+          fours: 0,
+          sixes: 0,
+          wickets: 0,
+          runsConceded: 0,
+          ballsBowled: 0,
+          batted: false,
+        };
+        aggs.set(b.playerId, agg);
+      }
+      agg.team = battingTeam;
+      agg.batted = true;
+      agg.runs += b.runs;
+      agg.balls += b.balls;
+      agg.fours += b.fours;
+      agg.sixes += b.sixes;
+      if (!b.out) agg.notOut = true;
+    }
+    for (const bw of inn.bowlers) {
+      if (bw.balls === 0 && bw.runs === 0 && bw.wickets === 0) continue;
+      let agg = aggs.get(bw.playerId);
+      if (!agg) {
+        agg = {
+          playerId: bw.playerId,
+          name: bw.name,
+          team: inn.bowlingTeam,
+          rating: bw.rating,
+          runs: 0,
+          balls: 0,
+          notOut: false,
+          fours: 0,
+          sixes: 0,
+          wickets: 0,
+          runsConceded: 0,
+          ballsBowled: 0,
+          batted: false,
+        };
+        aggs.set(bw.playerId, agg);
+      }
+      agg.team = inn.bowlingTeam;
+      agg.wickets += bw.wickets;
+      agg.runsConceded += bw.runs;
+      agg.ballsBowled += bw.balls;
+    }
+  }
+
+  let best: Agg | null = null;
+  let bestScore = -Infinity;
+  for (const agg of aggs.values()) {
+    const econ = agg.ballsBowled > 0 ? (agg.runsConceded / agg.ballsBowled) * 6 : 0;
+    let score =
+      agg.runs +
+      agg.fours * 1 +
+      agg.sixes * 2 +
+      agg.wickets * 25 +
+      (agg.ballsBowled >= 12 ? Math.max(0, 8.5 - econ) * 3 : 0) +
+      (agg.team === winner ? 12 : 0) +
+      (agg.runs >= 30 ? 5 : 0);
+    if (!agg.batted && agg.ballsBowled === 0) score -= 1000;
+    if (score > bestScore) {
+      bestScore = score;
+      best = agg;
+    }
+  }
+  const pomAgg: Agg =
+    best ?? {
+      playerId: m.homeXI[0]?.id ?? "unknown",
+      name: m.homeXI[0]?.name ?? "Player",
+      team: m.homeTeam,
+      rating: m.homeXI[0]?.rating ?? 70,
+      runs: 0,
+      balls: 0,
+      notOut: false,
+      fours: 0,
+      sixes: 0,
+      wickets: 0,
+      runsConceded: 0,
+      ballsBowled: 0,
+      batted: false,
+    };
+  const bits: string[] = [];
+  if (pomAgg.balls > 0) {
+    bits.push(`${pomAgg.runs}${pomAgg.notOut ? "*" : ""} (${pomAgg.balls})`);
+  }
+  if (pomAgg.ballsBowled > 0 && (pomAgg.wickets > 0 || pomAgg.runsConceded > 0)) {
+    bits.push(`${pomAgg.wickets}/${pomAgg.runsConceded}`);
+  }
+  const line = bits.join(" & ") || "match-winning contribution";
+
+  const result: MatchResult = {
+    winnerTeam: winner,
+    loserTeam: loser,
+    winnerName: teamName(winner),
+    marginText,
+    summary,
+    playerOfMatch: {
+      playerId: pomAgg.playerId,
+      name: pomAgg.name,
+      team: pomAgg.team,
+      rating: pomAgg.rating,
+      line,
+    },
+    inningsSummaries: m.innings.map((inn) => ({
+      team: inn.battingTeam,
+      runs: inn.runs,
+      wickets: inn.wickets,
+      balls: inn.balls,
+    })),
+    superOver,
+  };
+
+  pushEvent(m, {
+    kind: "match",
+    over: 20,
+    ballLabel: "—",
+    short: "RESULT",
+    text: summary,
+    detail: `Player of the Match: ${pomAgg.name} (${teamShort(pomAgg.team)}) — ${line}`,
+    scoreAfter: `${inn1.runs}/${inn1.wickets} vs ${inn2.runs}/${inn2.wickets}`,
+    big: true,
+  });
+
+  return result;
+}
+
+/* ------------------------------------------------------------------ */
+/* fast simulation                                                     */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Simulate the rest of a match (or a whole match) instantly, with AI making
+ * every pending tactical call for both sides. Safe to call from any stage.
+ */
+export function fastSimMatch(match: MatchState): MatchState {
+  const m = clone(match);
+
+  if (m.stage === "toss") {
+    if (!m.toss.called) {
+      if (userParticipates(m)) {
+        const call: "heads" | "tails" = rand(m) < 0.5 ? "heads" : "tails";
+        callTossDraft(m, call);
+      } else {
+        const coin: "heads" | "tails" = rand(m) < 0.5 ? "heads" : "tails";
+        const winner = rand(m) < 0.5 ? m.homeTeam : m.awayTeam;
+        const decision = aiTossDecision(m);
+        m.toss = {
+          called: true,
+          coin,
+          winner,
+          decision,
+          userWon: false,
+        };
+        m.stage = "ready";
+      }
+    }
+    if (m.toss.called && !m.toss.decision) {
+      m.toss.decision = aiTossDecision(m);
+      m.stage = "ready";
+    }
+  }
+  if (m.stage === "ready") startMatchDraft(m);
+
+  let guard = 0;
+  while (m.stage !== "complete" && guard < 1600) {
+    guard += 1;
+    if (m.stage === "break") {
+      startSecondInningsDraft(m);
+      continue;
+    }
+    if (m.stage !== "live") break;
+    if (canActivateImpact(m)) {
+      activateImpactDraft(m);
+    }
+    const inn = currentInningsOf(m);
+    if (!inn) break;
+    if (inn.closed) {
+      finishInningsDraft(m);
+      continue;
+    }
+    // AI handles the user's tactics during a fast simulation
+    if (userParticipates(m)) {
+      if (inn.battingTeam === m.userTeam) m.approach = aiBattingApproach(m, inn);
+      if (inn.bowlingTeam === m.userTeam) {
+        m.autoBowler = true;
+        m.field = aiFieldSetting(m, inn);
+      }
+    }
+    if (m.awaitingBowler || !inn.currentBowlerId) {
+      const id = chooseAiBowler(m, inn);
+      if (!id) {
+        finishInningsDraft(m, "allOut");
+        continue;
+      }
+      assignBowler(m, inn, id);
+    }
+    deliverBall(m, inn);
+  }
+  return m;
+}
+
+/* ------------------------------------------------------------------ */
+/* small helpers for the UI                                            */
+/* ------------------------------------------------------------------ */
+
+export function oversText(balls: number): string {
+  return fmtOvers(balls);
+}
+
+export function playerBowlingPlan(role: MatchPlayer["role"], balls: number): string {
+  return bowlerPlan(role, Math.floor(balls / 6));
+}
+
+export function matchInvolvesUser(m: MatchState): boolean {
+  return userParticipates(m);
+}
+
+export function userOpponent(m: MatchState): TeamId {
+  return opponentOfUser(m);
+}
+
+export function currentMatchInnings(match: MatchState): InningsState | undefined {
+  return match.innings[match.currentInnings];
+}
+
+export function matchSeedForFixture(seasonSeed: number, fixtureId: string): number {
+  return hashSeed(seasonSeed, fixtureId, "match");
+}
+
+export { OTHER_TEAM };
