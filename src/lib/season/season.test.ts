@@ -5,7 +5,10 @@ import { validateXI } from "@/lib/xi";
 import {
   activeSquad,
   autoBattingOrder,
+  bestImpactPlayer,
   defaultUserLineup,
+  impactPlayerAllowed,
+  overseasCount,
   pickCpuXI,
   resolveUserLineup,
   selectBestXI,
@@ -18,8 +21,10 @@ import {
   canActivateImpact,
   chooseTossDecision,
   createMatch,
+  defaultImpactReplaceId,
   eligibleBowlers,
   fastSimMatch,
+  impactSwapCandidates,
   selectBowler,
   setApproach,
   setAutoBowler,
@@ -143,6 +148,15 @@ test("lineups: every franchise fields a legal XI and default lineup", () => {
     assert.equal(new Set(lineup.order).size, 11);
     assert.ok(lineup.impactId);
     assert.ok(!lineup.order.includes(lineup.impactId!));
+    const xiPlayers = lineup.order
+      .map((pid) => squad.find((p) => p.id === pid))
+      .filter((p): p is NonNullable<typeof p> => !!p);
+    const impact = squad.find((p) => p.id === lineup.impactId);
+    assert.ok(impact);
+    assert.ok(
+      impactPlayerAllowed(xiPlayers, impact),
+      `${id} nominated an overseas Impact Player with 4 overseas in the XI`
+    );
     const resolved = resolveUserLineup(id, lineup, []);
     assert.equal(resolved.changed, false);
     assert.equal(resolved.players.length, 11);
@@ -173,6 +187,48 @@ test("lineups: injuries are removed and replaced with legal picks", () => {
   const xi = new Set(resolved.lineup.order);
   for (const id of resolved.players) assert.ok(xi.has(id.id));
   if (resolved.lineup.impactId) assert.ok(!xi.has(resolved.lineup.impactId));
+});
+
+test("lineups: overseas Impact Player is blocked when the XI already has 4 overseas", () => {
+  const teamId: TeamId = "MI";
+  const squad = activeSquad(teamId);
+  const lineup = defaultUserLineup(teamId);
+  while (
+    overseasCount(lineup.order.map((id) => squad.find((p) => p.id === id)!)) < 4
+  ) {
+    const indianIdx = lineup.order.findIndex((id) => !squad.find((p) => p.id === id)?.overseas);
+    const overseasBench = squad.find(
+      (p) => p.overseas && !lineup.order.includes(p.id)
+    );
+    assert.ok(indianIdx >= 0 && overseasBench);
+    lineup.order[indianIdx] = overseasBench!.id;
+  }
+  const filled = lineup.order.map((id) => squad.find((p) => p.id === id)!);
+  assert.equal(overseasCount(filled), 4);
+  const overseasBench = squad.find(
+    (p) => p.overseas && !lineup.order.includes(p.id)
+  );
+  assert.ok(overseasBench);
+  assert.equal(impactPlayerAllowed(filled, overseasBench), false);
+  const indianBench = bestImpactPlayer(
+    squad,
+    lineup.order,
+    overseasCount(filled)
+  );
+  assert.ok(indianBench);
+  assert.equal(indianBench!.overseas, false);
+
+  const resolved = resolveUserLineup(
+    teamId,
+    { order: lineup.order, impactId: overseasBench.id },
+    []
+  );
+  assert.equal(resolved.changed, true);
+  assert.ok(resolved.lineup.impactId);
+  const repaired = squad.find((p) => p.id === resolved.lineup.impactId);
+  assert.ok(repaired);
+  assert.equal(repaired!.overseas, false);
+  assert.ok(impactPlayerAllowed(resolved.players, repaired));
 });
 
 test("lineups: invalid saved order is repaired to the best XI", () => {
@@ -506,7 +562,9 @@ test("engine: impact player activates once and changes the XI for the user", () 
     if (!tossed.toss.userWon) continue;
     const xi = pickCpuXI("MI");
     const benchPool = activeSquad("MI").filter((p) => !xi.some((x) => x.id === p.id));
-    const impactPick = benchPool.find((p) => p.role === "BAT" || p.role === "WK" || p.role === "AR");
+    const impactPick =
+      benchPool.find((p) => !p.overseas && (p.role === "BAT" || p.role === "WK" || p.role === "AR")) ??
+      benchPool.find((p) => p.role === "BAT" || p.role === "WK" || p.role === "AR");
     if (!impactPick) continue;
     const impactMp = {
       id: impactPick.id,
@@ -538,26 +596,39 @@ test("engine: impact player activates once and changes the XI for the user", () 
   assert.equal(match.stage, "live");
   assert.equal(canActivateImpact(match), true);
   const before = clone(match.innings[0].batters);
+  const swapPool = impactSwapCandidates(match);
+  assert.ok(swapPool.length > 0);
+  const replaced = swapPool.reduce((low, p) => (p.rating < low.rating ? p : low), swapPool[0]);
+  const chosen = swapPool.find((p) => p.id !== replaced.id) ?? swapPool[0];
+  const picked = activateImpact(match, chosen.id);
+  assert.equal(picked.impactUsed, true);
+  assert.equal(picked.innings[0].batters.length, 11);
+  const chosenIdx = before.findIndex((b) => b.playerId === chosen.id);
+  assert.equal(picked.innings[0].batters[chosenIdx].playerId, impactBat!.id);
+  assert.equal(picked.innings[0].batters[chosenIdx].batted, false);
+  assert.ok(!picked.innings[0].batters.some((b) => b.playerId === chosen.id));
+  assert.ok(!picked.homeXI.some((p) => p.id === chosen.id));
+  assert.ok(picked.homeXI.some((p) => p.id === impactBat!.id));
+
   const activated = activateImpact(match);
   assert.equal(activated.impactUsed, true);
   assert.equal(activated.innings[0].batters.length, 11);
-  assert.equal(activated.innings[0].batters[2].playerId, impactBat!.id);
-  assert.equal(activated.innings[0].batters[2].batted, false);
-  // The lowest-rated batter yet to bat is replaced; everyone else keeps order.
-  const pending = before.slice(2);
-  const replaced = pending.reduce((low, b) => (b.rating < low.rating ? b : low), pending[0]);
+  const replacedIdx = before.findIndex((b) => b.playerId === replaced.id);
+  assert.equal(activated.innings[0].batters[replacedIdx].playerId, impactBat!.id);
+  assert.equal(activated.innings[0].batters[replacedIdx].batted, false);
+  // Default swap still drops the lowest-rated batter yet to bat; everyone else keeps order.
   assert.deepEqual(
     activated.innings[0].batters
-      .filter((_, i) => i !== 2)
+      .filter((b) => b.playerId !== impactBat!.id)
       .map((b) => b.playerId),
-    before.filter((b) => b.playerId !== replaced.playerId).map((b) => b.playerId)
+    before.filter((b) => b.playerId !== replaced.id).map((b) => b.playerId)
   );
   assert.equal(canActivateImpact(activated), false);
   const again = activateImpact(activated);
   assert.deepEqual(again.innings[0].batters, activated.innings[0].batters);
   assert.ok(activated.commentary.some((e) => e.kind === "impact"));
   // The replaced player is no longer in the XI.
-  assert.ok(!activated.homeXI.some((p) => p.id === replaced.playerId));
+  assert.ok(!activated.homeXI.some((p) => p.id === replaced.id));
   assert.ok(activated.homeXI.some((p) => p.id === impactBat!.id));
   const done = fastSimMatch(activated);
   assert.equal(done.stage, "complete");
@@ -618,6 +689,89 @@ test("engine: impact bowler joins the bowling options when user bowls", () => {
   assert.equal(m.innings[0].currentBowlerId, impactId);
   const afterBall = bowlNextBall(m);
   assert.ok(afterBall.innings[0].bowlers.some((b) => b.playerId === impactId));
+});
+
+test("engine: unused impact player auto-swaps in when the 2nd innings starts", () => {
+  let match: MatchState | null = null;
+  let impactMp: {
+    id: string;
+    name: string;
+    role: ReturnType<typeof pickCpuXI>[number]["role"];
+    rating: number;
+    price: number;
+    overseas: boolean;
+    country: string;
+  } | null = null;
+  for (let seed = 1; seed < 80 && !match; seed++) {
+    const base = buildMatch("MI", "CSK", seed, "MI");
+    const tossed = callToss(base, "heads");
+    if (!tossed.toss.userWon) continue;
+    const xi = pickCpuXI("MI");
+    const benchPool = activeSquad("MI").filter((p) => !xi.some((x) => x.id === p.id));
+    const impactPick =
+      benchPool.find((p) => !p.overseas && (p.role === "PACE" || p.role === "SPIN" || p.role === "AR")) ??
+      benchPool.find((p) => p.role === "PACE" || p.role === "SPIN" || p.role === "AR");
+    if (!impactPick) continue;
+    impactMp = {
+      id: impactPick.id,
+      name: impactPick.name,
+      role: impactPick.role,
+      rating: 84,
+      price: impactPick.price,
+      overseas: impactPick.overseas,
+      country: impactPick.country,
+    };
+    match = createMatch({
+      fixtureId: `impact-break-${seed}`,
+      label: "Impact break test",
+      homeTeam: "MI",
+      awayTeam: "CSK",
+      venue: "Wankhede Stadium",
+      userTeam: "MI",
+      homeXI: xi,
+      awayXI: pickCpuXI("CSK"),
+      seed: hashSeed(seed, "impact-break"),
+      userImpact: impactMp,
+    });
+    match = { ...tossed, homeXI: match.homeXI, awayXI: match.awayXI, impactPlayer: match.impactPlayer };
+  }
+  assert.ok(match && impactMp);
+  match = chooseTossDecision(match!, "bat");
+  match = startMatch(match);
+  assert.equal(match.impactUsed, false);
+  let guard = 0;
+  while (match.stage === "live" && guard < 400) {
+    match = bowlNextBall(match);
+    guard += 1;
+  }
+  assert.equal(match.stage, "break");
+  assert.equal(match.impactUsed, false);
+  assert.equal(canActivateImpact(match), true);
+  const candidates = impactSwapCandidates(match);
+  assert.ok(candidates.length > 0);
+  if (!impactMp!.overseas) assert.equal(candidates.length, 11);
+  const chosen = candidates.find((p) => p.role === "BAT") ?? candidates[0];
+  const manual = activateImpact(match, chosen.id);
+  assert.equal(manual.impactUsed, true);
+  assert.ok(manual.homeXI.some((p) => p.id === impactMp!.id));
+  assert.ok(!manual.homeXI.some((p) => p.id === chosen.id));
+  const afterManual = startSecondInnings(manual);
+  assert.equal(afterManual.impactUsed, true);
+  assert.ok(afterManual.homeXI.some((p) => p.id === impactMp!.id));
+
+  const auto = startSecondInnings(match);
+  assert.equal(auto.stage, "live");
+  assert.equal(auto.impactUsed, true);
+  assert.ok(auto.homeXI.some((p) => p.id === impactMp!.id));
+  assert.equal(auto.homeXI.length, 11);
+  const autoOut = defaultImpactReplaceId(match);
+  assert.ok(autoOut);
+  assert.ok(!auto.homeXI.some((p) => p.id === autoOut));
+  const pool = eligibleBowlers(auto);
+  assert.ok(
+    pool.some((p) => p.id === impactMp!.id) || auto.innings[1].bowlingTeam !== "MI",
+    "impact player should be in the bowling XI when defending"
+  );
 });
 
 /* ------------------------------------------------------------------ */

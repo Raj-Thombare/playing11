@@ -1,8 +1,6 @@
 "use client";
 
 import {
-  activateImpact,
-  canActivateImpact,
   eligibleBowlers,
   selectBowler,
   setApproach,
@@ -19,6 +17,7 @@ import {
   type MatchState,
   type SeasonState,
 } from "@/lib/season/types";
+import { ImpactPanel } from "./ImpactPanel";
 import { FullScorecard } from "./Scorecard";
 import {
   Chip,
@@ -188,7 +187,6 @@ export function LiveMatch({
     APPROACH_OPTIONS.find((o) => o.value === match.approach) ?? APPROACH_OPTIONS[1];
   const activeField =
     FIELD_OPTIONS.find((o) => o.value === match.field) ?? FIELD_OPTIONS[1];
-  const canImpact = canActivateImpact(match);
   const firstInn = match.innings[0];
 
   const events = match.commentary
@@ -658,64 +656,7 @@ export function LiveMatch({
             </div>
           </section>
 
-          {match.impactPlayer && (
-            <section
-              className={`sn-card sn-impact ${
-                match.impactUsed ? "is-used" : ""
-              }`}>
-              <div className='sn-card-head'>
-                <span>Impact Player</span>
-                {match.impactUsed ? (
-                  <Chip tone='muted'>Used</Chip>
-                ) : canImpact ? (
-                  <Chip tone='gold'>Ready</Chip>
-                ) : (
-                  <Chip tone='muted'>Waiting</Chip>
-                )}
-              </div>
-              <div className='sn-impact-row'>
-                <PlayerHead
-                  playerId={match.impactPlayer.id}
-                  teamId={match.userTeam}
-                  name={match.impactPlayer.name}
-                  size={42}
-                />
-                <div>
-                  <b>{match.impactPlayer.name}</b>
-                  <small>
-                    {ROLE_SHORT[match.impactPlayer.role]} · OVR{" "}
-                    {match.impactPlayer.rating} ·{" "}
-                    {match.impactPlayer.overseas ? "Overseas" : "Indian"}
-                  </small>
-                </div>
-              </div>
-              {match.impactUsed ? (
-                <p className='sn-hint'>
-                  Your Impact Player has entered the match.
-                </p>
-              ) : canImpact ? (
-                <>
-                  <p className='sn-hint'>
-                    {userIsBatting
-                      ? "Walks in at the next batting slot, replacing the lowest-rated batter yet to bat."
-                      : "Replaces the lowest-rated fielder in your XI and is available to bowl straight away."}
-                  </p>
-                  <button
-                    type='button'
-                    className='sn-btn is-gold is-block'
-                    onClick={() => onApplyMatch(activateImpact(match))}>
-                    Activate Impact Player
-                  </button>
-                </>
-              ) : (
-                <p className='sn-hint'>
-                  {userIsBatting
-                    ? "No batting slot left to bring in the Impact Player."
-                    : "Impact Player cannot be activated right now."}
-                </p>
-              )}
-            </section>
-          )}
+          <ImpactPanel match={match} onApplyMatch={onApplyMatch} />
 
           <section className='sn-card sn-matchinfo'>
             <div className='sn-card-head'>

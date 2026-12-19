@@ -581,10 +581,30 @@ export function autoBattingOrder(xi: Player[]): Player[] {
   return ordered;
 }
 
+export function overseasCount(players: Array<{ overseas: boolean }>): number {
+  return players.filter((p) => p.overseas).length;
+}
+
+/** Impact Player may be overseas only while the Playing XI has fewer than 4 overseas players. */
+export function impactPlayerAllowed(
+  xi: Array<{ overseas: boolean }>,
+  impact: { overseas: boolean } | null | undefined
+): boolean {
+  if (!impact) return true;
+  if (!impact.overseas) return true;
+  return overseasCount(xi) < 4;
+}
+
 /** Pick the best unused bench player to nominate as Impact Player. */
-export function bestImpactPlayer(pool: Player[], excludeIds: Iterable<string>): Player | null {
+export function bestImpactPlayer(
+  pool: Player[],
+  excludeIds: Iterable<string>,
+  xiOverseas = 0
+): Player | null {
   const excluded = new Set(excludeIds);
-  const candidates = pool.filter((p) => !excluded.has(p.id));
+  const candidates = pool.filter(
+    (p) => !excluded.has(p.id) && (!p.overseas || xiOverseas < 4)
+  );
   if (candidates.length === 0) return null;
   const impactScore = (p: Player) =>
     playerRating(p) + (p.role === "AR" ? 3 : p.role === "PACE" || p.role === "SPIN" ? 2 : 0);
@@ -601,7 +621,7 @@ export function defaultUserLineup(teamId: TeamId, injuredIds: Iterable<string> =
   const pool = activeSquad(teamId, injuredIds);
   const xi = selectBestXI(pool);
   const order = autoBattingOrder(xi).map((p) => p.id);
-  const impact = bestImpactPlayer(pool, order);
+  const impact = bestImpactPlayer(pool, order, overseasCount(xi));
   return { order, impactId: impact?.id ?? null };
 }
 
@@ -817,16 +837,23 @@ export function resolveUserLineup(
 
   let impactId: string | null = saved.impactId;
   const xiIds = new Set(chosen.map((p) => p.id));
+  const xiOverseas = overseasCount(chosen);
   const impactPlayer = impactId ? byId.get(impactId) : undefined;
-  if (!impactPlayer || xiIds.has(impactId!)) {
-    const nextImpact = bestImpactPlayer(pool, xiIds);
+  const impactIllegal =
+    !impactPlayer ||
+    xiIds.has(impactId!) ||
+    !impactPlayerAllowed(chosen, impactPlayer);
+  if (impactIllegal) {
+    const nextImpact = bestImpactPlayer(pool, xiIds, xiOverseas);
     const nextId = nextImpact?.id ?? null;
     if (nextId !== impactId) {
       changed = true;
       impactId = nextId;
       notes.push(
         nextImpact
-          ? `Impact Player updated to ${nextImpact.name}.`
+          ? impactPlayer?.overseas && xiOverseas >= 4
+            ? `Impact Player updated to ${nextImpact.name} — the Playing XI already has 4 overseas players.`
+            : `Impact Player updated to ${nextImpact.name}.`
           : "No available Impact Player on the bench."
       );
     }

@@ -10,6 +10,7 @@ import {
 } from "@/lib/season/engine";
 import { fmtEcon, fmtOvers } from "@/lib/season/ratings";
 import type { MatchPlayer, MatchState, SeasonState } from "@/lib/season/types";
+import { ImpactPanel } from "./ImpactPanel";
 import { LiveMatch } from "./LiveMatch";
 import { FullScorecard } from "./Scorecard";
 import { Chip, PlayerHead, ROLE_CHIP, TeamTag, teamOf } from "./shared";
@@ -342,7 +343,7 @@ function BreakStage({
   const batTeam = teamOf(first.battingTeam);
   const bowlTeam = teamOf(first.bowlingTeam);
   const target = match.target ?? first.runs + 1;
-  const userBowlingNext = first.bowlingTeam === match.userTeam;
+  const userBowlingNext = first.battingTeam === match.userTeam;
   const topBat = [...first.batters]
     .filter((b) => b.batted)
     .sort((a, b) => b.runs - a.runs || a.balls - b.balls)
@@ -454,6 +455,7 @@ function BreakStage({
         </section>
 
         <div className='sn-break-side'>
+          <ImpactPanel match={match} onApplyMatch={onApplyMatch} />
           <section className='sn-card'>
             <details className='sn-details'>
               <summary>1st innings full scorecard</summary>

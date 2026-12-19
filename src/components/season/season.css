@@ -3846,6 +3846,15 @@
   line-height: 1.45;
 }
 
+.season-room .sn-impact-swap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
 .season-room .sn-impact.is-used {
   opacity: 0.84;
 }

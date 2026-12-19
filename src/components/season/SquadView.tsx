@@ -8,6 +8,8 @@ import {
   bestImpactPlayer,
   defaultUserLineup,
   fullSquad,
+  impactPlayerAllowed,
+  overseasCount,
   resolveUserLineup,
   validateLineup,
 } from "@/lib/season/lineup";
@@ -86,12 +88,17 @@ export function SquadView({
 
   function withImpact(action: { order: string[]; impactId: string | null }): UserLineup {
     const inXI = new Set(action.order);
+    const xiPlayers = action.order
+      .map((id) => byId.get(id))
+      .filter((p): p is Player => !!p);
+    const current =
+      action.impactId && !inXI.has(action.impactId)
+        ? byId.get(action.impactId)
+        : undefined;
     let impactId =
-      action.impactId && !inXI.has(action.impactId) && byId.has(action.impactId)
-        ? action.impactId
-        : null;
+      current && impactPlayerAllowed(xiPlayers, current) ? current.id : null;
     if (!impactId) {
-      const best = bestImpactPlayer(pool, action.order);
+      const best = bestImpactPlayer(pool, action.order, overseasCount(xiPlayers));
       impactId = best?.id ?? null;
     }
     return { order: action.order, impactId };
@@ -103,7 +110,7 @@ export function SquadView({
     if (j < 0 || j >= draft.order.length) return;
     const order = [...draft.order];
     [order[idx], order[j]] = [order[j], order[idx]];
-    setDraft({ order, impactId: draft.impactId });
+    setDraft(withImpact({ order, impactId: draft.impactId }));
   };
 
   const removeAt = (idx: number) => {
@@ -159,11 +166,17 @@ export function SquadView({
 
   const nominateImpact = (id: string) => {
     if (locked || draft.order.includes(id)) return;
+    const pick = byId.get(id);
+    if (!pick || !impactPlayerAllowed(players, pick)) return;
     setDraft({ order: [...draft.order], impactId: id });
   };
 
+  const impactPick = draft.impactId ? byId.get(draft.impactId) : undefined;
+  const impactLegal = impactPlayerAllowed(players, impactPick);
+  const xiOverseas = overseasCount(players);
+
   const save = () => {
-    if (locked || !validation.valid || !dirty) return;
+    if (locked || !validation.valid || !impactLegal || !dirty) return;
     onSave({ order: [...draft.order], impactId: draft.impactId });
     setFlash("Lineup saved — this is your XI for matchday.");
     if (flashTimer.current) window.clearTimeout(flashTimer.current);
@@ -377,7 +390,7 @@ export function SquadView({
                 <button
                   type='button'
                   className='sn-btn is-primary'
-                  disabled={locked || !validation.valid || !dirty}
+                  disabled={locked || !validation.valid || !impactLegal || !dirty}
                   onClick={save}>
                   {dirty ? "Save lineup" : "Lineup saved"}
                 </button>
@@ -385,6 +398,12 @@ export function SquadView({
               {!validation.valid && (
                 <p className='sn-validation-msg'>
                   Fix the highlighted rules above to save your XI.
+                </p>
+              )}
+              {validation.valid && !impactLegal && (
+                <p className='sn-validation-msg'>
+                  Playing XI already has 4 overseas players, so the Impact
+                  Player must be Indian.
                 </p>
               )}
             </div>
@@ -399,10 +418,18 @@ export function SquadView({
             </div>
             <p className='sn-hint'>
               Nominate one bench player for the Impact Player rule. In a match
-              you can activate him once: while batting he walks in at the next
-              batting slot; while bowling he replaces a fielder and is
-              available to bowl straight away.
+              you can activate him once and choose who leaves the Playing XI.
+              If he is still unused at the innings break, he comes in
+              automatically for the 2nd innings. Only 4 overseas players are
+              allowed: if the Playing XI already has 4, the Impact Player must
+              be Indian.
             </p>
+            {xiOverseas >= 4 && (
+              <p className='sn-hint'>
+                Overseas slots are full, so overseas bench players cannot be
+                nominated as Impact Player.
+              </p>
+            )}
             {bench.length === 0 ? (
               <p className='sn-hint'>
                 No available bench players — free a spot in the XI to nominate
@@ -412,13 +439,19 @@ export function SquadView({
               <div className='sn-impact-grid' role='group' aria-label='Impact Player candidates'>
                 {bench.map((p) => {
                   const selected = draft.impactId === p.id;
+                  const blocked = !impactPlayerAllowed(players, p);
                   return (
                     <button
                       key={p.id}
                       type='button'
                       className={`sn-impact-opt ${selected ? "is-selected" : ""}`}
                       aria-pressed={selected}
-                      disabled={locked}
+                      disabled={locked || blocked}
+                      title={
+                        blocked
+                          ? "Playing XI already has 4 overseas players"
+                          : undefined
+                      }
                       onClick={() => nominateImpact(p.id)}>
                       <PlayerHead
                         playerId={p.id}

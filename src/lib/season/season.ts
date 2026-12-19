@@ -770,7 +770,11 @@ export function startNextMatch(state: SeasonState): SeasonState {
   const available = activeSquad(s.userTeam, injured);
   const impactPlayerData =
     available.find((p) => p.id === resolved.lineup.impactId) ??
-    bestImpactPlayer(available, userXI.map((p) => p.id));
+    bestImpactPlayer(
+      available,
+      userXI.map((p) => p.id),
+      userXI.filter((p) => p.overseas).length
+    );
   const userImpact = impactPlayerData ? toMatchPlayer(impactPlayerData) : null;
 
   const opponent =

@@ -12,6 +12,7 @@ import type { SeasonState } from "@/lib/season/types";
 import { MetaChip } from "../MetaChip";
 import { SiteHeader } from "../SiteHeader";
 import { Chip, TeamTag, teamOf } from "./shared";
+import "./season.css";
 
 interface TeamCardSummary {
   team: Team;
