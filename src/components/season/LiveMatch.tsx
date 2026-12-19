@@ -586,9 +586,16 @@ export function LiveMatch({
                           key={p.id}
                           type='button'
                           className='sn-bowler-btn'
-                          onClick={() =>
-                            onApplyMatch(selectBowler(match, p.id))
-                          }>
+                          onClick={() => {
+                            const next = selectBowler(match, p.id);
+                            onApplyMatch(next);
+                            // Picking a bowler starts ball-by-ball auto-play
+                            // for this over; it stops again at the next
+                            // awaitingBowler boundary.
+                            if (next.stage === "live" && !next.awaitingBowler) {
+                              setAutoPlay(true);
+                            }
+                          }}>
                           <PlayerHead
                             playerId={p.id}
                             teamId={inn.bowlingTeam}

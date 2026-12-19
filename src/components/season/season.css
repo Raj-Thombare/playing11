@@ -1113,6 +1113,10 @@
   margin-top: 16px;
 }
 
+.season-room .sn-tab-panel.is-in-match {
+  margin-top: 0;
+}
+
 .season-room .sn-foot {
   margin-top: 30px;
   padding-top: 16px;

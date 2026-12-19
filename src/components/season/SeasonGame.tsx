@@ -270,6 +270,7 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
   const injuries = teamInjuries(state, teamId);
   const played = leagueMatchesPlayed(state);
   const pct = Math.round((played / 70) * 100);
+  const inMatch = !!state.activeMatch;
   const phaseLabel =
     state.phase === "complete"
       ? "Season complete"
@@ -283,10 +284,11 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
       <div className='pointer-events-none absolute inset-0 vignette' />
       <div className='pointer-events-none absolute inset-0 grain' />
 
-      <div className='sn-wrap'>
-        <SiteHeader />
+      <div className={`sn-wrap ${inMatch ? "is-in-match" : ""}`}>
+        {!inMatch && <SiteHeader />}
 
         {/* ------------------------------------------------ dashboard header */}
+        {!inMatch && (
         <header className='sn-dash-head anim-up'>
           <div className='sn-dash-team'>
             <TeamTag id={teamId} size={62} label='none' />
@@ -364,8 +366,10 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
             </div>
           </div>
         </header>
+        )}
 
         {/* ------------------------------------------------------- tab bar */}
+        {!inMatch && (
         <nav className='sn-tabs' role='tablist' aria-label='Season manager sections'>
           {TABS.map((t) => (
             <button
@@ -392,21 +396,22 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
             </button>
           ))}
         </nav>
+        )}
 
         {/* ---------------------------------------------------- tab content */}
-        <div className='sn-tab-panel' role='tabpanel'>
-          {tab === "match" &&
-            (state.activeMatch ? (
-              <MatchCentre
-                key={state.activeMatch.fixtureId}
-                season={state}
-                match={state.activeMatch}
-                onApplyMatch={applyMatch}
-                onFastSim={handleFastSim}
-                autoPlay={autoPlay}
-                setAutoPlay={setAutoPlay}
-              />
-            ) : state.lastUserFixtureId && state.lastUserMatch ? (
+        <div className={`sn-tab-panel ${inMatch ? "is-in-match" : ""}`} role='tabpanel'>
+          {inMatch ? (
+            <MatchCentre
+              key={state.activeMatch!.fixtureId}
+              season={state}
+              match={state.activeMatch!}
+              onApplyMatch={applyMatch}
+              onFastSim={handleFastSim}
+              autoPlay={autoPlay}
+              setAutoPlay={setAutoPlay}
+            />
+          ) : tab === "match" ? (
+            state.lastUserFixtureId && state.lastUserMatch ? (
               <PostMatch
                 season={state}
                 match={state.lastUserMatch}
@@ -421,18 +426,20 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
                 onFastSimNext={fastSimNext}
                 onOpenSquad={() => setTab("squad")}
               />
-            ))}
-
-          {tab === "squad" && (
+            )
+          ) : tab === "squad" ? (
             <SquadView
               season={state}
               onSave={handleSaveLineup}
               onGoMatch={() => setTab("match")}
             />
+          ) : tab === "table" ? (
+            <TablePanel season={state} />
+          ) : tab === "fixtures" ? (
+            <FixturesPanel season={state} />
+          ) : (
+            <LeadersPanel season={state} />
           )}
-          {tab === "table" && <TablePanel season={state} />}
-          {tab === "fixtures" && <FixturesPanel season={state} />}
-          {tab === "leaders" && <LeadersPanel season={state} />}
         </div>
 
         <footer className='sn-foot'>

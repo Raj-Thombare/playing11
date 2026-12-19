@@ -4,6 +4,7 @@ import { TEAMS, type TeamId } from "@/data/teams";
 import { validateXI } from "@/lib/xi";
 import {
   activeSquad,
+  autoBattingOrder,
   defaultUserLineup,
   pickCpuXI,
   resolveUserLineup,
@@ -185,6 +186,74 @@ test("lineups: invalid saved order is repaired to the best XI", () => {
   assert.ok(validateXI(resolved.players).valid);
   // Impact cannot also be in the XI after repair.
   assert.ok(!resolved.lineup.order.includes(resolved.lineup.impactId!));
+});
+
+const EXPECTED_OPENERS: Record<TeamId, [string, string]> = {
+  MI: ["Rohit Sharma", "Quinton de Kock"],
+  CSK: ["Ruturaj Gaikwad", "Sanju Samson"],
+  RCB: ["Phil Salt", "Virat Kohli"],
+  KKR: ["Sunil Narine", "Finn Allen"],
+  DC: ["KL Rahul", "Prithvi Shaw"],
+  PBKS: ["Prabhsimran Singh", "Priyansh Arya"],
+  RR: ["Yashasvi Jaiswal", "Vaibhav Sooryavanshi"],
+  SRH: ["Abhishek Sharma", "Ishan Kishan"],
+  GT: ["Shubman Gill", "Sai Sudharsan"],
+  LSG: ["Aiden Markram", "Uday Saharan"],
+};
+
+test("lineups: designated openers bat 1-2 and XIs stay balanced", () => {
+  for (const id of TEAM_IDS) {
+    const lineup = defaultUserLineup(id);
+    const resolved = resolveUserLineup(id, lineup, []);
+    assert.equal(resolved.changed, false);
+    assert.deepEqual(
+      resolved.players.slice(0, 2).map((p) => p.name),
+      EXPECTED_OPENERS[id],
+      `${id} must open with its designated pair`
+    );
+    const wk = resolved.players.filter((p) => p.role === "WK").length;
+    assert.ok(wk >= 1 && wk <= 2, `${id} fields ${wk} wicket-keepers`);
+    const specialists = resolved.players.filter(
+      (p) => p.role === "PACE" || p.role === "SPIN"
+    ).length;
+    assert.ok(specialists >= 4, `${id} has only ${specialists} specialist bowlers`);
+    const allRounders = resolved.players.filter((p) => p.role === "AR").length;
+    assert.ok(allRounders <= 3, `${id} fields ${allRounders} all-rounders`);
+    // CPU XIs use the same openers and sensible composition.
+    const cpu = pickCpuXI(id);
+    assert.deepEqual(
+      cpu.slice(0, 2).map((p) => p.name),
+      EXPECTED_OPENERS[id],
+      `${id} CPU must open with its designated pair`
+    );
+    assert.ok(cpu.filter((p) => p.role === "WK").length <= 2);
+  }
+});
+
+test("lineups: an injured opener is replaced by a standby opener at the top", () => {
+  const lineup = defaultUserLineup("RCB");
+  const salt = activeSquad("RCB").find((p) => p.name === "Phil Salt");
+  assert.ok(salt);
+  const resolved = resolveUserLineup("RCB", lineup, [salt.id]);
+  assert.equal(resolved.changed, true);
+  assert.equal(resolved.players[0].name, "Devdutt Padikkal");
+  assert.equal(resolved.players[1].name, "Virat Kohli");
+  assert.ok(validateXI(resolved.players).valid);
+  assert.equal(resolved.lineup.order.length, 11);
+  for (const id of resolved.lineup.order) assert.notEqual(id, salt.id);
+});
+
+test("lineups: autoBattingOrder keeps openers first regardless of input order", () => {
+  for (const id of TEAM_IDS) {
+    const squad = activeSquad(id);
+    const reversed = autoBattingOrder(selectBestXI(squad)).slice().reverse();
+    const ordered = autoBattingOrder(reversed);
+    assert.deepEqual(
+      ordered.slice(0, 2).map((p) => p.name),
+      EXPECTED_OPENERS[id],
+      `${id} openers must rise back to 1-2`
+    );
+  }
 });
 
 /* ------------------------------------------------------------------ */
@@ -474,14 +543,21 @@ test("engine: impact player activates once and changes the XI for the user", () 
   assert.equal(activated.innings[0].batters.length, 11);
   assert.equal(activated.innings[0].batters[2].playerId, impactBat!.id);
   assert.equal(activated.innings[0].batters[2].batted, false);
-  assert.equal(activated.innings[0].batters[10].playerId, before[9].playerId);
+  // The lowest-rated batter yet to bat is replaced; everyone else keeps order.
+  const pending = before.slice(2);
+  const replaced = pending.reduce((low, b) => (b.rating < low.rating ? b : low), pending[0]);
+  assert.deepEqual(
+    activated.innings[0].batters
+      .filter((_, i) => i !== 2)
+      .map((b) => b.playerId),
+    before.filter((b) => b.playerId !== replaced.playerId).map((b) => b.playerId)
+  );
   assert.equal(canActivateImpact(activated), false);
   const again = activateImpact(activated);
   assert.deepEqual(again.innings[0].batters, activated.innings[0].batters);
   assert.ok(activated.commentary.some((e) => e.kind === "impact"));
   // The replaced player is no longer in the XI.
-  const replacedId = before[10].playerId;
-  assert.ok(!activated.homeXI.some((p) => p.id === replacedId));
+  assert.ok(!activated.homeXI.some((p) => p.id === replaced.playerId));
   assert.ok(activated.homeXI.some((p) => p.id === impactBat!.id));
   const done = fastSimMatch(activated);
   assert.equal(done.stage, "complete");
