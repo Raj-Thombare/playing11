@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import {
-  eligibleBowlers,
+  bowlerPickerPlayers,
+  impactSwapForTeam,
+  lastOverBowlerId,
   selectBowler,
   setApproach,
   setAutoBowler,
@@ -74,11 +76,15 @@ function BowlerPickButton({
   const card = inn.bowlers.find((b) => b.playerId === player.id);
   const balls = card?.balls ?? 0;
   const oversLeft = MAX_OVERS_PER_BOWLER - balls / 6;
+  const bowledLastOver = lastOverBowlerId(match) === player.id;
   return (
     <button
       type='button'
-      className='sn-bowler-btn'
+      className={`sn-bowler-btn${bowledLastOver ? " is-disabled" : ""}`}
+      disabled={bowledLastOver}
+      title={bowledLastOver ? "Bowled the last over" : undefined}
       onClick={() => {
+        if (bowledLastOver) return;
         const next = selectBowler(match, player.id);
         onApplyMatch(next);
         // Picking a bowler starts ball-by-ball auto-play
@@ -101,10 +107,13 @@ function BowlerPickButton({
           {card && (card.balls > 0 || card.wickets > 0 || card.runs > 0)
             ? ` · ${fmtOvers(card.balls)} ov · ${card.wickets}/${card.runs}`
             : " · yet to bowl"}
+          {bowledLastOver ? " · bowled the last over" : ""}
         </small>
       </span>
       <span className='sn-bowler-left'>
-        {oversLeft % 1 === 0 ? oversLeft.toFixed(0) : oversLeft.toFixed(1)} ov
+        {bowledLastOver
+          ? "Last over"
+          : `${oversLeft % 1 === 0 ? oversLeft.toFixed(0) : oversLeft.toFixed(1)} ov`}
       </span>
     </button>
   );
@@ -245,9 +254,13 @@ export function LiveMatch({
   const rrr = isChase && ballsLeft > 0 ? (need / ballsLeft) * 6 : 0;
   const overRunsNow =
     inn.overRuns.length > 0 ? inn.overRuns[inn.overRuns.length - 1] : 0;
-  const eligible = userIsBowling ? eligibleBowlers(match) : [];
+  const pickerPlayers = userIsBowling ? bowlerPickerPlayers(match) : [];
+  const userImpactSwap = impactSwapForTeam(match, match.userTeam);
+  const opponentTeam =
+    match.userTeam === match.homeTeam ? match.awayTeam : match.homeTeam;
+  const opponentImpactSwap = impactSwapForTeam(match, opponentTeam);
   const { main: mainBowlers, partTime: partTimeBowlers } =
-    splitBowlerChoices(eligible);
+    splitBowlerChoices(pickerPlayers);
   const showPartTime = partTimeOpen || mainBowlers.length === 0;
   const bowlerChoices = showPartTime
     ? [...mainBowlers, ...partTimeBowlers]
@@ -510,7 +523,7 @@ export function LiveMatch({
                 <div className='sn-await-note'>
                   Auto-pick is on — a bowler will be chosen automatically.
                 </div>
-              ) : eligible.length === 0 ? (
+              ) : pickerPlayers.length === 0 ? (
                 <div className='sn-await-note'>
                   No eligible bowlers available.
                 </div>
@@ -742,7 +755,13 @@ export function LiveMatch({
               <span>Your Impact</span>
               <b>
                 {match.impactPlayer
-                  ? `${match.impactPlayer.name}${match.impactUsed ? " · Used" : ` · ${(match.userSubstitutes ?? []).length || 1} subs`}`
+                  ? `${match.impactPlayer.name}${
+                      match.impactUsed
+                        ? userImpactSwap?.outgoingName
+                          ? ` · Used for ${userImpactSwap.outgoingName}`
+                          : " · Used"
+                        : ` · ${(match.userSubstitutes ?? []).length || 1} subs`
+                    }`
                   : "Not nominated"}
               </b>
             </div>
@@ -750,7 +769,13 @@ export function LiveMatch({
               <span>Opponent Impact</span>
               <b>
                 {match.opponentImpactPlayer
-                  ? `${match.opponentImpactPlayer.name}${match.opponentImpactUsed ? " · Used" : ""}`
+                  ? `${match.opponentImpactPlayer.name}${
+                      match.opponentImpactUsed
+                        ? opponentImpactSwap?.outgoingName
+                          ? ` · Used for ${opponentImpactSwap.outgoingName}`
+                          : " · Used"
+                        : ""
+                    }`
                   : "Not nominated"}
               </b>
             </div>

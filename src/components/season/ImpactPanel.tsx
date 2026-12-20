@@ -8,6 +8,7 @@ import {
   defaultImpactReplaceId,
   impactIncomingCandidates,
   impactSwapCandidates,
+  impactSwapForTeam,
   impactWindow,
   requestImpact,
 } from "@/lib/season/engine";
@@ -61,15 +62,18 @@ export function ImpactPanel({
   const selected = candidates.find((p) => p.id === replaceId) ?? null;
   const atBreak = match.stage === "break";
   const pending = match.pendingImpact;
+  const usedSwap = impactSwapForTeam(match, match.userTeam);
 
   const hint = match.impactUsed
-    ? "Your Impact Player has entered the match. The player who went off cannot return."
+    ? usedSwap?.outgoingName
+      ? `${usedSwap.incoming.name} came on as Impact Player for ${usedSwap.outgoingName}. The player who went off cannot return.`
+      : "Your Impact Player has entered the match. The player who went off cannot return."
     : pending
       ? "Impact substitution queued — it will be applied at the end of this over."
       : canImpact
         ? atBreak
           ? "Start of the 2nd innings: pick one of your five substitutes and who leaves the Playing XI. If you leave him unused, the default Impact Player comes in automatically."
-          : "Pick a substitute and who leaves the XI. Allowed at the start of an innings, the end of an over, or the fall of a wicket, up to the end of the 14th over."
+          : "Choose when to use Impact. Pick a substitute and who leaves the XI at the start of an innings, the end of an over, or the fall of a wicket, up to the end of the 14th over."
         : canQueue
           ? "The over is in progress. Queue the swap and it will happen at the end of the over."
           : "Impact Player can come on at the start of an innings, the end of an over, or the fall of a wicket, and only until the end of the 14th over.";
@@ -112,6 +116,26 @@ export function ImpactPanel({
             </small>
           </div>
         </div>
+      )}
+      {match.impactUsed && usedSwap?.outgoing && (
+        <div className='sn-impact-row is-out'>
+          <PlayerHead
+            playerId={usedSwap.outgoing.id}
+            teamId={match.userTeam}
+            name={usedSwap.outgoing.name}
+            size={36}
+          />
+          <div>
+            <b>{usedSwap.outgoing.name}</b>
+            <small>
+              Went off · {ROLE_SHORT[usedSwap.outgoing.role]} · OVR{" "}
+              {usedSwap.outgoing.rating}
+            </small>
+          </div>
+        </div>
+      )}
+      {match.impactUsed && !usedSwap?.outgoing && usedSwap?.outgoingName && (
+        <p className='sn-hint'>Replaced {usedSwap.outgoingName}.</p>
       )}
       <p className='sn-hint'>
         {hint}
@@ -225,8 +249,11 @@ export function OpponentImpactPanel({ match }: { match: MatchState }) {
   const team = teamOf(opponent);
   const used = match.opponentImpactUsed;
   const nominated = match.stage === "toss" || match.stage === "ready";
+  const usedSwap = impactSwapForTeam(match, opponent);
   const hint = used
-    ? `${team.short}'s Impact Player has entered the match.`
+    ? usedSwap?.outgoingName
+      ? `${team.short}'s Impact Player ${usedSwap.incoming.name} came on for ${usedSwap.outgoingName}.`
+      : `${team.short}'s Impact Player has entered the match.`
     : nominated
       ? `${team.short} named ${subs.length || 1} substitute${(subs.length || 1) === 1 ? "" : "s"} and can use one as Impact Player.`
       : `${team.short} will bring in an Impact Player from their substitutes when they bat.`;
@@ -255,6 +282,23 @@ export function OpponentImpactPanel({ match }: { match: MatchState }) {
             <small>
               {team.short} · {ROLE_SHORT[impact.role]} · OVR {impact.rating} ·{" "}
               {impact.overseas ? "Overseas" : "Indian"}
+            </small>
+          </div>
+        </div>
+      )}
+      {used && usedSwap?.outgoing && (
+        <div className='sn-impact-row is-out'>
+          <PlayerHead
+            playerId={usedSwap.outgoing.id}
+            teamId={opponent}
+            name={usedSwap.outgoing.name}
+            size={36}
+          />
+          <div>
+            <b>{usedSwap.outgoing.name}</b>
+            <small>
+              Went off · {ROLE_SHORT[usedSwap.outgoing.role]} · OVR{" "}
+              {usedSwap.outgoing.rating}
             </small>
           </div>
         </div>

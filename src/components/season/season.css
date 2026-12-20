@@ -3777,6 +3777,19 @@
   background: rgba(246, 204, 27, 0.1);
 }
 
+.season-room .sn-bowler-btn:disabled,
+.season-room .sn-bowler-btn.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.season-room .sn-bowler-btn:disabled:hover,
+.season-room .sn-bowler-btn.is-disabled:hover {
+  translate: none;
+  border-color: var(--sn-line);
+  background: rgba(255, 255, 255, 0.04);
+}
+
 .season-room .sn-bowler-info {
   flex: 1;
   min-width: 0;
@@ -3886,6 +3899,10 @@
   font-size: 0.68rem;
   letter-spacing: 0.04em;
   color: var(--sn-muted);
+}
+
+.season-room .sn-impact-row.is-out {
+  opacity: 0.78;
 }
 
 .season-room .sn-impact .sn-hint {

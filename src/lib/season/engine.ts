@@ -1,3 +1,4 @@
+import { PLAYERS } from "@/data/players";
 import type { TeamId } from "@/data/teams";
 import { TEAMS } from "@/data/teams";
 import {
@@ -12,6 +13,7 @@ import {
   isWristSpinStyle,
   replacementRoleFitsScenario,
   replacementRolePreference,
+  toMatchPlayer,
 } from "./ratings";
 import { hashSeed, nextRandom } from "./rng";
 import {
@@ -325,19 +327,16 @@ export function bowlNextBall(match: MatchState): MatchState {
 }
 
 /**
- * Auto-play tick: honour a queued Impact swap, otherwise bring the unused
- * Impact Player in at a legal window, then bowl the next ball.
+ * Auto-play tick: apply a queued Impact swap the user already chose, then
+ * bowl the next ball. Unused Impact stays unused so the user can pick the
+ * substitute and the timing.
  */
 export function bowlNextBallAuto(match: MatchState): MatchState {
   const m = clone(match);
   if (m.stage !== "live") return m;
   // A queued swap must survive mid-over ticks. applyPendingImpactDraft
   // clears pending when the window is closed, so only apply it when open.
-  if (m.pendingImpact) {
-    if (impactWindow(m)) applyPendingImpactDraft(m);
-  } else if (canActivateImpact(m)) {
-    activateImpactDraft(m);
-  }
+  if (m.pendingImpact && impactWindow(m)) applyPendingImpactDraft(m);
   return bowlNextBall(m);
 }
 
@@ -567,6 +566,21 @@ function assignBowler(m: MatchState, inn: InningsState, playerId: string): void 
 }
 
 /** All bowlers who may start the next over for the current bowling side. */
+function sortBowlerChoices(players: MatchPlayer[]): MatchPlayer[] {
+  return [...players].sort(
+    (a, b) =>
+      bowlingAptitude(b.role, b.rating) - bowlingAptitude(a.role, a.rating) ||
+      b.rating - a.rating ||
+      a.name.localeCompare(b.name)
+  );
+}
+
+function bowlerHasQuota(inn: InningsState, player: MatchPlayer): boolean {
+  const card = inn.bowlers.find((b) => b.playerId === player.id);
+  const balls = card?.balls ?? 0;
+  return balls < IMPACT_RULES.maxOversPerBowler * 6;
+}
+
 export function eligibleBowlers(match: MatchState): MatchPlayer[] {
   const inn = currentInningsOf(match);
   if (!inn || inn.closed) return [];
@@ -574,16 +588,26 @@ export function eligibleBowlers(match: MatchState): MatchPlayer[] {
   const eligible = xi.filter((p) => {
     if (p.role === "WK") return false;
     if (p.id === inn.lastOverBowlerId) return false;
-    const card = inn.bowlers.find((b) => b.playerId === p.id);
-    const balls = card?.balls ?? 0;
-    return balls < IMPACT_RULES.maxOversPerBowler * 6;
+    return bowlerHasQuota(inn, p);
   });
-  return [...eligible].sort(
-    (a, b) =>
-      bowlingAptitude(b.role, b.rating) - bowlingAptitude(a.role, a.rating) ||
-      b.rating - a.rating ||
-      a.name.localeCompare(b.name)
-  );
+  return sortBowlerChoices(eligible);
+}
+
+/** Picker list: selectable bowlers plus the last-over bowler, shown disabled. */
+export function bowlerPickerPlayers(match: MatchState): MatchPlayer[] {
+  const inn = currentInningsOf(match);
+  if (!inn || inn.closed) return [];
+  const xi = teamXI(match, inn.bowlingTeam);
+  const shown = xi.filter((p) => {
+    if (p.role === "WK") return false;
+    if (p.id === inn.lastOverBowlerId) return true;
+    return bowlerHasQuota(inn, p);
+  });
+  return sortBowlerChoices(shown);
+}
+
+export function lastOverBowlerId(match: MatchState): string | null {
+  return currentInningsOf(match)?.lastOverBowlerId ?? null;
 }
 
 function chooseAiBowler(m: MatchState, inn: InningsState): string | null {
@@ -848,6 +872,76 @@ export function impactWindow(match: MatchState): ImpactWindow | null {
 function userSubstitutePool(match: MatchState): MatchPlayer[] {
   if (match.userSubstitutes?.length) return match.userSubstitutes;
   return match.impactPlayer ? [match.impactPlayer] : [];
+}
+
+function playerFromMatch(match: MatchState, playerId: string): MatchPlayer | null {
+  const pools = [
+    match.homeXI,
+    match.awayXI,
+    match.userSubstitutes ?? [],
+    match.opponentSubstitutes ?? [],
+    match.impactPlayer ? [match.impactPlayer] : [],
+    match.opponentImpactPlayer ? [match.opponentImpactPlayer] : [],
+  ];
+  for (const pool of pools) {
+    const found = pool.find((p) => p.id === playerId);
+    if (found) return found;
+  }
+  for (const inn of match.innings) {
+    const batter = inn.batters.find((b) => b.playerId === playerId);
+    if (batter) {
+      const squad = PLAYERS.find((p) => p.id === playerId);
+      if (squad) return toMatchPlayer(squad);
+      return {
+        id: batter.playerId,
+        name: batter.name,
+        role: batter.role,
+        rating: batter.rating,
+        price: 0,
+        overseas: false,
+        country: "",
+      };
+    }
+  }
+  const squad = PLAYERS.find((p) => p.id === playerId);
+  return squad ? toMatchPlayer(squad) : null;
+}
+
+function replacedNameFromCommentary(
+  match: MatchState,
+  teamId: TeamId
+): string | null {
+  const short = teamShort(teamId);
+  const event = [...match.commentary]
+    .reverse()
+    .find(
+      (e) =>
+        e.kind === "impact" &&
+        e.text.includes(`for ${short}`) &&
+        e.text.includes("replacing ")
+    );
+  const hit = event?.text.match(/replacing (.+)\.$/);
+  return hit?.[1] ?? null;
+}
+
+export function impactSwapForTeam(
+  match: MatchState,
+  teamId: TeamId
+): { incoming: MatchPlayer; outgoing: MatchPlayer | null; outgoingName: string | null } | null {
+  const userSide = teamId === match.userTeam;
+  const used = userSide ? match.impactUsed : match.opponentImpactUsed;
+  const incoming = userSide ? match.impactPlayer : match.opponentImpactPlayer;
+  if (!used || !incoming) return null;
+  const replacedIds = userSide
+    ? match.userReplacedIds ?? []
+    : match.opponentReplacedIds ?? [];
+  const outgoingId = replacedIds[replacedIds.length - 1];
+  const outgoing = outgoingId ? playerFromMatch(match, outgoingId) : null;
+  return {
+    incoming,
+    outgoing,
+    outgoingName: outgoing?.name ?? replacedNameFromCommentary(match, teamId),
+  };
 }
 
 export function impactIncomingCandidates(match: MatchState): MatchPlayer[] {
@@ -2088,7 +2182,7 @@ export function fastForwardInnings(match: MatchState): MatchState {
       finishInningsDraft(m);
       break;
     }
-    if (canActivateImpact(m)) activateImpactDraft(m);
+    if (m.pendingImpact && impactWindow(m)) applyPendingImpactDraft(m);
     if (userParticipates(m)) {
       if (inn.battingTeam === m.userTeam) m.approach = aiBattingApproach(m, inn);
       if (inn.bowlingTeam === m.userTeam) {
