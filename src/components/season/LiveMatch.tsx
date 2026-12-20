@@ -427,73 +427,151 @@ export function LiveMatch({
               })}
             </div>
 
-            <div className='sn-bowler-line'>
-              <div className='sn-bowler-label'>
-                <span>Bowling</span>
-                <TeamTag id={inn.bowlingTeam} size={18} label='short' you={userIsBowling} />
-              </div>
-              {bowlerCard ? (
-                <div className='sn-bowler-current'>
-                  <PlayerHead
-                    playerId={bowlerCard.playerId}
-                    teamId={inn.bowlingTeam}
-                    name={bowlerCard.name}
-                    size={34}
-                  />
-                  <div className='sn-bowler-id'>
-                    <b>{bowlerCard.name}</b>
-                    <small>
-                      {ROLE_SHORT[bowlerCard.role]} · {fmtOvers(bowlerCard.balls)} ov
-                      · {bowlerCard.runs} runs · {bowlerCard.wickets} wkt · Econ{" "}
-                      {fmtEcon(bowlerCard.runs, bowlerCard.balls)}
-                    </small>
+            <div className='sn-crease-meta'>
+              <div className='sn-bowler-line'>
+                <div className='sn-bowler-label'>
+                  <span>Bowling</span>
+                  <TeamTag id={inn.bowlingTeam} size={18} label='short' you={userIsBowling} />
+                </div>
+                {bowlerCard ? (
+                  <div className='sn-bowler-current'>
+                    <PlayerHead
+                      playerId={bowlerCard.playerId}
+                      teamId={inn.bowlingTeam}
+                      name={bowlerCard.name}
+                      size={34}
+                    />
+                    <div className='sn-bowler-id'>
+                      <b>{bowlerCard.name}</b>
+                      <small>
+                        {ROLE_SHORT[bowlerCard.role]} · {fmtOvers(bowlerCard.balls)} ov
+                        · {bowlerCard.runs} runs · {bowlerCard.wickets} wkt · Econ{" "}
+                        {fmtEcon(bowlerCard.runs, bowlerCard.balls)}
+                      </small>
+                    </div>
+                    <span className='sn-figure'>
+                      {bowlerCard.wickets}/{bowlerCard.runs}
+                    </span>
                   </div>
-                  <span className='sn-figure'>
-                    {bowlerCard.wickets}/{bowlerCard.runs}
+                ) : (
+                  <div className='sn-bowler-empty'>
+                    {userIsBowling
+                      ? "Choose your bowler for the next over"
+                      : "Next bowler warming up…"}
+                  </div>
+                )}
+              </div>
+
+              <div className='sn-thisover'>
+                <div className='sn-thisover-head'>
+                  <span>This over</span>
+                  <span className='sn-muted'>
+                    {inn.recentBalls.length === 0
+                      ? "New over"
+                      : `${overRunsNow} run${overRunsNow === 1 ? "" : "s"} so far`}
                   </span>
                 </div>
-              ) : (
-                <div className='sn-bowler-empty'>
-                  {userIsBowling
-                    ? "Choose your bowler for the next over →"
-                    : "Next bowler warming up…"}
+                <div className='sn-balls'>
+                  {inn.recentBalls.length === 0 ? (
+                    <span className='sn-ball-empty'>First ball coming up…</span>
+                  ) : (
+                    inn.recentBalls.map((c, i) => (
+                      <span
+                        key={i}
+                        className={`sn-ball is-${c.kind}`}
+                        title={
+                          c.kind === "wicket"
+                            ? "Wicket"
+                            : c.kind === "extra"
+                              ? "Extra"
+                              : c.kind === "dot"
+                                ? "Dot ball"
+                                : `${c.label} run${c.label === "1" ? "" : "s"}`
+                        }>
+                        {c.label}
+                      </span>
+                    ))
+                  )}
                 </div>
-              )}
-            </div>
-
-            <div className='sn-thisover'>
-              <div className='sn-thisover-head'>
-                <span>This over</span>
-                <span className='sn-muted'>
-                  {inn.recentBalls.length === 0
-                    ? "New over"
-                    : `${overRunsNow} run${overRunsNow === 1 ? "" : "s"} so far`}
-                </span>
-              </div>
-              <div className='sn-balls'>
-                {inn.recentBalls.length === 0 ? (
-                  <span className='sn-ball-empty'>First ball coming up…</span>
-                ) : (
-                  inn.recentBalls.map((c, i) => (
-                    <span
-                      key={i}
-                      className={`sn-ball is-${c.kind}`}
-                      title={
-                        c.kind === "wicket"
-                          ? "Wicket"
-                          : c.kind === "extra"
-                            ? "Extra"
-                            : c.kind === "dot"
-                              ? "Dot ball"
-                              : `${c.label} run${c.label === "1" ? "" : "s"}`
-                      }>
-                      {c.label}
-                    </span>
-                  ))
-                )}
               </div>
             </div>
           </section>
+
+          {userIsBowling && match.awaitingBowler && (
+            <section
+              className='sn-card sn-bowler-pick'
+              aria-label={`Choose bowler for over ${overNo}`}>
+              <div className='sn-control-label'>
+                Choose bowler for over {overNo}{" "}
+                <span className='sn-muted'>· max {MAX_OVERS_PER_BOWLER} overs each</span>
+              </div>
+              {match.autoBowler ? (
+                <div className='sn-await-note'>
+                  Auto-pick is on — a bowler will be chosen automatically.
+                </div>
+              ) : eligible.length === 0 ? (
+                <div className='sn-await-note'>
+                  No eligible bowlers available.
+                </div>
+              ) : (
+                <>
+                  {mainBowlers.length > 0 && (
+                    <div className='sn-bowler-group'>
+                      <div className='sn-bowler-group-label'>Main bowlers</div>
+                      <div className='sn-bowler-grid'>
+                        {mainBowlers.map((p) => (
+                          <BowlerPickButton
+                            key={p.id}
+                            player={p}
+                            inn={inn}
+                            match={match}
+                            onApplyMatch={onApplyMatch}
+                            setAutoPlay={setAutoPlay}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {partTimeBowlers.length > 0 && (
+                    <div className='sn-bowler-group is-part-time'>
+                      {mainBowlers.length > 0 ? (
+                        <button
+                          type='button'
+                          className='sn-bowler-part-toggle'
+                          aria-expanded={partTimeOpen}
+                          onClick={() => setPartTimeOpen((open) => !open)}>
+                          <span>Part-time</span>
+                          <span className='sn-muted'>
+                            {partTimeOpen
+                              ? "Hide"
+                              : `${partTimeBowlers.length} option${
+                                  partTimeBowlers.length === 1 ? "" : "s"
+                                }`}
+                          </span>
+                        </button>
+                      ) : (
+                        <div className='sn-bowler-group-label'>Part-time</div>
+                      )}
+                      {(partTimeOpen || mainBowlers.length === 0) && (
+                        <div className='sn-bowler-grid'>
+                          {partTimeBowlers.map((p) => (
+                            <BowlerPickButton
+                              key={p.id}
+                              player={p}
+                              inn={inn}
+                              match={match}
+                              onApplyMatch={onApplyMatch}
+                              setAutoPlay={setAutoPlay}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
+          )}
 
           <OverChart inn={inn} c1={battingTeam.c1} c2={battingTeam.c2} />
 
@@ -623,80 +701,6 @@ export function LiveMatch({
                   </button>
                 </div>
               </>
-            )}
-
-            {userIsBowling && match.awaitingBowler && (
-              <div className='sn-bowler-pick'>
-                <div className='sn-control-label'>
-                  Choose bowler for over {overNo}{" "}
-                  <span className='sn-muted'>· max {MAX_OVERS_PER_BOWLER} overs each</span>
-                </div>
-                {match.autoBowler ? (
-                  <div className='sn-await-note'>
-                    Auto-pick is on — a bowler will be chosen automatically.
-                  </div>
-                ) : eligible.length === 0 ? (
-                  <div className='sn-await-note'>
-                    No eligible bowlers available.
-                  </div>
-                ) : (
-                  <>
-                    {mainBowlers.length > 0 && (
-                      <div className='sn-bowler-group'>
-                        <div className='sn-bowler-group-label'>Main bowlers</div>
-                        <div className='sn-bowler-grid'>
-                          {mainBowlers.map((p) => (
-                            <BowlerPickButton
-                              key={p.id}
-                              player={p}
-                              inn={inn}
-                              match={match}
-                              onApplyMatch={onApplyMatch}
-                              setAutoPlay={setAutoPlay}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    {partTimeBowlers.length > 0 && (
-                      <div className='sn-bowler-group is-part-time'>
-                        {mainBowlers.length > 0 ? (
-                          <button
-                            type='button'
-                            className='sn-bowler-part-toggle'
-                            aria-expanded={partTimeOpen}
-                            onClick={() => setPartTimeOpen((open) => !open)}>
-                            <span>Part-time</span>
-                            <span className='sn-muted'>
-                              {partTimeOpen
-                                ? "Hide"
-                                : `${partTimeBowlers.length} option${
-                                    partTimeBowlers.length === 1 ? "" : "s"
-                                  }`}
-                            </span>
-                          </button>
-                        ) : (
-                          <div className='sn-bowler-group-label'>Part-time</div>
-                        )}
-                        {(partTimeOpen || mainBowlers.length === 0) && (
-                          <div className='sn-bowler-grid'>
-                            {partTimeBowlers.map((p) => (
-                              <BowlerPickButton
-                                key={p.id}
-                                player={p}
-                                inn={inn}
-                                match={match}
-                                onApplyMatch={onApplyMatch}
-                                setAutoPlay={setAutoPlay}
-                              />
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
             )}
 
             <div className='sn-action-row'>

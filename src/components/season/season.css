@@ -3102,13 +3102,21 @@
   white-space: nowrap;
 }
 
+.season-room .sn-crease-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 12px 16px;
+  align-items: start;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
 .season-room .sn-bowler-line {
   display: flex;
   flex-direction: column;
   gap: 7px;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  min-width: 0;
 }
 
 .season-room .sn-bowler-label {
@@ -3192,9 +3200,7 @@
 }
 
 .season-room .sn-thisover {
-  margin-top: 10px;
-  padding-top: 9px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  min-width: 0;
 }
 
 .season-room .sn-thisover-head {
@@ -3700,11 +3706,11 @@
 .season-room .sn-bowler-pick {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  padding: 0.6rem 0.65rem;
-  border-radius: 12px;
-  border: 1px solid rgba(246, 204, 27, 0.24);
-  background: rgba(246, 204, 27, 0.05);
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(246, 204, 27, 0.28);
+  background: rgba(246, 204, 27, 0.06);
 }
 
 .season-room .sn-bowler-group {
@@ -3756,11 +3762,9 @@
 }
 
 .season-room .sn-bowler-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  max-height: 220px;
-  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .season-room .sn-bowler-btn {
@@ -6891,6 +6895,14 @@
   }
 
   .season-room .sn-batters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .season-room .sn-crease-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .season-room .sn-bowler-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
