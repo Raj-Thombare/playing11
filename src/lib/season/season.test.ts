@@ -51,9 +51,22 @@ import {
   selectBowler,
   setApproach,
   setAutoBowler,
+  setBowlingPlan,
+  setField,
+  callTimeout,
+  cycleMatchFieldPost,
   startMatch,
   startSecondInnings,
 } from "./engine";
+import {
+  battingHandOf,
+  defaultFieldPosts,
+  fieldZonePoint,
+  isDeepZone,
+  matchupNote,
+  maxDeepFielders,
+  pitchReportFor,
+} from "./tactics";
 import { hashSeed } from "./rng";
 import {
   acknowledgeUserResult,
@@ -82,6 +95,7 @@ import {
   IMPACT_RULES,
   LEAGUE_MATCHES,
   LEAGUE_ROUNDS,
+  type FieldZone,
   type ImpactScenario,
   type MatchPlayer,
   type MatchState,
@@ -2460,4 +2474,101 @@ test("season: setUserLineup and acknowledge are pure (do not mutate inputs)", ()
   assert.equal(unchanged.updatedAt >= state.updatedAt, true);
   // teamInjuries only returns active injuries for the requested team.
   assert.deepEqual(teamInjuries(state, "SRH"), []);
+});
+
+test("tactics: venue pitch, powerplay field cap, and left-hand matchups", () => {
+  const chepauk = pitchReportFor("M. A. Chidambaram Stadium");
+  const chinnaswamy = pitchReportFor("M. Chinnaswamy Stadium");
+  assert.ok(chepauk.spin > chepauk.pace);
+  assert.ok(chinnaswamy.battingEase > chepauk.battingEase);
+  assert.equal(maxDeepFielders(12), 2);
+  assert.equal(maxDeepFielders(40), 5);
+  const pp = defaultFieldPosts("defend", 12);
+  assert.equal(pp.length, 9);
+  assert.ok(pp.filter(isDeepZone).length <= 2);
+  const lanePairs: Array<[FieldZone, FieldZone]> = [
+    ["cover", "deepCover"],
+    ["midOn", "longOn"],
+    ["midOff", "longOff"],
+  ];
+  for (const preset of ["normal", "defend"] as const) {
+    for (const balls of [12, 60, 108]) {
+      const posts = defaultFieldPosts(preset, balls);
+      for (const [ring, deep] of lanePairs) {
+        assert.ok(
+          !(posts.includes(ring) && posts.includes(deep)),
+          `${preset} at ${balls} balls should not field both ${ring} and ${deep}`
+        );
+      }
+    }
+  }
+  const rhbSlip = fieldZonePoint("slip", "RHB");
+  const lhbSlip = fieldZonePoint("slip", "LHB");
+  const rhbFine = fieldZonePoint("fineLeg", "RHB");
+  assert.ok(rhbSlip && rhbSlip.x < 50);
+  assert.ok(lhbSlip && lhbSlip.x > 50);
+  assert.ok(rhbFine && rhbSlip && rhbFine.x > rhbSlip.x);
+  for (const preset of ["attack", "normal", "defend"] as const) {
+    for (const balls of [12, 60, 108]) {
+      const posts = defaultFieldPosts(preset, balls);
+      assert.equal(posts.length, 9);
+      assert.equal(new Set(posts).size, 9);
+      assert.ok(posts.filter(isDeepZone).length <= maxDeepFielders(balls));
+    }
+  }
+  assert.equal(battingHandOf("Tilak Varma"), "LHB");
+  assert.equal(battingHandOf("Rohit Sharma"), "RHB");
+  const vsOff = matchupNote(
+    { name: "Tilak Varma" },
+    { name: "Sunil Narine", role: "AR" }
+  );
+  assert.equal(vsOff.edge, "bowler");
+});
+
+test("engine: timeout, bowling plan and field posts are captaincy actions", () => {
+  let match = createMatch({
+    fixtureId: "tac-1",
+    label: "Tactics",
+    homeTeam: "MI",
+    awayTeam: "CSK",
+    venue: "Wankhede Stadium",
+    userTeam: "MI",
+    homeXI: pickCpuXI("MI", []),
+    awayXI: pickCpuXI("CSK", []),
+    seed: 19,
+  });
+  assert.ok(match.pitch);
+  assert.equal(match.fieldMap?.posts.length, 9);
+  match = callToss(match, "heads");
+  if (match.toss.userWon) match = chooseTossDecision(match, "bowl");
+  match = startMatch(match);
+  assert.equal(match.stage, "live");
+  match = setBowlingPlan(match, "yorkers");
+  assert.equal(match.bowlingPlan, "yorkers");
+  match = setField(match, "attack");
+  assert.equal(match.field, "attack");
+  const before = match.fieldMap!.posts[0];
+  match = cycleMatchFieldPost(match, 0);
+  assert.equal(match.fieldMap?.custom, true);
+  assert.notEqual(match.fieldMap?.posts[0], before);
+  match = callTimeout(match);
+  assert.equal(match.timeoutActive, true);
+  assert.equal(match.timeoutsUsed?.[0], true);
+  const again = callTimeout(match);
+  assert.equal(again.timeoutsUsed?.[0], true);
+  assert.equal(again.timeoutActive, true);
+});
+
+test("season: form and fatigue persist after a completed match", () => {
+  let state = createSeason("MI", { seed: 808, now: 1_800_000_000_000 });
+  state = startNextMatch(state);
+  assert.ok(state.activeMatch);
+  state = fastSimActiveMatch(state);
+  assert.equal(state.activeMatch, null);
+  assert.ok(state.playerCondition);
+  assert.ok(Object.keys(state.playerCondition ?? {}).length > 0);
+  const tired = Object.values(state.playerCondition ?? {}).some(
+    (c) => c.fatigue > 0 || c.form !== 0
+  );
+  assert.equal(tired, true);
 });

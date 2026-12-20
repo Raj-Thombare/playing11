@@ -4,6 +4,7 @@ import type { TeamId } from "@/data/teams";
 import { fmtPrice } from "@/lib/xi";
 import { activeSquad, resolveUserLineup } from "@/lib/season/lineup";
 import { ROLE_SHORT, fmtOvers, playerRating } from "@/lib/season/ratings";
+import { pitchReportFor } from "@/lib/season/tactics";
 import {
   computeTable,
   injuredIdsForTeam,
@@ -161,6 +162,9 @@ export function MatchHub({
             <div className='sn-next-meta'>
               <span className='sn-metachip'>
                 <i>Venue</i> {fixture.venue}
+              </span>
+              <span className='sn-metachip'>
+                <i>Pitch</i> {pitchReportFor(fixture.venue).dew ? "Dew likely" : "Dry night"}
               </span>
               <span className='sn-metachip'>
                 <i>Your form</i>

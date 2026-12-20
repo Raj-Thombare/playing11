@@ -3,11 +3,14 @@
 import { useState } from "react";
 import {
   bowlerPickerPlayers,
+  callTimeout,
+  cycleMatchFieldPost,
   impactSwapForTeam,
   lastOverBowlerId,
   selectBowler,
   setApproach,
   setAutoBowler,
+  setBowlingPlan,
   setField,
 } from "@/lib/season/engine";
 import {
@@ -27,6 +30,15 @@ import {
   type MatchState,
   type SeasonState,
 } from "@/lib/season/types";
+import {
+  BowlingPlanPicker,
+  FieldMapBoard,
+  MatchupStrip,
+  MomentumBar,
+  PitchReportCard,
+  TimeoutButton,
+} from "./Captaincy";
+import { battingHandOf } from "@/lib/season/tactics";
 import { ImpactPanel, OpponentImpactPanel } from "./ImpactPanel";
 import { FullScorecard } from "./Scorecard";
 import {
@@ -245,6 +257,9 @@ export function LiveMatch({
   const bowlerCard = inn.bowlers.find(
     (b) => b.playerId === inn.currentBowlerId
   );
+  const bowlingXI = inn.bowlingTeam === match.homeTeam ? match.homeXI : match.awayXI;
+  const currentBowler =
+    bowlingXI.find((p) => p.id === inn.currentBowlerId) ?? null;
   const crr = inn.balls > 0 ? inn.runs / (inn.balls / 6) : 0;
   const overNo = Math.min(20, Math.floor(inn.balls / 6) + 1);
   const phase = overNo <= 6 ? "Powerplay" : overNo <= 16 ? "Middle overs" : "Death overs";
@@ -509,6 +524,13 @@ export function LiveMatch({
                 </div>
               </div>
             </div>
+            <MatchupStrip
+              batter={striker}
+              bowler={currentBowler}
+              battingTeam={inn.battingTeam}
+              bowlingTeam={inn.bowlingTeam}
+            />
+            <MomentumBar value={match.momentum ?? 0} />
           </section>
 
           {userIsBowling && match.awaitingBowler && (
@@ -521,7 +543,7 @@ export function LiveMatch({
               </div>
               {match.autoBowler ? (
                 <div className='sn-await-note'>
-                  Auto-pick is on — a bowler will be chosen automatically.
+                  The captain is choosing the bowler for this over.
                 </div>
               ) : pickerPlayers.length === 0 ? (
                 <div className='sn-await-note'>
@@ -657,6 +679,13 @@ export function LiveMatch({
                   ariaLabel='Batting approach'
                 />
                 <p className='sn-hint'>{activeApproach.hint}</p>
+                <FieldMapBoard
+                  map={match.fieldMap}
+                  balls={inn.balls}
+                  editable={false}
+                  compact
+                  hand={striker ? battingHandOf(striker.name) : "RHB"}
+                />
               </>
             ) : (
               <>
@@ -668,16 +697,38 @@ export function LiveMatch({
                   ariaLabel='Field setting'
                 />
                 <p className='sn-hint'>{activeField.hint}</p>
+                <FieldMapBoard
+                  map={match.fieldMap}
+                  balls={inn.balls}
+                  editable
+                  compact
+                  hand={striker ? battingHandOf(striker.name) : "RHB"}
+                  onCycle={(index) =>
+                    onApplyMatch(cycleMatchFieldPost(match, index))
+                  }
+                />
+                <BowlingPlanPicker
+                  value={match.bowlingPlan ?? "stock"}
+                  onChange={(plan) => onApplyMatch(setBowlingPlan(match, plan))}
+                />
                 <div className='sn-control-toggle'>
                   <div>
-                    <b>Auto-pick bowlers</b>
-                    <span>Let the bowling coach choose each over</span>
+                    <b>
+                      {match.autoBowler
+                        ? "Captain will choose on auto"
+                        : "Player will choose the bowler"}
+                    </b>
+                    <span>
+                      {match.autoBowler
+                        ? "The captain picks a bowler each over"
+                        : "Captain will choose on auto"}
+                    </span>
                   </div>
                   <button
                     type='button'
                     role='switch'
                     aria-checked={match.autoBowler}
-                    aria-label='Auto-pick bowlers'
+                    aria-label='Captain will choose on auto'
                     className={`sn-switch ${match.autoBowler ? "is-on" : ""}`}
                     onClick={() =>
                       onApplyMatch(setAutoBowler(match, !match.autoBowler))
@@ -687,6 +738,11 @@ export function LiveMatch({
                 </div>
               </>
             )}
+
+            <TimeoutButton
+              match={match}
+              onCall={() => onApplyMatch(callTimeout(match))}
+            />
 
             <div className='sn-action-row'>
               <button
@@ -728,6 +784,10 @@ export function LiveMatch({
             </div>
           </section>
 
+          <PitchReportCard
+            pitch={match.pitch}
+            dewLive={match.currentInnings === 1 && !!match.pitch?.dew}
+          />
           <ImpactPanel match={match} onApplyMatch={onApplyMatch} />
           <OpponentImpactPanel match={match} />
 

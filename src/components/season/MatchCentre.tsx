@@ -5,6 +5,9 @@ import {
   bowlNextBall,
   callToss,
   chooseTossDecision,
+  setApproach,
+  setBowlingPlan,
+  setField,
   startMatch,
   startSecondInnings,
 } from "@/lib/season/engine";
@@ -15,11 +18,12 @@ import type {
   SeasonState,
   UserLineup,
 } from "@/lib/season/types";
+import { BowlingPlanPicker, PitchReportCard } from "./Captaincy";
 import { ImpactPanel, OpponentImpactPanel } from "./ImpactPanel";
 import { LiveMatch } from "./LiveMatch";
 import { FullScorecard } from "./Scorecard";
 import { SquadView } from "./SquadView";
-import { Chip, PlayerHead, ROLE_CHIP, TeamTag, teamOf } from "./shared";
+import { Chip, PlayerHead, ROLE_CHIP, Segmented, TeamTag, teamOf } from "./shared";
 
 function otherSide(match: MatchState, teamId: MatchState["userTeam"]) {
   return teamId === match.homeTeam ? match.awayTeam : match.homeTeam;
@@ -244,6 +248,7 @@ function TossStage({
           </div>
         )}
       </section>
+      <PitchReportCard pitch={match.pitch} />
     </div>
   );
 }
@@ -308,6 +313,8 @@ function ReadyStage({
           {userBatsFirst ? "You bat first" : "You bowl first"}
         </Chip>
       </div>
+
+      <PitchReportCard pitch={match.pitch} />
 
       <div className='sn-ready-grid'>
         <XIList
@@ -446,6 +453,47 @@ function BreakStage({
                 </div>
               ))}
             </div>
+          </div>
+          <PitchReportCard
+            pitch={match.pitch}
+            dewLive={!!match.pitch?.dew}
+          />
+          <div className='sn-break-plan'>
+            <div className='sn-control-label'>Innings-break call</div>
+            {userBowlingNext ? (
+              <>
+                <Segmented
+                  value={match.field}
+                  options={[
+                    { value: "defend", label: "Defend" },
+                    { value: "normal", label: "Normal" },
+                    { value: "attack", label: "Attack" },
+                  ]}
+                  onChange={(f) => onApplyMatch(setField(match, f))}
+                  ariaLabel='Second innings field'
+                />
+                <BowlingPlanPicker
+                  value={match.bowlingPlan ?? "stock"}
+                  onChange={(plan) => onApplyMatch(setBowlingPlan(match, plan))}
+                />
+              </>
+            ) : (
+              <>
+                <Segmented
+                  value={match.approach}
+                  options={[
+                    { value: "steady", label: "Steady" },
+                    { value: "normal", label: "Normal" },
+                    { value: "attack", label: "Attack" },
+                  ]}
+                  onChange={(a) => onApplyMatch(setApproach(match, a))}
+                  ariaLabel='Chase approach'
+                />
+                <p className='sn-hint'>
+                  Set the chase intent before the first ball of the second innings.
+                </p>
+              </>
+            )}
           </div>
           <div className='sn-break-chase'>
             <div>

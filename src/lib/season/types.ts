@@ -9,6 +9,49 @@ import type { Role, TeamId } from "@/data/teams";
 export type Approach = "steady" | "normal" | "attack";
 /** Fielding plan chosen by the user (or the CPU captain). */
 export type FieldSetting = "defend" | "normal" | "attack";
+/** Over-by-over bowling plan. */
+export type BowlingPlan = "stock" | "attack" | "spinChoke" | "yorkers" | "shortBall";
+export type FieldZone =
+  | "slip"
+  | "gully"
+  | "point"
+  | "cover"
+  | "midOff"
+  | "midOn"
+  | "midwicket"
+  | "squareLeg"
+  | "fineLeg"
+  | "thirdMan"
+  | "deepPoint"
+  | "deepCover"
+  | "longOff"
+  | "longOn"
+  | "deepMidwicket"
+  | "deepSquare"
+  | "sweeper";
+
+export interface FieldMap {
+  preset: FieldSetting;
+  custom: boolean;
+  posts: FieldZone[];
+}
+
+export interface PitchReport {
+  venue: string;
+  pace: number;
+  spin: number;
+  bounce: number;
+  battingEase: number;
+  dew: boolean;
+  summary: string;
+}
+
+export interface PlayerCondition {
+  /** -8 slump to +8 purple patch */
+  form: number;
+  /** 0 fresh to 10 cooked */
+  fatigue: number;
+}
 
 export interface MatchPlayer {
   id: string;
@@ -193,6 +236,15 @@ export interface MatchState {
   /** user tactics — AI controls its own decisions */
   approach: Approach;
   field: FieldSetting;
+  fieldMap?: FieldMap;
+  bowlingPlan?: BowlingPlan;
+  pitch?: PitchReport;
+  momentum?: number;
+  timeoutsUsed?: [boolean, boolean];
+  timeoutActive?: boolean;
+  timeoutBallsLeft?: number;
+  timeoutBy?: "bat" | "bowl" | null;
+  playerCondition?: Record<string, PlayerCondition>;
   autoBowler: boolean;
   awaitingBowler: boolean;
   /** optional impact player (user team) — default pick among the five substitutes */
@@ -321,6 +373,7 @@ export interface SeasonState {
   results: Record<string, MatchResultRecord>;
   stats: Record<string, PlayerSeasonStats>;
   injuries: Record<string, InjuryRecord>;
+  playerCondition?: Record<string, PlayerCondition>;
   lineup: UserLineup;
   activeMatch: MatchState | null;
   /** completed details of the user's most recent match, until acknowledged */

@@ -10,6 +10,7 @@ import {
   toMatchPlayers,
 } from "./lineup";
 import { impactScenarioForTeam } from "./engine";
+import { ensureMatchTactics } from "./tactics";
 
 /** One active season save per browser, separate from the auction save keys. */
 export const SEASON_KEY = "iplxi:season:v1";
@@ -54,8 +55,13 @@ export function readSeason(): SeasonState | null {
         ? [parsed.lineup.impactId]
         : [];
     }
+    if (!parsed.playerCondition || typeof parsed.playerCondition !== "object") {
+      parsed.playerCondition = {};
+    }
     const active = parsed.activeMatch as MatchState | null | undefined;
     if (active) {
+      ensureMatchTactics(active);
+      if (!active.playerCondition) active.playerCondition = { ...parsed.playerCondition };
       if (!Array.isArray(active.userSubstitutes)) {
         active.userSubstitutes = active.impactPlayer ? [active.impactPlayer] : [];
       }
@@ -117,6 +123,7 @@ export function readSeason(): SeasonState | null {
     }
     const last = parsed.lastUserMatch as MatchState | null | undefined;
     if (last) {
+      ensureMatchTactics(last);
       if (last.opponentImpactPlayer === undefined) last.opponentImpactPlayer = null;
       if (last.opponentImpactUsed === undefined) last.opponentImpactUsed = false;
       if (!Array.isArray(last.userSubstitutes)) {

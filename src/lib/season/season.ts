@@ -19,6 +19,7 @@ import {
   type CreateMatchOptions,
 } from "./engine";
 import { hashSeed, nextRandom } from "./rng";
+import { blankCondition, nextCondition } from "./tactics";
 import { generateLeagueFixtures } from "./schedule";
 import {
   LEAGUE_MATCHES,
@@ -34,6 +35,7 @@ import {
   type MatchState,
   type NewsItem,
   type PlayoffStage,
+  type PlayerCondition,
   type PlayerSeasonStats,
   type SeasonFixture,
   type SeasonState,
@@ -88,6 +90,7 @@ export function createSeason(
     results: {},
     stats: {},
     injuries: {},
+    playerCondition: {},
     lineup,
     activeMatch: null,
     news: [],
@@ -450,6 +453,58 @@ function recordMatchStats(state: SeasonState, match: MatchState): void {
   }
 }
 
+function updatePlayerConditions(state: SeasonState, match: MatchState): void {
+  if (!state.playerCondition) state.playerCondition = {};
+  const perf = new Map<
+    string,
+    { runs: number; balls: number; wickets: number; overs: number; played: boolean }
+  >();
+  const touch = (id: string) => {
+    if (!perf.has(id)) {
+      perf.set(id, { runs: 0, balls: 0, wickets: 0, overs: 0, played: false });
+    }
+    return perf.get(id)!;
+  };
+  for (const p of [...match.homeXI, ...match.awayXI]) touch(p.id);
+  for (const inn of match.innings) {
+    for (const b of inn.batters) {
+      if (!b.batted) continue;
+      const row = touch(b.playerId);
+      row.played = true;
+      row.runs += b.runs;
+      row.balls += b.balls;
+    }
+    for (const bw of inn.bowlers) {
+      if (bw.balls === 0 && bw.wides === 0 && bw.noBalls === 0) continue;
+      const row = touch(bw.playerId);
+      row.played = true;
+      row.wickets += bw.wickets;
+      row.overs += bw.balls / 6;
+    }
+  }
+  const involved = new Set(perf.keys());
+  for (const [id, row] of perf) {
+    state.playerCondition[id] = nextCondition(state.playerCondition[id], row);
+  }
+  for (const [id, current] of Object.entries(state.playerCondition)) {
+    if (involved.has(id)) continue;
+    const recovered: PlayerCondition = {
+      form: current.form * 0.86,
+      fatigue: Math.max(0, current.fatigue - 1.8),
+    };
+    state.playerCondition[id] = recovered;
+  }
+}
+
+export function conditionLabel(condition?: PlayerCondition | null): string {
+  const c = condition ?? blankCondition();
+  if (c.fatigue >= 7) return "Cooked";
+  if (c.form >= 3) return "In form";
+  if (c.form <= -3) return "Out of form";
+  if (c.fatigue >= 4) return "Tired";
+  return "Fresh";
+}
+
 /* ------------------------------------------------------------------ */
 /* injuries                                                            */
 /* ------------------------------------------------------------------ */
@@ -543,6 +598,7 @@ function recordMatchCompletionDraft(
   state.results[fixture.id] = record;
   recordMatchStats(state, match);
   applyInjuriesForFixture(state, fixture, match);
+  updatePlayerConditions(state, match);
   const userMatch =
     fixture.homeTeam === state.userTeam || fixture.awayTeam === state.userTeam;
   pushNews(state, {
@@ -583,6 +639,7 @@ function matchOptionsForFixture(
     opponentImpactPlan,
     userSubstitutes,
     opponentSubstitutes,
+    playerCondition: state.playerCondition ?? {},
   };
 }
 
@@ -816,6 +873,7 @@ export function startNextMatch(state: SeasonState): SeasonState {
     )
   );
   match.userIsHome = userIsHome;
+  match.playerCondition = { ...(s.playerCondition ?? {}) };
   s.activeMatch = match;
   s.updatedAt = Date.now();
   return s;

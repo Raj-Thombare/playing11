@@ -16,7 +16,7 @@ import {
   validateLineup,
 } from "@/lib/season/lineup";
 import { playerRating, ROLE_SHORT } from "@/lib/season/ratings";
-import { injuredIdsForTeam, teamInjuries } from "@/lib/season/season";
+import { conditionLabel, injuredIdsForTeam, teamInjuries } from "@/lib/season/season";
 import {
   IMPACT_RULES,
   type SeasonState,
@@ -481,6 +481,9 @@ export function SquadView({
                         </span>
                         <span>{fmtPrice(p.price)}</span>
                         <span className='sn-hide-xs'>· {p.country}</span>
+                        <span className='sn-formchip'>
+                          {conditionLabel(season.playerCondition?.[p.id])}
+                        </span>
                       </div>
                     </div>
                     <span className='sn-ovr' title='Game rating (derived from auction price)'>
@@ -586,6 +589,9 @@ export function SquadView({
                     </span>
                     <span>{fmtPrice(impactPick.price)}</span>
                     <span className='sn-hide-xs'>· {impactPick.country}</span>
+                    <span className='sn-formchip'>
+                      {conditionLabel(season.playerCondition?.[impactPick.id])}
+                    </span>
                   </div>
                 </div>
                 <span className='sn-ovr' title='Game rating (derived from auction price)'>
