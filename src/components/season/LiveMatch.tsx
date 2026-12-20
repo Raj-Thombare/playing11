@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
   eligibleBowlers,
   selectBowler,
@@ -222,6 +223,10 @@ export function LiveMatch({
   setFeedLimit: (n: number) => void;
 }) {
   const inn = match.innings[match.currentInnings];
+  const [partTimeOpen, setPartTimeOpen] = useState(false);
+  useEffect(() => {
+    setPartTimeOpen(false);
+  }, [match.fixtureId, match.currentInnings, match.awaitingBowler]);
   if (!inn) return null;
 
   const battingTeam = teamOf(inn.battingTeam);
@@ -655,19 +660,38 @@ export function LiveMatch({
                     )}
                     {partTimeBowlers.length > 0 && (
                       <div className='sn-bowler-group is-part-time'>
-                        <div className='sn-bowler-group-label'>Part-time</div>
-                        <div className='sn-bowler-grid'>
-                          {partTimeBowlers.map((p) => (
-                            <BowlerPickButton
-                              key={p.id}
-                              player={p}
-                              inn={inn}
-                              match={match}
-                              onApplyMatch={onApplyMatch}
-                              setAutoPlay={setAutoPlay}
-                            />
-                          ))}
-                        </div>
+                        {mainBowlers.length > 0 ? (
+                          <button
+                            type='button'
+                            className='sn-bowler-part-toggle'
+                            aria-expanded={partTimeOpen}
+                            onClick={() => setPartTimeOpen((open) => !open)}>
+                            <span>Part-time</span>
+                            <span className='sn-muted'>
+                              {partTimeOpen
+                                ? "Hide"
+                                : `${partTimeBowlers.length} option${
+                                    partTimeBowlers.length === 1 ? "" : "s"
+                                  }`}
+                            </span>
+                          </button>
+                        ) : (
+                          <div className='sn-bowler-group-label'>Part-time</div>
+                        )}
+                        {(partTimeOpen || mainBowlers.length === 0) && (
+                          <div className='sn-bowler-grid'>
+                            {partTimeBowlers.map((p) => (
+                              <BowlerPickButton
+                                key={p.id}
+                                player={p}
+                                inn={inn}
+                                match={match}
+                                onApplyMatch={onApplyMatch}
+                                setAutoPlay={setAutoPlay}
+                              />
+                            ))}
+                          </div>
+                        )}
                       </div>
                     )}
                   </>

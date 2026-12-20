@@ -3725,6 +3725,36 @@
   opacity: 0.88;
 }
 
+.season-room .sn-bowler-part-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0.38rem 0.55rem;
+  border-radius: 9px;
+  border: 1px solid var(--sn-line);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--sn-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.season-room .sn-bowler-part-toggle:hover {
+  border-color: var(--sn-line-strong);
+  color: #fff;
+}
+
+.season-room .sn-bowler-part-toggle .sn-muted {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
 .season-room .sn-bowler-grid {
   display: flex;
   flex-direction: column;

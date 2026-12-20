@@ -20,6 +20,7 @@ import { generateLeagueFixtures } from "./schedule";
 import {
   bowlingStyleOf,
   impactRoleFitsScenario,
+  isBowlerRole,
   isSpinBowlingStyle,
   isWristSpinStyle,
   playerRating,
@@ -217,14 +218,35 @@ test("lineups: injuries are removed and replaced with legal picks", () => {
 });
 
 test("ratings: bowler picker keeps specialists in main and hides the wicketkeeper", () => {
-  const xi = pickCpuXI("MI");
-  const { main, partTime } = splitBowlerChoices(xi);
-  assert.ok(main.length >= 1);
-  assert.ok(main.length <= 7);
-  assert.ok(main.every((p) => p.role === "PACE" || p.role === "SPIN" || p.role === "AR"));
-  assert.ok(partTime.every((p) => p.role === "BAT" || main.length === 7));
-  assert.ok(!main.some((p) => p.role === "WK"));
-  assert.ok(!partTime.some((p) => p.role === "WK"));
+  for (const team of TEAMS) {
+    const xi = pickCpuXI(team.id);
+    const { main, partTime } = splitBowlerChoices(xi);
+    assert.ok(main.length >= 1, `${team.id} needs a main bowler`);
+    assert.ok(main.every((p) => isBowlerRole(p.role)), `${team.id} main list`);
+    assert.ok(partTime.every((p) => p.role === "BAT"), `${team.id} part-time list`);
+    assert.ok(!main.some((p) => p.role === "WK"));
+    assert.ok(!partTime.some((p) => p.role === "WK"));
+    assert.deepEqual(
+      [...main, ...partTime].map((p) => p.id).sort(),
+      xi.filter((p) => p.role !== "WK").map((p) => p.id).sort()
+    );
+  }
+
+  const raghu = activeSquad("MI")
+    .map(toMatchPlayer)
+    .find((p) => p.name === "Raghu Sharma");
+  assert.ok(raghu);
+  assert.equal(raghu!.role, "SPIN");
+  const miXI = pickCpuXI("MI");
+  const withImpact = [
+    ...miXI.filter((p) => p.name !== "Rohit Sharma"),
+    raghu!,
+  ];
+  const split = splitBowlerChoices(withImpact);
+  assert.ok(split.main.some((p) => p.name === "Raghu Sharma"));
+  assert.ok(!split.partTime.some((p) => p.name === "Raghu Sharma"));
+  assert.ok(split.main.filter((p) => isBowlerRole(p.role)).length >= 6);
+  assert.ok(split.partTime.every((p) => p.role === "BAT"));
 });
 
 test("lineups: overseas Impact Player is blocked when the XI already has 4 overseas", () => {
