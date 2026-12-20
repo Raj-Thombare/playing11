@@ -28,6 +28,7 @@ import {
   ensureMatchTactics,
   fieldEffect,
   makeFieldMap,
+  moveFieldPlacement,
   matchupNote,
   matchupWeights,
   pitchReportFor,
@@ -956,6 +957,29 @@ export function cycleMatchFieldPost(match: MatchState, index: number): MatchStat
   return m;
 }
 
+export function moveMatchFielder(
+  match: MatchState,
+  index: number,
+  x: number,
+  y: number,
+  hand: "LHB" | "RHB"
+): MatchState {
+  const m = clone(match);
+  if (m.stage !== "live" && m.stage !== "break") return m;
+  ensureMatchTactics(m);
+  const balls = currentInningsOf(m)?.balls ?? 0;
+  m.fieldMap = moveFieldPlacement(m.fieldMap!, index, x, y, hand, balls);
+  return m;
+}
+
+export function resetMatchField(match: MatchState): MatchState {
+  const m = clone(match);
+  if (m.stage !== "live" && m.stage !== "break") return m;
+  const balls = currentInningsOf(m)?.balls ?? 0;
+  m.fieldMap = makeFieldMap(m.field ?? "normal", balls);
+  return m;
+}
+
 export function callTimeout(match: MatchState): MatchState {
   const m = clone(match);
   if (m.stage !== "live") return m;
@@ -1767,7 +1791,7 @@ function deliverBall(m: MatchState, inn: InningsState): void {
     : aiBattingApproach(m, inn);
   const field: FieldSetting = userBowling ? m.field : aiFieldSetting(m, inn);
   const phase: "pp" | "middle" | "death" =
-    inn.balls < 36 ? "pp" : inn.balls < 96 ? "middle" : "death";
+    inn.balls < 36 ? "pp" : inn.balls < 90 ? "middle" : "death";
 
   ensureMatchTactics(m);
   maybeAiTimeout(m, inn);
@@ -1921,13 +1945,13 @@ function deliverBall(m: MatchState, inn: InningsState): void {
   }
 
   // fielding plan + placed fielders
-  if (field === "defend") {
+  if (field === "defend" || field === "death") {
     w[W_FOUR] *= 0.82;
     w[W_SIX] *= 0.82;
     w[W_WICKET] *= 0.82;
     w[W_ONE] *= 1.1;
     w[W_TWO] *= 1.05;
-  } else if (field === "attack") {
+  } else if (field === "attack" || field === "powerplay") {
     w[W_FOUR] *= 1.18;
     w[W_SIX] *= 1.16;
     w[W_WICKET] *= 1.22;

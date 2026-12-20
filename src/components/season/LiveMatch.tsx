@@ -3,8 +3,6 @@
 import { useState } from "react";
 import {
   bowlerPickerPlayers,
-  callTimeout,
-  cycleMatchFieldPost,
   impactSwapForTeam,
   lastOverBowlerId,
   selectBowler,
@@ -32,13 +30,9 @@ import {
 } from "@/lib/season/types";
 import {
   BowlingPlanPicker,
-  FieldMapBoard,
-  MatchupStrip,
   MomentumBar,
   PitchReportCard,
-  TimeoutButton,
 } from "./Captaincy";
-import { battingHandOf } from "@/lib/season/tactics";
 import { ImpactPanel, OpponentImpactPanel } from "./ImpactPanel";
 import { FullScorecard } from "./Scorecard";
 import {
@@ -257,9 +251,6 @@ export function LiveMatch({
   const bowlerCard = inn.bowlers.find(
     (b) => b.playerId === inn.currentBowlerId
   );
-  const bowlingXI = inn.bowlingTeam === match.homeTeam ? match.homeXI : match.awayXI;
-  const currentBowler =
-    bowlingXI.find((p) => p.id === inn.currentBowlerId) ?? null;
   const crr = inn.balls > 0 ? inn.runs / (inn.balls / 6) : 0;
   const overNo = Math.min(20, Math.floor(inn.balls / 6) + 1);
   const phase = overNo <= 6 ? "Powerplay" : overNo <= 16 ? "Middle overs" : "Death overs";
@@ -524,12 +515,6 @@ export function LiveMatch({
                 </div>
               </div>
             </div>
-            <MatchupStrip
-              batter={striker}
-              bowler={currentBowler}
-              battingTeam={inn.battingTeam}
-              bowlingTeam={inn.bowlingTeam}
-            />
             <MomentumBar value={match.momentum ?? 0} />
           </section>
 
@@ -581,6 +566,11 @@ export function LiveMatch({
           )}
 
           <OverChart inn={inn} c1={battingTeam.c1} c2={battingTeam.c2} />
+
+          <PitchReportCard
+            pitch={match.pitch}
+            dewLive={match.currentInnings === 1 && !!match.pitch?.dew}
+          />
 
           {/* --------------------------- commentary / scorecard --------------------------- */}
           <section className='sn-card sn-feed-card'>
@@ -679,13 +669,6 @@ export function LiveMatch({
                   ariaLabel='Batting approach'
                 />
                 <p className='sn-hint'>{activeApproach.hint}</p>
-                <FieldMapBoard
-                  map={match.fieldMap}
-                  balls={inn.balls}
-                  editable={false}
-                  compact
-                  hand={striker ? battingHandOf(striker.name) : "RHB"}
-                />
               </>
             ) : (
               <>
@@ -697,16 +680,6 @@ export function LiveMatch({
                   ariaLabel='Field setting'
                 />
                 <p className='sn-hint'>{activeField.hint}</p>
-                <FieldMapBoard
-                  map={match.fieldMap}
-                  balls={inn.balls}
-                  editable
-                  compact
-                  hand={striker ? battingHandOf(striker.name) : "RHB"}
-                  onCycle={(index) =>
-                    onApplyMatch(cycleMatchFieldPost(match, index))
-                  }
-                />
                 <BowlingPlanPicker
                   value={match.bowlingPlan ?? "stock"}
                   onChange={(plan) => onApplyMatch(setBowlingPlan(match, plan))}
@@ -738,11 +711,6 @@ export function LiveMatch({
                 </div>
               </>
             )}
-
-            <TimeoutButton
-              match={match}
-              onCall={() => onApplyMatch(callTimeout(match))}
-            />
 
             <div className='sn-action-row'>
               <button
@@ -784,10 +752,6 @@ export function LiveMatch({
             </div>
           </section>
 
-          <PitchReportCard
-            pitch={match.pitch}
-            dewLive={match.currentInnings === 1 && !!match.pitch?.dew}
-          />
           <ImpactPanel match={match} onApplyMatch={onApplyMatch} />
           <OpponentImpactPanel match={match} />
 

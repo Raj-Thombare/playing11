@@ -8,7 +8,14 @@ import type { Role, TeamId } from "@/data/teams";
 /** Batting intent chosen by the user (or the CPU captain). */
 export type Approach = "steady" | "normal" | "attack";
 /** Fielding plan chosen by the user (or the CPU captain). */
-export type FieldSetting = "defend" | "normal" | "attack";
+export type FieldSetting =
+  | "defend"
+  | "normal"
+  | "attack"
+  | "powerplay"
+  | "ring"
+  | "spin"
+  | "death";
 /** Over-by-over bowling plan. */
 export type BowlingPlan = "stock" | "attack" | "spinChoke" | "yorkers" | "shortBall";
 export type FieldZone =
@@ -28,12 +35,22 @@ export type FieldZone =
   | "longOn"
   | "deepMidwicket"
   | "deepSquare"
-  | "sweeper";
+  | "sweeper"
+  | "backwardPoint"
+  | "shortMidwicket";
+
+export interface FieldPlacement {
+  zone: FieldZone;
+  /** Canonical right-hander coords, 0–100. Off side is on the left. */
+  x: number;
+  y: number;
+}
 
 export interface FieldMap {
   preset: FieldSetting;
   custom: boolean;
   posts: FieldZone[];
+  placements?: FieldPlacement[];
 }
 
 export interface PitchReport {

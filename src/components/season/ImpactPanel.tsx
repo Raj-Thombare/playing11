@@ -68,6 +68,7 @@ export function ImpactPanel({
     ? userXI.findIndex((p) => p.id === usedSwap.incoming.id)
     : -1;
 
+  const selecting = !match.impactUsed && incomingPool.length > 0 && (canImpact || canQueue);
   const hint = match.impactUsed
     ? usedSwap?.outgoingName
       ? `${usedSwap.incoming.name} came on as Impact Player for ${usedSwap.outgoingName}${
@@ -78,17 +79,17 @@ export function ImpactPanel({
       ? "Impact substitution queued — it will be applied at the end of this over."
       : canImpact
         ? atBreak
-          ? "Start of the 2nd innings: pick one of your five substitutes and who leaves the Playing XI. If you leave him unused, the default Impact Player comes in automatically."
-          : "Choose when to use Impact. Pick a substitute and who leaves the XI at the start of an innings, the end of an over, or the fall of a wicket, up to the end of the 14th over. Openers open, or bat at 3 if two openers are already in; middle-order and lower-middle Impact Players bat in those slots."
+          ? "If unused, the default Impact Player comes in automatically."
+          : ""
         : canQueue
-          ? "The over is in progress. Queue the swap and it will happen at the end of the over."
-          : "Impact Player can come on at the start of an innings, the end of an over, or the fall of a wicket, and only until the end of the 14th over.";
+          ? "The over is in progress. Queue the swap for the end of the over."
+          : `Available at the start of an innings, the end of an over, or a wicket, until the end of over ${IMPACT_RULES.impactCutoffOver}.`;
 
   const overseasHint =
     incoming?.overseas &&
-    (canImpact || canQueue) &&
+    selecting &&
     candidates.every((p) => p.overseas)
-      ? " An overseas substitute can only replace an overseas player while 4 overseas players are already on the field."
+      ? "An overseas substitute can only replace an overseas player while 4 overseas players are already on the field."
       : "";
 
   return (
@@ -106,22 +107,56 @@ export function ImpactPanel({
           <Chip tone='muted'>Waiting</Chip>
         )}
       </div>
-      {incoming && (
-        <div className='sn-impact-row'>
-          <PlayerHead
-            playerId={incoming.id}
-            teamId={match.userTeam}
-            name={incoming.name}
-            size={42}
-          />
-          <div>
+      {selecting && incoming && selected ? (
+        <div className='sn-impact-preview' aria-live='polite'>
+          <div className='sn-impact-preview-side is-in'>
+            <span>Comes on</span>
+            <PlayerHead
+              playerId={incoming.id}
+              teamId={match.userTeam}
+              name={incoming.name}
+              size={36}
+            />
             <b>{incoming.name}</b>
             <small>
-              {ROLE_SHORT[incoming.role]} · OVR {incoming.rating} ·{" "}
-              {incoming.overseas ? "Overseas" : "Indian"}
+              {ROLE_SHORT[incoming.role]} · {incoming.rating}
+            </small>
+          </div>
+          <span className='sn-impact-preview-swap' aria-hidden='true'>
+            ⇄
+          </span>
+          <div className='sn-impact-preview-side is-out'>
+            <span>Goes off</span>
+            <PlayerHead
+              playerId={selected.id}
+              teamId={match.userTeam}
+              name={selected.name}
+              size={36}
+            />
+            <b>{selected.name}</b>
+            <small>
+              {ROLE_SHORT[selected.role]} · {selected.rating}
             </small>
           </div>
         </div>
+      ) : (
+        incoming && (
+          <div className='sn-impact-row'>
+            <PlayerHead
+              playerId={incoming.id}
+              teamId={match.userTeam}
+              name={incoming.name}
+              size={42}
+            />
+            <div>
+              <b>{incoming.name}</b>
+              <small>
+                {ROLE_SHORT[incoming.role]} · OVR {incoming.rating} ·{" "}
+                {incoming.overseas ? "Overseas" : "Indian"}
+              </small>
+            </div>
+          </div>
+        )
       )}
       {match.impactUsed && usedSwap?.outgoing && (
         <div className='sn-impact-row is-out'>
@@ -143,77 +178,80 @@ export function ImpactPanel({
       {match.impactUsed && !usedSwap?.outgoing && usedSwap?.outgoingName && (
         <p className='sn-hint'>Replaced {usedSwap.outgoingName}.</p>
       )}
-      <p className='sn-hint'>
-        {hint}
-        {overseasHint}
-      </p>
-      {!match.impactUsed && incomingPool.length > 0 && (canImpact || canQueue) && (
+      {(hint || overseasHint) && (
+        <p className='sn-hint'>
+          {hint}
+          {hint && overseasHint ? " " : ""}
+          {overseasHint}
+        </p>
+      )}
+      {selecting && (
         <>
-          <div
-            className='sn-impact-swap'
-            role='group'
-            aria-label='Named substitutes who can come on as Impact Player'>
-            {incomingPool.map((p) => {
-              const isSelected = p.id === incomingId;
-              return (
-                <button
-                  key={p.id}
-                  type='button'
-                  className={`sn-impact-opt ${isSelected ? "is-selected" : ""}`}
-                  aria-pressed={isSelected}
-                  onClick={() => setIncomingId(p.id)}>
-                  <PlayerHead
-                    playerId={p.id}
-                    teamId={match.userTeam}
-                    name={p.name}
-                    size={28}
-                  />
-                  <span className='sn-impact-opt-info'>
-                    <b>{p.name}</b>
-                    <small>
-                      {ROLE_SHORT[p.role]} · OVR {p.rating}
-                      {p.overseas ? " · OS" : ""}
-                    </small>
-                  </span>
-                  <span className='sn-impact-opt-mark' aria-hidden='true'>
-                    {isSelected ? "●" : ""}
-                  </span>
-                </button>
-              );
-            })}
+          <div className='sn-impact-pick'>
+            <div className='sn-control-label'>Substitute</div>
+            <div
+              className='sn-impact-grid'
+              role='group'
+              aria-label='Named substitutes who can come on as Impact Player'>
+              {incomingPool.map((p) => {
+                const isSelected = p.id === incomingId;
+                return (
+                  <button
+                    key={p.id}
+                    type='button'
+                    className={`sn-impact-opt ${isSelected ? "is-selected" : ""}`}
+                    aria-pressed={isSelected}
+                    onClick={() => setIncomingId(p.id)}>
+                    <PlayerHead
+                      playerId={p.id}
+                      teamId={match.userTeam}
+                      name={p.name}
+                      size={26}
+                    />
+                    <span className='sn-impact-opt-info'>
+                      <b>{p.name}</b>
+                      <small>
+                        {ROLE_SHORT[p.role]} · {p.rating}
+                        {p.overseas ? " · OS" : ""}
+                      </small>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <div
-            className='sn-impact-swap'
-            role='group'
-            aria-label='Playing XI players who can be swapped out'>
-            {candidates.map((p) => {
-              const isSelected = p.id === replaceId;
-              return (
-                <button
-                  key={p.id}
-                  type='button'
-                  className={`sn-impact-opt ${isSelected ? "is-selected" : ""}`}
-                  aria-pressed={isSelected}
-                  onClick={() => setReplaceId(p.id)}>
-                  <PlayerHead
-                    playerId={p.id}
-                    teamId={match.userTeam}
-                    name={p.name}
-                    size={28}
-                  />
-                  <span className='sn-impact-opt-info'>
-                    <b>{p.name}</b>
-                    <small>
-                      {ROLE_SHORT[p.role]} · OVR {p.rating}
-                      {p.overseas ? " · OS" : ""}
-                    </small>
-                  </span>
-                  <span className='sn-impact-opt-mark' aria-hidden='true'>
-                    {isSelected ? "●" : ""}
-                  </span>
-                </button>
-              );
-            })}
+          <div className='sn-impact-pick'>
+            <div className='sn-control-label'>Playing XI</div>
+            <div
+              className='sn-impact-grid'
+              role='group'
+              aria-label='Playing XI players who can be swapped out'>
+              {candidates.map((p) => {
+                const isSelected = p.id === replaceId;
+                return (
+                  <button
+                    key={p.id}
+                    type='button'
+                    className={`sn-impact-opt ${isSelected ? "is-selected" : ""}`}
+                    aria-pressed={isSelected}
+                    onClick={() => setReplaceId(p.id)}>
+                    <PlayerHead
+                      playerId={p.id}
+                      teamId={match.userTeam}
+                      name={p.name}
+                      size={26}
+                    />
+                    <span className='sn-impact-opt-info'>
+                      <b>{p.name}</b>
+                      <small>
+                        {ROLE_SHORT[p.role]} · {p.rating}
+                        {p.overseas ? " · OS" : ""}
+                      </small>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
           <button
             type='button'
@@ -230,17 +268,10 @@ export function ImpactPanel({
             {selected && incoming
               ? canQueue
                 ? `Queue ${incoming.name} for ${selected.name}`
-                : `Swap ${incoming.name} in for ${selected.name}`
+                : `Bring on ${incoming.name}`
               : "Activate Impact Player"}
           </button>
         </>
-      )}
-      {!match.impactUsed && (
-        <p className='sn-hint'>
-          Cut-off: end of over {IMPACT_RULES.impactCutoffOver}. Not used if a
-          match is reduced below {IMPACT_RULES.minOversForImpact} overs a side.
-          Super Over uses the XI as it stands — no extra substitution.
-        </p>
       )}
     </section>
   );

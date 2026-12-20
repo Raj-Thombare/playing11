@@ -55,17 +55,23 @@ import {
   setField,
   callTimeout,
   cycleMatchFieldPost,
+  moveMatchFielder,
+  resetMatchField,
   startMatch,
   startSecondInnings,
 } from "./engine";
 import {
   battingHandOf,
+  defaultFieldPlacements,
   defaultFieldPosts,
   fieldZonePoint,
-  isDeepZone,
+  isOutsideCircle,
   matchupNote,
   maxDeepFielders,
   pitchReportFor,
+  powerplayBalls,
+  validateFieldMap,
+  makeFieldMap,
 } from "./tactics";
 import { hashSeed } from "./rng";
 import {
@@ -95,7 +101,6 @@ import {
   IMPACT_RULES,
   LEAGUE_MATCHES,
   LEAGUE_ROUNDS,
-  type FieldZone,
   type ImpactScenario,
   type MatchPlayer,
   type MatchState,
@@ -2483,37 +2488,42 @@ test("tactics: venue pitch, powerplay field cap, and left-hand matchups", () => 
   assert.ok(chinnaswamy.battingEase > chepauk.battingEase);
   assert.equal(maxDeepFielders(12), 2);
   assert.equal(maxDeepFielders(40), 5);
+  assert.equal(powerplayBalls(120), 36);
+  assert.equal(powerplayBalls(48), 14);
   const pp = defaultFieldPosts("defend", 12);
   assert.equal(pp.length, 9);
-  assert.ok(pp.filter(isDeepZone).length <= 2);
-  const lanePairs: Array<[FieldZone, FieldZone]> = [
-    ["cover", "deepCover"],
-    ["midOn", "longOn"],
-    ["midOff", "longOff"],
-  ];
-  for (const preset of ["normal", "defend"] as const) {
-    for (const balls of [12, 60, 108]) {
-      const posts = defaultFieldPosts(preset, balls);
-      for (const [ring, deep] of lanePairs) {
-        assert.ok(
-          !(posts.includes(ring) && posts.includes(deep)),
-          `${preset} at ${balls} balls should not field both ${ring} and ${deep}`
-        );
-      }
-    }
-  }
   const rhbSlip = fieldZonePoint("slip", "RHB");
   const lhbSlip = fieldZonePoint("slip", "LHB");
   const rhbFine = fieldZonePoint("fineLeg", "RHB");
+  const rhbGully = fieldZonePoint("gully", "RHB");
+  const rhbThird = fieldZonePoint("thirdMan", "RHB");
   assert.ok(rhbSlip && rhbSlip.x < 50);
   assert.ok(lhbSlip && lhbSlip.x > 50);
   assert.ok(rhbFine && rhbSlip && rhbFine.x > rhbSlip.x);
-  for (const preset of ["attack", "normal", "defend"] as const) {
-    for (const balls of [12, 60, 108]) {
+  assert.ok(rhbGully && rhbGully.x < 50);
+  assert.ok(rhbThird && rhbThird.x < 50);
+  for (const preset of [
+    "powerplay",
+    "attack",
+    "normal",
+    "ring",
+    "spin",
+    "defend",
+    "death",
+  ] as const) {
+    for (const balls of [12, 60, 90]) {
       const posts = defaultFieldPosts(preset, balls);
+      const placements = defaultFieldPlacements(preset, balls);
+      const report = validateFieldMap(makeFieldMap(preset, balls), balls);
       assert.equal(posts.length, 9);
       assert.equal(new Set(posts).size, 9);
-      assert.ok(posts.filter(isDeepZone).length <= maxDeepFielders(balls));
+      assert.equal(placements.length, 9);
+      assert.equal(report.violations.length, 0, report.violations.join("; "));
+      assert.ok(report.outside <= maxDeepFielders(balls));
+      assert.equal(
+        placements.filter((p) => isOutsideCircle(p.x, p.y)).length,
+        report.outside
+      );
     }
   }
   assert.equal(battingHandOf("Tilak Varma"), "LHB");
@@ -2551,6 +2561,10 @@ test("engine: timeout, bowling plan and field posts are captaincy actions", () =
   match = cycleMatchFieldPost(match, 0);
   assert.equal(match.fieldMap?.custom, true);
   assert.notEqual(match.fieldMap?.posts[0], before);
+  match = moveMatchFielder(match, 0, 20, 20, "RHB");
+  assert.equal(match.fieldMap?.custom, true);
+  match = resetMatchField(match);
+  assert.equal(match.fieldMap?.custom, false);
   match = callTimeout(match);
   assert.equal(match.timeoutActive, true);
   assert.equal(match.timeoutsUsed?.[0], true);
