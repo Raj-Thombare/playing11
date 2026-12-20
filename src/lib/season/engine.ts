@@ -1804,7 +1804,10 @@ function deliverBall(m: MatchState, inn: InningsState): void {
     ? m.fieldMap ?? makeFieldMap(field, inn.balls)
     : makeFieldMap(field, inn.balls);
 
-  const batApt = battingAptitude(batter.role, liveRating(m, batter));
+  const batApt = battingAptitude(
+    batter.role,
+    liveRating(m, { id: batter.playerId, rating: batter.rating })
+  );
   const bowlApt = bowlingAptitude(bowlerMP.role, liveRating(m, bowlerMP));
   const z = (batApt - bowlApt) / 22;
 
