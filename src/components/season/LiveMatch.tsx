@@ -17,7 +17,7 @@ import {
   type MatchState,
   type SeasonState,
 } from "@/lib/season/types";
-import { ImpactPanel } from "./ImpactPanel";
+import { ImpactPanel, OpponentImpactPanel } from "./ImpactPanel";
 import { FullScorecard } from "./Scorecard";
 import {
   Chip,
@@ -139,6 +139,7 @@ export function LiveMatch({
   onApplyMatch,
   onAdvanceBall,
   onFastSim,
+  onFastForwardInnings,
   view,
   setView,
   feedFilter,
@@ -153,6 +154,7 @@ export function LiveMatch({
   onApplyMatch: (next: MatchState) => void;
   onAdvanceBall: () => void;
   onFastSim: () => void;
+  onFastForwardInnings: () => void;
   view: "commentary" | "scorecard";
   setView: (value: "commentary" | "scorecard") => void;
   feedFilter: "all" | "key";
@@ -648,6 +650,13 @@ export function LiveMatch({
                 <button
                   type='button'
                   className='sn-btn is-ghost'
+                  onClick={onFastForwardInnings}
+                  title='Simulate the rest of this innings instantly'>
+                  ⏭ Fast-forward innings
+                </button>
+                <button
+                  type='button'
+                  className='sn-btn is-ghost'
                   onClick={onFastSim}
                   title='Simulate the rest of this match instantly'>
                   ⏩ Fast-sim to end
@@ -657,6 +666,7 @@ export function LiveMatch({
           </section>
 
           <ImpactPanel match={match} onApplyMatch={onApplyMatch} />
+          <OpponentImpactPanel match={match} />
 
           <section className='sn-card sn-matchinfo'>
             <div className='sn-card-head'>
@@ -682,7 +692,15 @@ export function LiveMatch({
               <span>Your Impact</span>
               <b>
                 {match.impactPlayer
-                  ? match.impactPlayer.name
+                  ? `${match.impactPlayer.name}${match.impactUsed ? " · Used" : ""}`
+                  : "Not nominated"}
+              </b>
+            </div>
+            <div className='sn-info-row'>
+              <span>Opponent Impact</span>
+              <b>
+                {match.opponentImpactPlayer
+                  ? `${match.opponentImpactPlayer.name}${match.opponentImpactUsed ? " · Used" : ""}`
                   : "Not nominated"}
               </b>
             </div>

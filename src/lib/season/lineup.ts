@@ -1,8 +1,18 @@
 import type { Player, Role, TeamId } from "@/data/teams";
 import { PLAYERS } from "@/data/players";
 import { validateXI, type XIState } from "@/lib/xi";
-import { playerRating, toMatchPlayer } from "./ratings";
-import type { MatchPlayer, UserLineup } from "./types";
+import {
+  impactRoleFitsScenario,
+  impactRolePreference,
+  playerRating,
+  toMatchPlayer,
+} from "./ratings";
+import type {
+  ImpactPlan,
+  ImpactScenario,
+  MatchPlayer,
+  UserLineup,
+} from "./types";
 /** Active (final-squad) players for a franchise, with optional unavailable ids. */
 export function activeSquad(teamId: TeamId, unavailable?: Iterable<string>): Player[] {
   const out = new Set(unavailable ?? []);
@@ -615,6 +625,75 @@ export function bestImpactPlayer(
       a.name.localeCompare(b.name)
   );
   return candidates[0];
+}
+
+/**
+ * Best available bench player whose role fits an Impact Player scenario:
+ *  - chase  (bowled first): a batter to strengthen the chase;
+ *  - defend (batted first): a bowler to protect the total.
+ */
+export function bestScenarioImpactPlayer(
+  pool: Player[],
+  excludeIds: Iterable<string>,
+  xiOverseas: number,
+  scenario: ImpactScenario
+): Player | null {
+  const excluded = new Set(excludeIds);
+  const candidates = pool.filter(
+    (p) =>
+      !excluded.has(p.id) &&
+      (!p.overseas || xiOverseas < 4) &&
+      impactRoleFitsScenario(p.role, scenario)
+  );
+  if (candidates.length === 0) return null;
+  candidates.sort(
+    (a, b) =>
+      impactRolePreference(b.role, scenario) -
+        impactRolePreference(a.role, scenario) ||
+      playerRating(b) - playerRating(a) ||
+      b.price - a.price ||
+      a.name.localeCompare(b.name)
+  );
+  return candidates[0];
+}
+
+export interface SquadImpactPlan {
+  chase: Player | null;
+  defend: Player | null;
+}
+
+/**
+ * Nominate a role-appropriate bench option for both toss outcomes. A specific
+ * preferred bench nominee is honoured in every scenario where his role fits;
+ * the other scenario falls back to the best available role match.
+ */
+export function buildSquadImpactPlan(
+  pool: Player[],
+  excludeIds: Iterable<string>,
+  xiOverseas: number,
+  preferredId?: string | null
+): SquadImpactPlan {
+  const excluded = new Set(excludeIds);
+  const preferred = preferredId
+    ? pool.find(
+        (p) =>
+          p.id === preferredId &&
+          !excluded.has(p.id) &&
+          (!p.overseas || xiOverseas < 4)
+      )
+    : undefined;
+  const pick = (scenario: ImpactScenario): Player | null =>
+    preferred && impactRoleFitsScenario(preferred.role, scenario)
+      ? preferred
+      : bestScenarioImpactPlayer(pool, excludeIds, xiOverseas, scenario);
+  return { chase: pick("chase"), defend: pick("defend") };
+}
+
+export function toMatchImpactPlan(plan: SquadImpactPlan): ImpactPlan {
+  return {
+    chase: plan.chase ? toMatchPlayer(plan.chase) : null,
+    defend: plan.defend ? toMatchPlayer(plan.defend) : null,
+  };
 }
 
 export function defaultUserLineup(teamId: TeamId, injuredIds: Iterable<string> = []): UserLineup {

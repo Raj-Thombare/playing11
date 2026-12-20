@@ -106,6 +106,8 @@ export interface InningsState {
   /** true once the innings is over */
   closed: boolean;
   closeReason?: "allOut" | "overs" | "target";
+  /** bowler id for each over bowled so far (index 0 = over 1) */
+  overBowlers: string[];
 }
 
 export interface CommentaryEvent {
@@ -154,6 +156,17 @@ export interface TossState {
   userWon: boolean;
 }
 
+/** Chase (bowls first -> batting Impact Player) or defend (bats first -> bowling Impact Player). */
+export type ImpactScenario = "chase" | "defend";
+
+/** Role-specific Impact Player nominations for the two innings scenarios. */
+export interface ImpactPlan {
+  /** team bowls first -> brings in a batter to strengthen the chase */
+  chase: MatchPlayer | null;
+  /** team bats first -> brings in a bowler to strengthen the defence */
+  defend: MatchPlayer | null;
+}
+
 export interface MatchState {
   fixtureId: string;
   label: string;
@@ -177,9 +190,15 @@ export interface MatchState {
   field: FieldSetting;
   autoBowler: boolean;
   awaitingBowler: boolean;
-  /** optional impact player (user team only) */
+  /** optional impact player (user team) */
   impactPlayer: MatchPlayer | null;
   impactUsed: boolean;
+  /** optional impact player nominated by the CPU opponent */
+  opponentImpactPlayer: MatchPlayer | null;
+  opponentImpactUsed: boolean;
+  /** chase/defend nominations chosen from once the toss decision is known */
+  userImpactPlan?: ImpactPlan | null;
+  opponentImpactPlan?: ImpactPlan | null;
   commentary: CommentaryEvent[];
   eventSeq: number;
   result?: MatchResult;

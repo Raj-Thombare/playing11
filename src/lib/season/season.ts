@@ -4,14 +4,16 @@ import { playerById } from "@/data/players";
 import { fmtOvers, playerRating, toMatchPlayer } from "./ratings";
 import {
   activeSquad,
-  bestImpactPlayer,
+  buildSquadImpactPlan,
   defaultUserLineup,
   pickCpuXI,
   resolveUserLineup,
+  toMatchImpactPlan,
   toMatchPlayers,
 } from "./lineup";
 import {
   createMatch,
+  fastForwardInnings,
   fastSimMatch,
   type CreateMatchOptions,
 } from "./engine";
@@ -22,6 +24,7 @@ import {
   LEAGUE_ROUNDS,
   SEASON_VERSION,
   type InjuryRecord,
+  type ImpactPlan,
   type InningsSummaryRecord,
   type LeaderRow,
   type LeagueStage,
@@ -560,7 +563,8 @@ function matchOptionsForFixture(
   fixture: SeasonFixture,
   homeXI: MatchPlayer[],
   awayXI: MatchPlayer[],
-  userImpact: MatchPlayer | null = null
+  userImpactPlan: ImpactPlan | null = null,
+  opponentImpactPlan: ImpactPlan | null = null
 ): CreateMatchOptions {
   return {
     fixtureId: fixture.id,
@@ -572,7 +576,8 @@ function matchOptionsForFixture(
     homeXI,
     awayXI,
     seed: hashSeed(state.seed, fixture.id, "match"),
-    userImpact,
+    userImpactPlan,
+    opponentImpactPlan,
   };
 }
 
@@ -768,24 +773,40 @@ export function startNextMatch(state: SeasonState): SeasonState {
   // The resolved players array is already in the saved batting-order slot order.
   const userXI = toMatchPlayers(resolved.players);
   const available = activeSquad(s.userTeam, injured);
-  const impactPlayerData =
-    available.find((p) => p.id === resolved.lineup.impactId) ??
-    bestImpactPlayer(
+  const userImpactPlan = toMatchImpactPlan(
+    buildSquadImpactPlan(
       available,
-      userXI.map((p) => p.id),
-      userXI.filter((p) => p.overseas).length
-    );
-  const userImpact = impactPlayerData ? toMatchPlayer(impactPlayerData) : null;
+      resolved.players.map((p) => p.id),
+      resolved.players.filter((p) => p.overseas).length,
+      resolved.lineup.impactId
+    )
+  );
 
   const opponent =
     fixture.homeTeam === s.userTeam ? fixture.awayTeam : fixture.homeTeam;
-  const opponentXI = pickCpuXI(opponent, injuredIdsForTeam(s, opponent));
+  const opponentInjured = injuredIdsForTeam(s, opponent);
+  const opponentXI = pickCpuXI(opponent, opponentInjured);
+  const opponentPool = activeSquad(opponent, opponentInjured);
+  const opponentImpactPlan = toMatchImpactPlan(
+    buildSquadImpactPlan(
+      opponentPool,
+      opponentXI.map((p) => p.id),
+      opponentXI.filter((p) => p.overseas).length
+    )
+  );
   const userIsHome = fixture.homeTeam === s.userTeam;
   const homeXI = userIsHome ? userXI : opponentXI;
   const awayXI = userIsHome ? opponentXI : userXI;
 
   const match = createMatch(
-    matchOptionsForFixture(s, fixture, homeXI, awayXI, userImpact)
+    matchOptionsForFixture(
+      s,
+      fixture,
+      homeXI,
+      awayXI,
+      userImpactPlan,
+      opponentImpactPlan
+    )
   );
   match.userIsHome = userIsHome;
   s.activeMatch = match;
@@ -839,6 +860,20 @@ export function fastSimActiveMatch(state: SeasonState): SeasonState {
     return finishMatch({ ...state, activeMatch: finished }, finished);
   }
   return { ...state, activeMatch: finished, updatedAt: Date.now() };
+}
+
+/**
+ * Fast-forward only the current innings of the active user match. The match
+ * stops at the innings break after the first innings, or is recorded as soon
+ * as the chase finishes.
+ */
+export function fastForwardActiveInnings(state: SeasonState): SeasonState {
+  if (!state.activeMatch) return state;
+  const next = fastForwardInnings(state.activeMatch);
+  if (next.stage === "complete") {
+    return finishMatch({ ...state, activeMatch: next }, next);
+  }
+  return { ...state, activeMatch: next, updatedAt: Date.now() };
 }
 
 /** Close the post-match screen and move on. */

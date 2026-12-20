@@ -10,7 +10,7 @@ import {
 } from "@/lib/season/engine";
 import { fmtEcon, fmtOvers } from "@/lib/season/ratings";
 import type { MatchPlayer, MatchState, SeasonState } from "@/lib/season/types";
-import { ImpactPanel } from "./ImpactPanel";
+import { ImpactPanel, OpponentImpactPanel } from "./ImpactPanel";
 import { LiveMatch } from "./LiveMatch";
 import { FullScorecard } from "./Scorecard";
 import { Chip, PlayerHead, ROLE_CHIP, TeamTag, teamOf } from "./shared";
@@ -52,11 +52,13 @@ function XIList({
   teamId,
   you,
   impact,
+  impactUsed = false,
 }: {
   players: MatchPlayer[];
   teamId: MatchState["userTeam"];
   you?: boolean;
   impact?: MatchPlayer | null;
+  impactUsed?: boolean;
 }) {
   const team = teamOf(teamId);
   return (
@@ -85,27 +87,26 @@ function XIList({
           </li>
         ))}
       </ol>
-      {you && (
-        <div className='sn-xi-impact'>
-          <span className='sn-xi-impact-label'>Impact Player</span>
-          {impact ? (
-            <span className='sn-xi-impact-name'>
-              <PlayerHead
-                playerId={impact.id}
-                teamId={teamId}
-                name={impact.name}
-                size={26}
-              />
-              {impact.name}
-              <small>
-                {ROLE_CHIP[impact.role]} · OVR {impact.rating}
-              </small>
-            </span>
-          ) : (
-            <span className='sn-muted'>None nominated</span>
-          )}
-        </div>
-      )}
+      <div className='sn-xi-impact'>
+        <span className='sn-xi-impact-label'>Impact Player</span>
+        {impact ? (
+          <span className='sn-xi-impact-name'>
+            <PlayerHead
+              playerId={impact.id}
+              teamId={teamId}
+              name={impact.name}
+              size={26}
+            />
+            {impact.name}
+            <small>
+              {ROLE_CHIP[impact.role]} · OVR {impact.rating}
+              {impactUsed ? " · Used" : " · 12th"}
+            </small>
+          </span>
+        ) : (
+          <span className='sn-muted'>None nominated</span>
+        )}
+      </div>
     </section>
   );
 }
@@ -307,8 +308,14 @@ function ReadyStage({
           teamId={match.userTeam}
           you
           impact={match.impactPlayer}
+          impactUsed={match.impactUsed}
         />
-        <XIList players={oppXI} teamId={opp.id} />
+        <XIList
+          players={oppXI}
+          teamId={opp.id}
+          impact={match.opponentImpactPlayer}
+          impactUsed={match.opponentImpactUsed}
+        />
       </div>
 
       <div className='sn-stage-actions'>
@@ -456,6 +463,7 @@ function BreakStage({
 
         <div className='sn-break-side'>
           <ImpactPanel match={match} onApplyMatch={onApplyMatch} />
+          <OpponentImpactPanel match={match} />
           <section className='sn-card'>
             <details className='sn-details'>
               <summary>1st innings full scorecard</summary>
@@ -485,6 +493,7 @@ export function MatchCentre({
   match,
   onApplyMatch,
   onFastSim,
+  onFastForwardInnings,
   autoPlay,
   setAutoPlay,
 }: {
@@ -492,6 +501,7 @@ export function MatchCentre({
   match: MatchState;
   onApplyMatch: (next: MatchState) => void;
   onFastSim: () => void;
+  onFastForwardInnings: () => void;
   autoPlay: boolean;
   setAutoPlay: (value: boolean) => void;
 }) {
@@ -529,6 +539,7 @@ export function MatchCentre({
         onApplyMatch={onApplyMatch}
         onAdvanceBall={() => onApplyMatch(bowlNextBall(match))}
         onFastSim={onFastSim}
+        onFastForwardInnings={onFastForwardInnings}
         view={view}
         setView={setView}
         feedFilter={feedFilter}

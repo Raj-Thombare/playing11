@@ -9,6 +9,7 @@ import {
   acknowledgeUserResult,
   computeTable,
   createSeason,
+  fastForwardActiveInnings,
   fastSimActiveMatch,
   finishMatch,
   leagueMatchesPlayed,
@@ -151,6 +152,13 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
     if (!cur) return;
     setAutoPlay(false);
     commit(fastSimActiveMatch(cur));
+  };
+
+  const handleFastForwardInnings = () => {
+    const cur = stateRef.current;
+    if (!cur) return;
+    setAutoPlay(false);
+    commit(fastForwardActiveInnings(cur));
   };
 
   const handleAcknowledge = () => {
@@ -407,6 +415,7 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
               match={state.activeMatch!}
               onApplyMatch={applyMatch}
               onFastSim={handleFastSim}
+              onFastForwardInnings={handleFastForwardInnings}
               autoPlay={autoPlay}
               setAutoPlay={setAutoPlay}
             />

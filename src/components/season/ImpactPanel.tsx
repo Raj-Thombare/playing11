@@ -5,11 +5,12 @@ import {
   activateImpact,
   canActivateImpact,
   defaultImpactReplaceId,
+  impactScenarioForTeam,
   impactSwapCandidates,
 } from "@/lib/season/engine";
 import { ROLE_SHORT } from "@/lib/season/ratings";
 import type { MatchState } from "@/lib/season/types";
-import { Chip, PlayerHead } from "./shared";
+import { Chip, PlayerHead, teamOf } from "./shared";
 
 export function ImpactPanel({
   match,
@@ -36,19 +37,38 @@ export function ImpactPanel({
     match.innings[match.currentInnings]?.battingTeam === match.userTeam;
   const atBreak = match.stage === "break";
   const selected = candidates.find((p) => p.id === replaceId) ?? null;
+  const scenario = impactScenarioForTeam(match, match.userTeam);
+  const impactRolePlan =
+    scenario === "chase"
+      ? "a batting Impact Player replaces a bowler in the chase"
+      : "a bowling Impact Player replaces a batter in defence";
+  const chaseBatHints =
+    scenario === "chase"
+      ? {
+          batting:
+            "Pick a bowler yet to bat to leave the XI. Your Impact Player bats in that slot.",
+          bowling:
+            "Pick a bowler to leave the XI. Your Impact Player strengthens the chase.",
+        }
+      : {
+          batting:
+            "Pick a batter yet to come in. Your bowling Impact Player takes that slot.",
+          bowling:
+            "Pick a batter to leave the XI. Your Impact Player can bowl straight away.",
+        };
 
   const hint = match.impactUsed
     ? "Your Impact Player has entered the match."
     : canImpact
       ? atBreak
-        ? "Pick who leaves the Playing XI. Starting the 2nd innings also brings the Impact Player in automatically."
+        ? `Pick who leaves the Playing XI — ${impactRolePlan}. Starting the 2nd innings also brings the Impact Player in automatically.`
         : userIsBatting
-          ? "Pick a batter yet to come in. The Impact Player takes that batting slot."
-          : "Pick who leaves the Playing XI. The Impact Player can bowl straight away."
+          ? chaseBatHints.batting
+          : chaseBatHints.bowling
       : atBreak
         ? "Impact Player cannot be activated right now."
         : userIsBatting
-          ? "No batter left who can be swapped for the Impact Player."
+          ? "No eligible player left who can be swapped for the Impact Player."
           : "Impact Player cannot be activated right now.";
   const overseasHint =
     impact.overseas && canImpact && candidates.every((p) => p.overseas)
@@ -135,6 +155,58 @@ export function ImpactPanel({
           </button>
         </>
       )}
+    </section>
+  );
+}
+
+export function OpponentImpactPanel({ match }: { match: MatchState }) {
+  const impact = match.opponentImpactPlayer;
+  if (!impact) return null;
+  const opponent =
+    match.userTeam === match.homeTeam ? match.awayTeam : match.homeTeam;
+  const team = teamOf(opponent);
+  const used = match.opponentImpactUsed;
+  const nominated = match.stage === "toss" || match.stage === "ready";
+  const scenario = impactScenarioForTeam(match, opponent);
+  const rolePlan =
+    scenario === "chase"
+      ? "a batter who replaces a bowler in the chase"
+      : scenario === "defend"
+        ? "a bowler who replaces a batter in defence"
+        : "their role-specific Impact Player";
+  const hint = used
+    ? `${team.short}'s Impact Player has entered the match.`
+    : nominated
+      ? `${team.short} have nominated him as their Impact Player (${rolePlan}).`
+      : `${team.short} will bring him in at the start of their innings (${rolePlan}).`;
+
+  return (
+    <section
+      className={`sn-card sn-impact ${used ? "is-used" : ""}`}>
+      <div className='sn-card-head'>
+        <span>Opponent Impact</span>
+        {used ? (
+          <Chip tone='muted'>Used</Chip>
+        ) : (
+          <Chip tone='gold'>{nominated ? "Nominated" : "Ready"}</Chip>
+        )}
+      </div>
+      <div className='sn-impact-row'>
+        <PlayerHead
+          playerId={impact.id}
+          teamId={opponent}
+          name={impact.name}
+          size={42}
+        />
+        <div>
+          <b>{impact.name}</b>
+          <small>
+            {team.short} · {ROLE_SHORT[impact.role]} · OVR {impact.rating} ·{" "}
+            {impact.overseas ? "Overseas" : "Indian"}
+          </small>
+        </div>
+      </div>
+      <p className='sn-hint'>{hint}</p>
     </section>
   );
 }

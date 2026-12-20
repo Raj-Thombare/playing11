@@ -1,6 +1,13 @@
-import type { SeasonState } from "./types";
+import type { MatchState, SeasonState } from "./types";
 import { SEASON_VERSION } from "./types";
 import { TEAMS } from "@/data/teams";
+import {
+  activeSquad,
+  buildSquadImpactPlan,
+  overseasCount,
+  toMatchImpactPlan,
+} from "./lineup";
+import { impactScenarioForTeam } from "./engine";
 
 /** One active season save per browser, separate from the auction save keys. */
 export const SEASON_KEY = "iplxi:season:v1";
@@ -37,7 +44,50 @@ export function readSeason(): SeasonState | null {
     const raw = window.localStorage.getItem(SEASON_KEY);
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
-    return isSeasonState(parsed) ? parsed : null;
+    if (!isSeasonState(parsed)) return null;
+    // Saves created before opponent Impact Players existed lack these fields.
+    // Active matches get toss-dependent CPU Impact nominations from the bench.
+    const active = parsed.activeMatch as MatchState | null | undefined;
+    if (active) {
+      const opponent =
+        active.userTeam === active.homeTeam ? active.awayTeam : active.homeTeam;
+      const opponentXI =
+        opponent === active.homeTeam ? active.homeXI : active.awayXI;
+      if (!active.opponentImpactPlan) {
+        const injured = Object.values(parsed.injuries)
+          .filter((i) => i.matchesOut > 0)
+          .map((i) => i.playerId);
+        const plan = toMatchImpactPlan(
+          buildSquadImpactPlan(
+            activeSquad(opponent, injured),
+            opponentXI.map((p) => p.id),
+            overseasCount(opponentXI)
+          )
+        );
+        active.opponentImpactPlan = plan;
+        if (active.opponentImpactPlayer === undefined) {
+          const scenario = impactScenarioForTeam(active, opponent);
+          active.opponentImpactPlayer = scenario
+            ? plan[scenario]
+            : plan.chase ?? plan.defend;
+        }
+      } else if (active.opponentImpactPlayer === undefined) {
+        const scenario = impactScenarioForTeam(active, opponent);
+        active.opponentImpactPlayer = scenario
+          ? active.opponentImpactPlan[scenario]
+          : active.opponentImpactPlan.chase ??
+            active.opponentImpactPlan.defend;
+      }
+      if (active.opponentImpactUsed === undefined) {
+        active.opponentImpactUsed = false;
+      }
+    }
+    const last = parsed.lastUserMatch as MatchState | null | undefined;
+    if (last) {
+      if (last.opponentImpactPlayer === undefined) last.opponentImpactPlayer = null;
+      if (last.opponentImpactUsed === undefined) last.opponentImpactUsed = false;
+    }
+    return parsed;
   } catch {
     return null;
   }

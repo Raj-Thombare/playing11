@@ -4,8 +4,14 @@ import {
   battingAptitude,
   bowlerPlan,
   bowlingAptitude,
+  bowlingStyleOf,
   fmtOvers,
+  impactRoleFitsScenario,
   isBowlerRole,
+  isSpinBowlingStyle,
+  isWristSpinStyle,
+  replacementRoleFitsScenario,
+  replacementRolePreference,
 } from "./ratings";
 import { hashSeed, nextRandom } from "./rng";
 import {
@@ -19,6 +25,8 @@ import {
   type BowlerCard,
   type CommentaryEvent,
   type FieldSetting,
+  type ImpactPlan,
+  type ImpactScenario,
   type InningsState,
   type MatchPlayer,
   type MatchResult,
@@ -77,7 +85,34 @@ export interface CreateMatchOptions {
   homeXI: MatchPlayer[];
   awayXI: MatchPlayer[];
   seed: number;
+  /** legacy single nomination (used when no toss-dependent plan is supplied) */
   userImpact?: MatchPlayer | null;
+  opponentImpact?: MatchPlayer | null;
+  /** role-specific nominations resolved once the toss decision is known */
+  userImpactPlan?: ImpactPlan | null;
+  opponentImpactPlan?: ImpactPlan | null;
+}
+
+function clonePlayer(player: MatchPlayer | null | undefined): MatchPlayer | null {
+  return player ? { ...player } : null;
+}
+
+function cleanImpactPlan(
+  plan: ImpactPlan | null | undefined,
+  xi: MatchPlayer[]
+): ImpactPlan | null {
+  if (!plan) return null;
+  const inXI = (p: MatchPlayer | null | undefined) =>
+    !!p && xi.some((x) => x.id === p.id);
+  const slot = (
+    p: MatchPlayer | null | undefined,
+    scenario: ImpactScenario
+  ): MatchPlayer | null =>
+    p && !inXI(p) && impactRoleFitsScenario(p.role, scenario) ? { ...p } : null;
+  const chase = slot(plan.chase, "chase");
+  const defend = slot(plan.defend, "defend");
+  if (!chase && !defend) return null;
+  return { chase, defend };
 }
 
 export function createMatch(opts: CreateMatchOptions): MatchState {
@@ -85,10 +120,24 @@ export function createMatch(opts: CreateMatchOptions): MatchState {
   const awayXI = opts.awayXI.map((p) => ({ ...p }));
   const userIsHome = opts.homeTeam === opts.userTeam;
   const userXI = userIsHome ? homeXI : awayXI;
-  const impact =
+  const opponentXI = userIsHome ? awayXI : homeXI;
+  const legacyUserImpact =
     opts.userImpact && !userXI.some((p) => p.id === opts.userImpact!.id)
       ? { ...opts.userImpact }
       : null;
+  const legacyOpponentImpact =
+    opts.opponentImpact &&
+    !opponentXI.some((p) => p.id === opts.opponentImpact!.id)
+      ? { ...opts.opponentImpact }
+      : null;
+  const userImpactPlan = cleanImpactPlan(opts.userImpactPlan, userXI);
+  const opponentImpactPlan = cleanImpactPlan(opts.opponentImpactPlan, opponentXI);
+  const impact = userImpactPlan
+    ? clonePlayer(userImpactPlan.chase ?? userImpactPlan.defend)
+    : legacyUserImpact;
+  const opponentImpact = opponentImpactPlan
+    ? clonePlayer(opponentImpactPlan.chase ?? opponentImpactPlan.defend)
+    : legacyOpponentImpact;
   return {
     fixtureId: opts.fixtureId,
     label: opts.label,
@@ -112,6 +161,10 @@ export function createMatch(opts: CreateMatchOptions): MatchState {
     awaitingBowler: false,
     impactPlayer: impact,
     impactUsed: false,
+    opponentImpactPlayer: opponentImpact,
+    opponentImpactUsed: false,
+    userImpactPlan,
+    opponentImpactPlan,
     commentary: [],
     eventSeq: 0,
   };
@@ -127,6 +180,42 @@ function opponentOfUser(m: MatchState): TeamId {
 
 function teamXI(m: MatchState, team: TeamId): MatchPlayer[] {
   return team === m.homeTeam ? m.homeXI : m.awayXI;
+}
+
+/** Which Impact Player role a team needs: batter when chasing, bowler when defending. */
+export function impactScenarioForTeam(
+  match: MatchState,
+  teamId: TeamId
+): ImpactScenario | null {
+  const first = match.innings[0];
+  if (first) return first.battingTeam === teamId ? "defend" : "chase";
+  const { winner, decision } = match.toss;
+  if (!winner || !decision) return null;
+  const battingFirst: TeamId =
+    decision === "bat"
+      ? winner
+      : winner === match.homeTeam
+        ? match.awayTeam
+        : match.homeTeam;
+  return battingFirst === teamId ? "defend" : "chase";
+}
+
+export function impactScenarioForUser(match: MatchState): ImpactScenario | null {
+  return impactScenarioForTeam(match, match.userTeam);
+}
+
+/** Once the toss decision is known, pick the matching nomination for each side. */
+function resolveImpactForToss(m: MatchState): void {
+  if (m.userImpactPlan) {
+    const scenario = impactScenarioForTeam(m, m.userTeam);
+    if (scenario) m.impactPlayer = clonePlayer(m.userImpactPlan[scenario]);
+  }
+  if (m.opponentImpactPlan && userParticipates(m)) {
+    const scenario = impactScenarioForTeam(m, opponentOfUser(m));
+    if (scenario) {
+      m.opponentImpactPlayer = clonePlayer(m.opponentImpactPlan[scenario]);
+    }
+  }
 }
 
 function currentInningsOf(m: MatchState): InningsState | undefined {
@@ -182,6 +271,7 @@ function callTossDraft(m: MatchState, call: "heads" | "tails"): MatchState {
   } else {
     m.toss.decision = aiTossDecision(m);
     m.stage = "ready";
+    resolveImpactForToss(m);
   }
   return m;
 }
@@ -201,6 +291,7 @@ export function chooseTossDecision(
   if (!m.toss.userWon) return m;
   m.toss.decision = decision;
   m.stage = "ready";
+  resolveImpactForToss(m);
   return m;
 }
 
@@ -213,6 +304,7 @@ export function startMatch(match: MatchState): MatchState {
 
 function startMatchDraft(m: MatchState): void {
   if (m.stage !== "ready" || !m.toss.decision || !m.toss.winner) return;
+  resolveImpactForToss(m);
   const battingFirst =
     m.toss.decision === "bat"
       ? m.toss.winner
@@ -282,6 +374,7 @@ function startInningsDraft(m: MatchState, battingTeam: TeamId): void {
     partnershipRuns: 0,
     partnershipBalls: 0,
     closed: false,
+    overBowlers: [],
   };
   m.innings.push(inn);
   m.currentInnings = (inningsIndex === 1 ? 1 : 0) as 0 | 1;
@@ -303,6 +396,7 @@ function startInningsDraft(m: MatchState, battingTeam: TeamId): void {
     big: true,
   });
 
+  maybeActivateOpponentImpactDraft(m, inn);
   prepareBowlerForOver(m, inn);
 }
 
@@ -362,6 +456,8 @@ function assignBowler(m: MatchState, inn: InningsState, playerId: string): void 
   if (!mp) return;
   ensureBowlerCard(inn, mp);
   inn.currentBowlerId = playerId;
+  if (!Array.isArray(inn.overBowlers)) inn.overBowlers = [];
+  inn.overBowlers[Math.floor(inn.balls / 6)] = playerId;
   m.awaitingBowler = false;
 }
 
@@ -385,42 +481,153 @@ export function eligibleBowlers(match: MatchState): MatchPlayer[] {
 }
 
 function chooseAiBowler(m: MatchState, inn: InningsState): string | null {
-  let pool = eligibleBowlers(m);
-  if (pool.length === 0) {
-    // fallback: ignore the back-to-back rule if a squad is oddly constructed
-    pool = teamXI(m, inn.bowlingTeam).filter((p) => {
-      const card = inn.bowlers.find((b) => b.playerId === p.id);
-      return (card?.balls ?? 0) < MAX_OVERS_PER_BOWLER * 6;
-    });
-  }
-  if (pool.length === 0) {
-    pool = teamXI(m, inn.bowlingTeam);
-  }
-  if (pool.length === 0) return null;
-
   const overIndex = Math.floor(inn.balls / 6);
-  const phase = overIndex < 6 ? "pp" : overIndex < 16 ? "middle" : "death";
+  const phase: "pp" | "middle" | "death" =
+    overIndex < 6 ? "pp" : overIndex < 16 ? "middle" : "death";
+  const xi = teamXI(m, inn.bowlingTeam);
+  const cardOf = (p: MatchPlayer) =>
+    inn.bowlers.find((b) => b.playerId === p.id);
+  const ballsOf = (p: MatchPlayer) => cardOf(p)?.balls ?? 0;
+  const overBowlers = Array.isArray(inn.overBowlers) ? inn.overBowlers : [];
+  const ppOversOf = (p: MatchPlayer): number => {
+    let n = 0;
+    const limit = Math.min(overIndex, 6);
+    for (let i = 0; i < limit; i++) if (overBowlers[i] === p.id) n++;
+    return n;
+  };
+  const styleOf = (p: MatchPlayer) => bowlingStyleOf(p);
+
+  // The three best death options are kept back for the closing overs
+  // (at most two overs each before over 16) whenever the rest of the
+  // attack can cover the earlier overs.
+  const deathClosers = [...xi]
+    .filter((p) => isBowlerRole(p.role))
+    .sort((a, b) => {
+      const closerScore = (p: MatchPlayer) => {
+        const style = styleOf(p);
+        return (
+          bowlingAptitude(p.role, p.rating) +
+          (style === "pace"
+            ? 18
+            : style === "off-spin" || style === "left-arm-spin"
+              ? 2
+              : 4) -
+          (p.role === "AR" ? 6 : 0)
+        );
+      };
+      return (
+        closerScore(b) - closerScore(a) ||
+        b.rating - a.rating ||
+        a.name.localeCompare(b.name)
+      );
+    })
+    .slice(0, 3)
+    .map((p) => p.id);
+  const isCloser = (p: MatchPlayer) => deathClosers.includes(p.id);
+
+  const xiBowlers = xi.filter((p) => isBowlerRole(p.role));
+  const hasQuota = (p: MatchPlayer) =>
+    ballsOf(p) < MAX_OVERS_PER_BOWLER * 6;
+
+  let basePool = eligibleBowlers(m).filter((p) => isBowlerRole(p.role));
+  if (basePool.length === 0) {
+    // Emergency: any bowling option with overs left may be used, even if he
+    // bowled the previous over, rather than falling back to a part-timer.
+    basePool = xiBowlers.filter(hasQuota);
+  }
+  if (basePool.length === 0) {
+    basePool = eligibleBowlers(m);
+  }
+  if (basePool.length === 0) {
+    basePool = xi.filter(hasQuota);
+  }
+  if (basePool.length === 0) basePool = xi;
+  if (basePool.length === 0) return null;
+
+  const powerplayLegal = (p: MatchPlayer): boolean => {
+    if (phase !== "pp") return true;
+    const style = styleOf(p);
+    // No leg-spin or wrist-spin in the powerplay; finger spin is allowed.
+    // Nobody bowls more than two powerplay overs.
+    return !isWristSpinStyle(style) && ppOversOf(p) < 2;
+  };
+  const keepsDeathOvers = (p: MatchPlayer): boolean => {
+    if (phase === "death" || overIndex >= 15) return true;
+    return !isCloser(p) || ballsOf(p) < 12;
+  };
+  const avoidsEarlyQuota = (p: MatchPlayer): boolean => {
+    // Keep bowlers from burning their full four-over quota before the death
+    // and late-middle phases.
+    if (overIndex >= 12) return true;
+    return ballsOf(p) < 18;
+  };
+
+  const primary = basePool.filter(
+    (p) =>
+      isBowlerRole(p.role) &&
+      powerplayLegal(p) &&
+      keepsDeathOvers(p) &&
+      avoidsEarlyQuota(p)
+  );
+  const secondary = basePool.filter(
+    (p) => isBowlerRole(p.role) && powerplayLegal(p) && keepsDeathOvers(p)
+  );
+  const tertiary = basePool.filter(
+    (p) => isBowlerRole(p.role) && powerplayLegal(p)
+  );
+  const bowlersOnly = basePool.filter((p) => isBowlerRole(p.role));
+  const pool = primary.length
+    ? primary
+    : secondary.length
+      ? secondary
+      : tertiary.length
+        ? tertiary
+        : bowlersOnly.length
+          ? bowlersOnly
+          : basePool;
+
   let bestId = pool[0].id;
   let bestScore = -Infinity;
   for (const p of pool) {
-    let score = bowlingAptitude(p.role, p.rating);
-    if (p.role === "PACE") {
-      if (phase === "pp") score += 5;
-      else if (phase === "death") score += 4;
-    } else if (p.role === "SPIN") {
-      if (phase === "middle") score += 5;
-      else if (phase === "death") score -= 4;
-      else if (phase === "pp") score -= 2;
-    } else if (p.role === "AR") {
-      score += 1;
+    const style = styleOf(p);
+    const bail = ballsOf(p);
+    const ppOvers = ppOversOf(p);
+    let score = bowlingAptitude(p.role, p.rating) * 1.15;
+
+    if (phase === "pp") {
+      // Powerplay plan: new-ball pace leads, finger spin is the change-up.
+      if (style === "pace") score += 16;
+      else if (style === "off-spin" || style === "left-arm-spin") score += 7;
+      else score -= 30;
+      if (p.role === "AR") score -= 3;
+      if (ppOvers >= 1) score -= 5;
+      if (ppOvers >= 2) score -= 24;
+    } else if (phase === "middle") {
+      // Middle-overs plan: spin and control bowlers squeeze; keep frontline
+      // death pace back where possible.
+      if (isSpinBowlingStyle(style)) {
+        score += isWristSpinStyle(style) ? 13 : 10;
+      } else {
+        score += 4;
+      }
+      if (p.role === "AR") score += 3;
+      if (bail === 0) score += 2;
+      if ((isCloser(p) || style === "pace") && bail >= 12) score -= 14;
+      if (bail >= 18) score -= 22;
+    } else {
+      // Death plan: best specialist pace with overs left. Spread the closing
+      // overs between the designated closers instead of exhausting one early.
+      if (style === "pace") score += 16;
+      else if (isSpinBowlingStyle(style)) {
+        score -= isWristSpinStyle(style) ? 24 : 20;
+      }
+      if (p.role === "AR") score -= 7;
+      if (isCloser(p)) score += 8;
+      if (bail >= 18) score -= 10;
     }
-    const card = inn.bowlers.find((b) => b.playerId === p.id);
-    const ballsBowled = card?.balls ?? 0;
-    if (ballsBowled === 0 && overIndex >= 6) score += 2.5;
-    if (phase === "death" && ballsBowled >= 18) score += 1.5;
-    // non-bowling role part-timers only in emergencies
-    if (!isBowlerRole(p.role)) score -= 18;
-    score += rand(m) * 5;
+    // Part-timers only in emergencies.
+    if (!isBowlerRole(p.role)) score -= 30;
+    score += rand(m) * 3.5;
     if (score > bestScore) {
       bestScore = score;
       bestId = p.id;
@@ -501,11 +708,15 @@ export function setAutoBowler(match: MatchState, auto: boolean): MatchState {
 export function impactSwapCandidates(match: MatchState): MatchPlayer[] {
   if (!match.impactPlayer || match.impactUsed) return [];
   if (!userParticipates(match)) return [];
+  const scenario = impactScenarioForTeam(match, match.userTeam);
+  if (!scenario) return [];
+  if (!impactRoleFitsScenario(match.impactPlayer.role, scenario)) return [];
   const xi = teamXI(match, match.userTeam);
   const impact = match.impactPlayer;
   const xiOverseas = xi.filter((p) => p.overseas).length;
   const legal = (p: MatchPlayer) => {
     if (p.id === impact.id) return false;
+    if (!replacementRoleFitsScenario(p.role, scenario)) return false;
     if (!impact.overseas) return true;
     const nextOverseas = xiOverseas - (p.overseas ? 1 : 0) + 1;
     return nextOverseas <= 4;
@@ -539,19 +750,17 @@ function lowestRated(players: MatchPlayer[]): MatchPlayer | null {
 export function defaultImpactReplaceId(match: MatchState): string | null {
   const candidates = impactSwapCandidates(match);
   if (candidates.length === 0) return null;
-
-  if (match.stage === "break") {
-    const first = match.innings[0];
-    const userBatsSecond = !!first && first.bowlingTeam === match.userTeam;
-    const preferred = candidates.filter((p) =>
-      userBatsSecond
-        ? p.role === "PACE" || p.role === "SPIN"
-        : p.role === "BAT" || p.role === "WK"
-    );
-    return lowestRated(preferred.length ? preferred : candidates)?.id ?? null;
-  }
-
-  return lowestRated(candidates)?.id ?? null;
+  const scenario = impactScenarioForTeam(match, match.userTeam);
+  if (!scenario) return lowestRated(candidates)?.id ?? null;
+  // Prefer a specialist outgoing player (a bowler when chasing, a batter when
+  // defending) before falling back to an all-rounder.
+  const bestPreference = Math.max(
+    ...candidates.map((p) => replacementRolePreference(p.role, scenario))
+  );
+  const preferred = candidates.filter(
+    (p) => replacementRolePreference(p.role, scenario) === bestPreference
+  );
+  return lowestRated(preferred.length ? preferred : candidates)?.id ?? null;
 }
 
 export function canActivateImpact(match: MatchState): boolean {
@@ -618,6 +827,99 @@ function activateImpactDraft(
     big: false,
   });
   return m;
+}
+
+/* ------------------------------------------------------------------ */
+/* AI impact player                                                    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The CPU opponent nominates role-specific Impact Players for both toss
+ * outcomes. He is brought in at the start of the opponent's own batting
+ * innings:
+ *  - batting first (defend): a bowler replaces a lower-order batter;
+ *  - batting second (chase): a batter replaces a bowler.
+ */
+function maybeActivateOpponentImpactDraft(
+  m: MatchState,
+  inn: InningsState
+): void {
+  const impact = m.opponentImpactPlayer;
+  if (!impact || m.opponentImpactUsed || !userParticipates(m)) return;
+  const opponent = opponentOfUser(m);
+  // Only swap him in when the opponent is about to bat, so a chasing side
+  // keeps its full bowling attack for the first innings.
+  if (inn.battingTeam !== opponent) return;
+  const scenario = impactScenarioForTeam(m, opponent);
+  if (!scenario || !impactRoleFitsScenario(impact.role, scenario)) return;
+  const xi = teamXI(m, opponent);
+  if (xi.some((p) => p.id === impact.id)) return;
+  const xiOverseas = xi.filter((p) => p.overseas).length;
+  const canReplace = (p: MatchPlayer) =>
+    replacementRoleFitsScenario(p.role, scenario) &&
+    (!impact.overseas || p.overseas || xiOverseas < 4);
+
+  let idx = -1;
+  for (let i = 0; i < inn.batters.length; i++) {
+    const b = inn.batters[i];
+    if (b.batted || b.out) continue;
+    const xiPlayer = xi.find((p) => p.id === b.playerId);
+    if (!xiPlayer || !canReplace(xiPlayer)) continue;
+    if (idx < 0) {
+      idx = i;
+      continue;
+    }
+    const current = inn.batters[idx];
+    const betterRole =
+      replacementRolePreference(b.role, scenario) >
+      replacementRolePreference(current.role, scenario);
+    const sameRolePreference =
+      replacementRolePreference(b.role, scenario) ===
+      replacementRolePreference(current.role, scenario);
+    if (
+      betterRole ||
+      (sameRolePreference && b.rating < current.rating)
+    ) {
+      idx = i;
+    }
+  }
+  if (idx < 0) return;
+  const replacedCard = inn.batters[idx];
+  const xiIdx = xi.findIndex((p) => p.id === replacedCard.playerId);
+  if (xiIdx < 0) return;
+  inn.batters[idx] = {
+    playerId: impact.id,
+    name: impact.name,
+    role: impact.role,
+    rating: impact.rating,
+    runs: 0,
+    balls: 0,
+    fours: 0,
+    sixes: 0,
+    batted: false,
+    out: false,
+  };
+  xi[xiIdx] = { ...impact };
+  markOpponentImpactUsedDraft(m, opponent, impact, replacedCard.name, inn);
+}
+
+function markOpponentImpactUsedDraft(
+  m: MatchState,
+  opponent: TeamId,
+  impact: MatchPlayer,
+  replacedName: string,
+  inn: InningsState
+): void {
+  m.opponentImpactUsed = true;
+  pushEvent(m, {
+    kind: "impact",
+    over: Math.floor(inn.balls / 6) + 1,
+    ballLabel: fmtOvers(inn.balls),
+    short: "IMPACT",
+    text: `Impact Player: ${impact.name} (${Math.round(impact.rating)} OVR) comes into the match for ${teamShort(opponent)}, replacing ${replacedName}.`,
+    scoreAfter: `${inn.runs}/${inn.wickets}`,
+    big: false,
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -829,6 +1131,8 @@ function deliverBall(m: MatchState, inn: InningsState): void {
     inn.overRuns.push(0);
     inn.overWickets.push(false);
   }
+  if (!Array.isArray(inn.overBowlers)) inn.overBowlers = [];
+  inn.overBowlers[overIdx] = bowlerMP.id;
   const overNumber = overIdx + 1;
   const ballLabel = fmtOvers(inn.balls + 1);
   const userBatting = inn.battingTeam === m.userTeam && userParticipates(m);
@@ -1494,6 +1798,50 @@ function buildResult(m: MatchState): MatchResult {
 /* ------------------------------------------------------------------ */
 
 /**
+ * Simulate only the remainder of the current innings. A first innings stops
+ * at the innings break; a chase finishes the match. All pending choices
+ * (bowler at the start of an over, Impact Player activation and the user's
+ * tactics) are handled with AI decision-making.
+ */
+export function fastForwardInnings(match: MatchState): MatchState {
+  const m = clone(match);
+  if (m.stage !== "live") return m;
+  const inningsIndex = m.currentInnings;
+  let guard = 0;
+  while (
+    m.stage === "live" &&
+    m.currentInnings === inningsIndex &&
+    guard < 1600
+  ) {
+    guard += 1;
+    const inn = currentInningsOf(m);
+    if (!inn) break;
+    if (inn.closed) {
+      finishInningsDraft(m);
+      break;
+    }
+    if (canActivateImpact(m)) activateImpactDraft(m);
+    if (userParticipates(m)) {
+      if (inn.battingTeam === m.userTeam) m.approach = aiBattingApproach(m, inn);
+      if (inn.bowlingTeam === m.userTeam) {
+        m.autoBowler = true;
+        m.field = aiFieldSetting(m, inn);
+      }
+    }
+    if (m.awaitingBowler || !inn.currentBowlerId) {
+      const id = chooseAiBowler(m, inn);
+      if (!id) {
+        finishInningsDraft(m, "allOut");
+        break;
+      }
+      assignBowler(m, inn, id);
+    }
+    deliverBall(m, inn);
+  }
+  return m;
+}
+
+/**
  * Simulate the rest of a match (or a whole match) instantly, with AI making
  * every pending tactical call for both sides. Safe to call from any stage.
  */
@@ -1523,6 +1871,7 @@ export function fastSimMatch(match: MatchState): MatchState {
       m.toss.decision = aiTossDecision(m);
       m.stage = "ready";
     }
+    resolveImpactForToss(m);
   }
   if (m.stage === "ready") startMatchDraft(m);
 

@@ -537,14 +537,16 @@ export function SquadView({
               </Chip>
             </div>
             <p className='sn-hint'>
-              Nominate one bench player for the Impact Player rule. Use{" "}
-              <b>Swap with XI</b> in the batting order to put him into the
-              Playing XI before the match. In a match you can also activate him
-              once and choose who leaves the Playing XI.
-              If he is still unused at the innings break, he comes in
-              automatically for the 2nd innings. Only 4 overseas players are
-              allowed: if the Playing XI already has 4, the Impact Player must
-              be Indian.
+              Nominate one bench player for the Impact Player rule. If you bat
+              first, a bowling Impact Player replaces a batter; if you bowl
+              first, a batting Impact Player replaces a bowler. If your nominee
+              does not fit the toss outcome, the best available bench player
+              for that role is nominated automatically. Use{" "}
+              <b>Swap with XI</b> in the batting order to put a player into the
+              Playing XI. In a match you can activate him once; if he is still
+              unused at the innings break, he comes in automatically for the
+              2nd innings. Only 4 overseas players are allowed: if the Playing
+              XI already has 4, the Impact Player must be Indian.
             </p>
             {xiOverseas >= 4 && (
               <p className='sn-hint'>

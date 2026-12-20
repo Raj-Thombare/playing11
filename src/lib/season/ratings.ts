@@ -1,5 +1,5 @@
 import type { Player, Role } from "@/data/teams";
-import type { MatchPlayer } from "./types";
+import type { ImpactScenario, MatchPlayer } from "./types";
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
@@ -40,6 +40,125 @@ export const ROLE_SHORT: Record<Role, string> = {
 
 export function isBowlerRole(role: Role): boolean {
   return role === "PACE" || role === "SPIN" || role === "AR";
+}
+
+/**
+ * Impact Player role rules:
+ *  - chasing (bowled first): a batter comes in, replacing a bowler;
+ *  - defending (batted first): a bowler comes in, replacing a batter.
+ */
+export function impactRoleFitsScenario(
+  role: Role,
+  scenario: ImpactScenario
+): boolean {
+  if (scenario === "chase") return role === "BAT" || role === "WK" || role === "AR";
+  return role === "PACE" || role === "SPIN" || role === "AR";
+}
+
+/** Playing-XI player role that the Impact Player should replace in a scenario. */
+export function replacementRoleFitsScenario(
+  role: Role,
+  scenario: ImpactScenario
+): boolean {
+  if (scenario === "chase") return role === "PACE" || role === "SPIN" || role === "AR";
+  return role === "BAT" || role === "WK" || role === "AR";
+}
+
+/** 1 for a specialist in the scenario role, 0 for an all-rounder fallback, -1 otherwise. */
+export function impactRolePreference(role: Role, scenario: ImpactScenario): number {
+  if (!impactRoleFitsScenario(role, scenario)) return -1;
+  if (scenario === "chase") return role === "BAT" || role === "WK" ? 1 : 0;
+  return role === "PACE" || role === "SPIN" ? 1 : 0;
+}
+
+/** 1 for a specialist outgoing role, 0 for an all-rounder fallback, -1 otherwise. */
+export function replacementRolePreference(
+  role: Role,
+  scenario: ImpactScenario
+): number {
+  if (!replacementRoleFitsScenario(role, scenario)) return -1;
+  if (scenario === "chase") return role === "PACE" || role === "SPIN" ? 1 : 0;
+  return role === "BAT" || role === "WK" ? 1 : 0;
+}
+
+export type BowlingStyle =
+  | "pace"
+  | "off-spin"
+  | "left-arm-spin"
+  | "leg-spin"
+  | "wrist-spin";
+
+/**
+ * Spin bowling style by player name for the game's IPL squads. Leg-spinners
+ * and wrist-spinners are kept out of the powerplay, while finger-spinners
+ * (off-spin / left-arm orthodox) are allowed to bowl there occasionally.
+ */
+const BOWLING_STYLE_BY_NAME: Record<string, BowlingStyle> = {
+  // Specialist spinners
+  "Mitchell Santner": "left-arm-spin",
+  "Raghu Sharma": "leg-spin",
+  "Noor Ahmad": "wrist-spin",
+  "Rahul Chahar": "leg-spin",
+  "Akeal Hosein": "left-arm-spin",
+  "Shreyas Gopal": "leg-spin",
+  "Ramakrishna Ghosh": "off-spin",
+  "Suyash Sharma": "leg-spin",
+  "Varun Chakravarthy": "wrist-spin",
+  "Prashant Solanki": "leg-spin",
+  "Zeeshan Ansari": "leg-spin",
+  "Yuzvendra Chahal": "leg-spin",
+  "Ravi Bishnoi": "leg-spin",
+  "Yash Raj Punja": "leg-spin",
+  "Manimaran Siddharth": "left-arm-spin",
+  "Smaran Ravichandran": "off-spin",
+  "Rashid Khan": "leg-spin",
+  "R Sai Kishore": "left-arm-spin",
+  "Manav Suthar": "left-arm-spin",
+  "Kuldeep Yadav": "wrist-spin",
+  "Digvesh Rathi": "leg-spin",
+  "Badal Rawat": "leg-spin",
+  "Bailapudi Yeswanth": "leg-spin",
+  "Kartik Chadha": "leg-spin",
+  "Jhathavedh Subramanyan": "leg-spin",
+  // Spin-bowling all-rounders
+  "Sunil Narine": "off-spin",
+  "Krunal Pandya": "left-arm-spin",
+  "Axar Patel": "left-arm-spin",
+  "Ravindra Jadeja": "left-arm-spin",
+  "Washington Sundar": "off-spin",
+  "Shahbaz Ahmed": "left-arm-spin",
+  "Harpreet Brar": "left-arm-spin",
+  "Vicky Ostwal": "left-arm-spin",
+  "Riyan Parag": "leg-spin",
+  "Rahul Tewatia": "leg-spin",
+  "Abhishek Sharma": "left-arm-spin",
+  "Anukul Roy": "left-arm-spin",
+  "Jayant Yadav": "off-spin",
+  "Nishant Sindhu": "left-arm-spin",
+  "Will Jacks": "off-spin",
+  "Rachin Ravindra": "left-arm-spin",
+  "Cooper Connolly": "left-arm-spin",
+  "Musheer Khan": "left-arm-spin",
+  "Harsh Dubey": "left-arm-spin",
+  "Vipraj Nigam": "leg-spin",
+  "Sameer Rizvi": "off-spin",
+  "James Coles": "left-arm-spin",
+  "Dan Lawrence": "off-spin",
+};
+
+export function bowlingStyleOf(player: { name: string; role: Role }): BowlingStyle {
+  const known = BOWLING_STYLE_BY_NAME[player.name];
+  if (known) return known;
+  if (player.role === "SPIN") return "leg-spin";
+  return "pace";
+}
+
+export function isSpinBowlingStyle(style: BowlingStyle): boolean {
+  return style !== "pace";
+}
+
+export function isWristSpinStyle(style: BowlingStyle): boolean {
+  return style === "leg-spin" || style === "wrist-spin";
 }
 
 export function isPartTimerRole(role: Role): boolean {
