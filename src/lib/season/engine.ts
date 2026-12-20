@@ -15,6 +15,11 @@ import {
   replacementRolePreference,
   toMatchPlayer,
 } from "./ratings";
+import {
+  battingBandFor,
+  battingBandRank,
+  battingPlanIndex,
+} from "./lineup";
 import { hashSeed, nextRandom } from "./rng";
 import {
   IMPACT_RULES,
@@ -1122,27 +1127,129 @@ function freshBatterCard(player: MatchPlayer): BatterCard {
   };
 }
 
-function applyBattingImpact(
-  inn: InningsState,
-  outgoingId: string,
-  impact: MatchPlayer
-): void {
-  const batIdx = inn.batters.findIndex((b) => b.playerId === outgoingId);
-  if (batIdx >= 0 && !inn.batters[batIdx].batted) {
-    inn.batters[batIdx] = freshBatterCard(impact);
-    return;
+function lockedBatterIds(m: MatchState, teamId: TeamId): Set<string> {
+  const inn = m.innings.find((entry) => entry.battingTeam === teamId);
+  if (!inn) return new Set();
+  return new Set(
+    inn.batters.filter((card) => card.batted).map((card) => card.playerId)
+  );
+}
+
+function lastLockedIndex(xi: MatchPlayer[], lockedIds: Set<string>): number {
+  let lastLocked = -1;
+  for (let i = 0; i < xi.length; i++) {
+    if (lockedIds.has(xi[i].id)) lastLocked = i;
   }
-  const insertAt = Math.min(inn.nextBatterIdx, inn.batters.length);
-  inn.batters.splice(insertAt, 0, freshBatterCard(impact));
-  const eligible = inn.batters.filter((b) => !b.didNotBat);
+  return lastLocked;
+}
+
+function shouldBatAbove(
+  teamId: TeamId,
+  current: MatchPlayer,
+  incoming: MatchPlayer
+): boolean {
+  const currentBand = battingBandRank(battingBandFor(teamId, current));
+  const incomingBand = battingBandRank(battingBandFor(teamId, incoming));
+  if (currentBand !== incomingBand) return currentBand < incomingBand;
+  const currentPlan = battingPlanIndex(teamId, current.name);
+  const incomingPlan = battingPlanIndex(teamId, incoming.name);
+  if (currentPlan >= 0 && incomingPlan >= 0 && currentPlan !== incomingPlan) {
+    return currentPlan < incomingPlan;
+  }
+  return current.rating >= incoming.rating;
+}
+
+/** If an opening slot is vacant, move the next designated opener up to open. */
+function fillOpeningSlots(xi: MatchPlayer[], teamId: TeamId): void {
+  for (let slot = 0; slot < 2 && slot < xi.length; slot++) {
+    if (battingBandFor(teamId, xi[slot]) === "opener") continue;
+    const nextOpener = xi.findIndex(
+      (p, idx) => idx > slot && battingBandFor(teamId, p) === "opener"
+    );
+    if (nextOpener < 0) continue;
+    const [opener] = xi.splice(nextOpener, 1);
+    xi.splice(slot, 0, opener);
+  }
+}
+
+/**
+ * Place the Impact Player by batting band: openers open, or bat at 3 if two
+ * openers are already in; middle order in the middle; lower middle below that.
+ */
+function placeImpactInBattingOrder(
+  xi: MatchPlayer[],
+  incomingId: string,
+  lockedIds: Set<string>,
+  teamId: TeamId
+): void {
+  const from = xi.findIndex((p) => p.id === incomingId);
+  if (from < 0) return;
+  const incoming = xi[from];
+  xi.splice(from, 1);
+
+  const floor = lastLockedIndex(xi, lockedIds) + 1;
+  const band = battingBandFor(teamId, incoming);
+  let insertAt = floor;
+
+  if (band === "opener") {
+    const openersLeft = xi.filter(
+      (p) => battingBandFor(teamId, p) === "opener"
+    ).length;
+    if (openersLeft < 2 && floor <= 1) {
+      insertAt = floor === 0 && xi[0] && battingBandFor(teamId, xi[0]) === "opener"
+        ? 1
+        : floor;
+    } else {
+      insertAt = Math.max(floor, 2);
+    }
+  } else {
+    insertAt = Math.max(floor, band === "lower" ? floor : 2);
+    for (let i = insertAt; i < xi.length; i++) {
+      if (shouldBatAbove(teamId, xi[i], incoming)) insertAt = i + 1;
+      else break;
+    }
+  }
+
+  xi.splice(Math.min(insertAt, xi.length), 0, incoming);
+  if (lockedIds.size === 0) fillOpeningSlots(xi, teamId);
+}
+
+function syncBattingCardsAfterImpact(
+  inn: InningsState,
+  battingXI: MatchPlayer[]
+): void {
+  const strikerId = inn.batters[inn.strikerIdx]?.playerId;
+  const nonStrikerId = inn.batters[inn.nonStrikerIdx]?.playerId;
+  const byId = new Map(inn.batters.map((card) => [card.playerId, card]));
+  const batted = inn.batters.filter((card) => card.batted);
+  const remaining: BatterCard[] = [];
+  for (const player of battingXI) {
+    if (batted.some((card) => card.playerId === player.id)) continue;
+    const existing = byId.get(player.id);
+    remaining.push(
+      existing && !existing.batted ? existing : freshBatterCard(player)
+    );
+  }
+  inn.batters = [...batted, ...remaining];
+
+  const eligible = inn.batters.filter((card) => !card.didNotBat);
   if (eligible.length > 11) {
     for (let i = inn.batters.length - 1; i >= 0; i--) {
       const card = inn.batters[i];
-      if (card.playerId === impact.id || card.batted || card.didNotBat) continue;
+      if (card.batted || card.didNotBat) continue;
       card.didNotBat = true;
       break;
     }
   }
+
+  const strikerIdx = inn.batters.findIndex((card) => card.playerId === strikerId);
+  const nonStrikerIdx = inn.batters.findIndex(
+    (card) => card.playerId === nonStrikerId
+  );
+  if (strikerIdx >= 0) inn.strikerIdx = strikerIdx;
+  if (nonStrikerIdx >= 0) inn.nonStrikerIdx = nonStrikerIdx;
+  const next = inn.batters.findIndex((card) => !card.batted && !card.didNotBat);
+  inn.nextBatterIdx = next >= 0 ? next : inn.batters.length;
 }
 
 function applyImpactSwapDraft(
@@ -1157,10 +1264,11 @@ function applyImpactSwapDraft(
   const outgoing = xi[xiIdx];
   if (!outgoingLegal(m, outgoing, incoming, teamId)) return false;
   const inn = currentInningsOf(m);
-  if (inn && !inn.closed && inn.battingTeam === teamId) {
-    applyBattingImpact(inn, outgoingId, incoming);
-  }
   xi[xiIdx] = { ...incoming };
+  placeImpactInBattingOrder(xi, incoming.id, lockedBatterIds(m, teamId), teamId);
+  if (inn && !inn.closed && inn.battingTeam === teamId) {
+    syncBattingCardsAfterImpact(inn, xi);
+  }
   if (teamId === m.userTeam) {
     m.impactUsed = true;
     m.impactPlayer = { ...incoming };

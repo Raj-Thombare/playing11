@@ -63,17 +63,23 @@ export function ImpactPanel({
   const atBreak = match.stage === "break";
   const pending = match.pendingImpact;
   const usedSwap = impactSwapForTeam(match, match.userTeam);
+  const userXI = match.userIsHome ? match.homeXI : match.awayXI;
+  const battingSlot = usedSwap
+    ? userXI.findIndex((p) => p.id === usedSwap.incoming.id)
+    : -1;
 
   const hint = match.impactUsed
     ? usedSwap?.outgoingName
-      ? `${usedSwap.incoming.name} came on as Impact Player for ${usedSwap.outgoingName}. The player who went off cannot return.`
+      ? `${usedSwap.incoming.name} came on as Impact Player for ${usedSwap.outgoingName}${
+          battingSlot >= 0 ? ` and bats at No. ${battingSlot + 1}` : ""
+        }. The player who went off cannot return.`
       : "Your Impact Player has entered the match. The player who went off cannot return."
     : pending
       ? "Impact substitution queued — it will be applied at the end of this over."
       : canImpact
         ? atBreak
           ? "Start of the 2nd innings: pick one of your five substitutes and who leaves the Playing XI. If you leave him unused, the default Impact Player comes in automatically."
-          : "Choose when to use Impact. Pick a substitute and who leaves the XI at the start of an innings, the end of an over, or the fall of a wicket, up to the end of the 14th over."
+          : "Choose when to use Impact. Pick a substitute and who leaves the XI at the start of an innings, the end of an over, or the fall of a wicket, up to the end of the 14th over. Openers open, or bat at 3 if two openers are already in; middle-order and lower-middle Impact Players bat in those slots."
         : canQueue
           ? "The over is in progress. Queue the swap and it will happen at the end of the over."
           : "Impact Player can come on at the start of an innings, the end of an over, or the fall of a wicket, and only until the end of the 14th over.";

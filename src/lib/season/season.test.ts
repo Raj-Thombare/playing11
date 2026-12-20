@@ -5,6 +5,7 @@ import { validateXI } from "@/lib/xi";
 import {
   activeSquad,
   autoBattingOrder,
+  battingBandFor,
   bestImpactPlayer,
   buildSquadImpactPlan,
   defaultUserLineup,
@@ -687,7 +688,7 @@ test("engine: user bowling first must pick a bowler; auto-bowler works and field
 });
 
 test("engine: impact player activates once and changes the XI for the user", () => {
-  // User batting first -> impact walks in at the next batting slot.
+  // User batting first -> Impact joins the batting order in a role slot.
   let match: MatchState | null = null;
   let impactBat: ReturnType<typeof pickCpuXI>[number] | null = null;
   for (let seed = 1; seed < 100 && !match; seed++) {
@@ -743,9 +744,11 @@ test("engine: impact player activates once and changes the XI for the user", () 
   assert.equal(pickedSwap?.incoming.id, impactBat!.id);
   assert.equal(pickedSwap?.outgoing?.id, chosen.id);
   assert.equal(picked.innings[0].batters.length, 11);
-  const chosenIdx = before.findIndex((b) => b.playerId === chosen.id);
-  assert.equal(picked.innings[0].batters[chosenIdx].playerId, impactBat!.id);
-  assert.equal(picked.innings[0].batters[chosenIdx].batted, false);
+  const pickedIdx = picked.innings[0].batters.findIndex(
+    (b) => b.playerId === impactBat!.id
+  );
+  assert.ok(pickedIdx >= 2);
+  assert.equal(picked.innings[0].batters[pickedIdx].batted, false);
   assert.ok(!picked.innings[0].batters.some((b) => b.playerId === chosen.id));
   assert.ok(!picked.homeXI.some((p) => p.id === chosen.id));
   assert.ok(picked.homeXI.some((p) => p.id === impactBat!.id));
@@ -753,9 +756,11 @@ test("engine: impact player activates once and changes the XI for the user", () 
   const activated = activateImpact(match);
   assert.equal(activated.impactUsed, true);
   assert.equal(activated.innings[0].batters.length, 11);
-  const replacedIdx = before.findIndex((b) => b.playerId === replaced.id);
-  assert.equal(activated.innings[0].batters[replacedIdx].playerId, impactBat!.id);
-  assert.equal(activated.innings[0].batters[replacedIdx].batted, false);
+  const impactIdx = activated.innings[0].batters.findIndex(
+    (b) => b.playerId === impactBat!.id
+  );
+  assert.ok(impactIdx >= 2);
+  assert.equal(activated.innings[0].batters[impactIdx].batted, false);
   // Default swap drops the preferred outgoing player; everyone else keeps order.
   assert.deepEqual(
     activated.innings[0].batters
@@ -848,7 +853,7 @@ test("engine: impact bowler replaces a batter when defending and joins the bowli
   assert.equal(m.homeXI.filter((p) => xiBefore.includes(p.id)).length, 10);
   assert.ok(!m.homeXI.some((p) => p.id === defaultOut));
 
-  // The Impact bowler takes the outgoing batter's yet-to-bat slot.
+  // The Impact bowler joins the batting order and has not batted yet.
   assert.ok(
     m.innings[0].batters.some(
       (b) => b.playerId === impactId && !b.batted
@@ -1089,6 +1094,12 @@ test("engine: CPU opponent holds a chasing batter back until its chase begins", 
   assert.ok(card, "impact batter should enter the chase batting order");
   assert.equal(card!.batted, false);
   assert.equal(chase.innings[1].batters.length, 11);
+  const impactSlot = chase.homeXI.findIndex((p) => p.id === chaseBatter.id);
+  assert.ok(impactSlot >= 2);
+  assert.ok(
+    impactSlot < 8,
+    "opponent batting Impact Player should not inherit a tail-end slot"
+  );
   const replacedPlayer = opponentXI.find(
     (p) => !chase.homeXI.some((x) => x.id === p.id)
   );
@@ -1174,18 +1185,185 @@ test("engine: user chasing brings in a batting Impact Player for a bowler", () =
   assert.ok(replaced);
   assert.equal(replaced!.id, defaultOut);
 
-  // The user bats second: the Impact batter occupies the replaced bowler's
-  // slot in the chase XI.
+  // The user bats second: the Impact batter takes a batting slot, not the
+  // replaced bowler's No. 9–11 place.
+  const impactSlot = activated.homeXI.findIndex((p) => p.id === chaseBatter.id);
+  assert.ok(impactSlot >= 2, "Impact batter should not open unless needed");
+  assert.ok(
+    impactSlot < 8,
+    "a batting Impact Player should not inherit a tail-end bowling slot"
+  );
   const atBreak = fastForwardInnings(activated);
   assert.equal(atBreak.stage, "break");
   const chase = startSecondInnings(atBreak);
   assert.equal(chase.stage, "live");
   assert.equal(chase.innings[1].battingTeam, "MI");
   assert.equal(chase.impactUsed, true);
+  assert.equal(chase.innings[1].batters[impactSlot]?.playerId, chaseBatter.id);
   assert.ok(
     chase.innings[1].batters.some((b) => b.playerId === chaseBatter.id)
   );
   assert.ok(!chase.homeXI.some((p) => p.id === replaced!.id));
+});
+
+test("engine: chasing Impact batter does not inherit No. 11 after a bowler is swapped", () => {
+  const userXI = pickCpuXI("MI");
+  const plan = impactPlanFor("MI", userXI);
+  assert.ok(plan.chase);
+  const chaseBatter = plan.chase!;
+  const tailBowler = [...userXI]
+    .reverse()
+    .find((p) => p.role === "PACE" || p.role === "SPIN");
+  assert.ok(tailBowler);
+  assert.ok(userXI.findIndex((p) => p.id === tailBowler!.id) >= 8);
+
+  let match: MatchState | null = null;
+  for (let seed = 1; seed < 100 && !match; seed++) {
+    const base = createMatch({
+      fixtureId: "impact-batting-slot",
+      label: "Impact batting slot test",
+      homeTeam: "MI",
+      awayTeam: "CSK",
+      venue: "Wankhede Stadium",
+      userTeam: "MI",
+      homeXI: userXI,
+      awayXI: pickCpuXI("CSK"),
+      seed: hashSeed(seed, "impact-batting-slot"),
+      userImpactPlan: plan,
+      userSubstitutes: [chaseBatter],
+    });
+    const tossed = callToss(base, "heads");
+    if (!tossed.toss.userWon) continue;
+    match = chooseTossDecision(tossed, "bowl");
+  }
+  assert.ok(match);
+  const live = startMatch(match!);
+  const atBreak = fastForwardInnings(live);
+  assert.equal(atBreak.stage, "break");
+  assert.equal(canActivateImpact(atBreak), true);
+  const swapped = activateImpact(atBreak, tailBowler!.id, chaseBatter.id);
+  assert.equal(swapped.impactUsed, true);
+  assert.ok(!swapped.homeXI.some((p) => p.id === tailBowler!.id));
+  const slot = swapped.homeXI.findIndex((p) => p.id === chaseBatter.id);
+  assert.ok(slot >= 2);
+  assert.ok(slot <= 7, `Impact batter batted at ${slot + 1}, expected a batting slot`);
+  assert.notEqual(slot, 10);
+  const chase = startSecondInnings(swapped);
+  assert.equal(chase.innings[1].batters[slot]?.playerId, chaseBatter.id);
+  assert.notEqual(chase.innings[1].batters[10]?.playerId, chaseBatter.id);
+});
+
+test("engine: Impact opener bats at 3 when two openers are already in", () => {
+  const userXI = pickCpuXI("MI");
+  const rickelton = toMatchPlayer(
+    activeSquad("MI").find((p) => p.name === "Ryan Rickelton")!
+  );
+  const tailBowler = userXI[userXI.length - 1];
+  assert.equal(battingBandFor("MI", rickelton), "opener");
+  assert.equal(battingBandFor("MI", userXI[0]), "opener");
+  assert.equal(battingBandFor("MI", userXI[1]), "opener");
+
+  let match: MatchState | null = null;
+  for (let seed = 1; seed < 100 && !match; seed++) {
+    const base = createMatch({
+      fixtureId: "impact-opener-slot",
+      label: "Impact opener slot test",
+      homeTeam: "MI",
+      awayTeam: "CSK",
+      venue: "Wankhede Stadium",
+      userTeam: "MI",
+      homeXI: userXI,
+      awayXI: pickCpuXI("CSK"),
+      seed: hashSeed(seed, "impact-opener-slot"),
+      userImpact: rickelton,
+      userSubstitutes: [rickelton],
+    });
+    const tossed = callToss(base, "heads");
+    if (!tossed.toss.userWon) continue;
+    match = chooseTossDecision(tossed, "bowl");
+  }
+  assert.ok(match);
+  const atBreak = fastForwardInnings(startMatch(match!));
+  const swapped = activateImpact(atBreak, tailBowler.id, rickelton.id);
+  assert.equal(swapped.homeXI[0].name, userXI[0].name);
+  assert.equal(swapped.homeXI[1].name, userXI[1].name);
+  assert.equal(swapped.homeXI[2].id, rickelton.id);
+});
+
+test("engine: middle-order and lower-middle Impact Players keep those bands", () => {
+  const fullXI = pickCpuXI("MI");
+  const tilak = fullXI.find((p) => p.name === "Tilak Varma");
+  const rutherford = fullXI.find((p) => p.name === "Sherfane Rutherford");
+  assert.ok(tilak && rutherford);
+  assert.equal(battingBandFor("MI", tilak!), "middle");
+  assert.equal(battingBandFor("MI", rutherford!), "lowerMiddle");
+
+  const xiWithoutTilak = fullXI.filter((p) => p.id !== tilak!.id);
+  const benchFiller = toMatchPlayer(
+    activeSquad("MI").find((p) => p.name === "Raj Angad Bawa")!
+  );
+  const middleXI = [...xiWithoutTilak, benchFiller];
+  const tailBowler = middleXI.find((p) => p.role === "PACE" || p.role === "SPIN")!;
+
+  let match: MatchState | null = null;
+  for (let seed = 1; seed < 100 && !match; seed++) {
+    const base = createMatch({
+      fixtureId: "impact-middle-slot",
+      label: "Impact middle slot test",
+      homeTeam: "MI",
+      awayTeam: "CSK",
+      venue: "Wankhede Stadium",
+      userTeam: "MI",
+      homeXI: middleXI,
+      awayXI: pickCpuXI("CSK"),
+      seed: hashSeed(seed, "impact-middle-slot"),
+      userImpact: tilak,
+      userSubstitutes: [tilak!],
+    });
+    const tossed = callToss(base, "heads");
+    if (!tossed.toss.userWon) continue;
+    match = chooseTossDecision(tossed, "bowl");
+  }
+  assert.ok(match);
+  const atBreak = fastForwardInnings(startMatch(match!));
+  const swapped = activateImpact(atBreak, tailBowler.id, tilak!.id);
+  const tilakSlot = swapped.homeXI.findIndex((p) => p.id === tilak!.id);
+  assert.ok(tilakSlot >= 2 && tilakSlot <= 4, `Tilak batted at ${tilakSlot + 1}`);
+  assert.equal(battingBandFor("MI", swapped.homeXI[0]), "opener");
+  assert.equal(battingBandFor("MI", swapped.homeXI[1]), "opener");
+
+  const xiWithoutRutherford = fullXI.filter((p) => p.id !== rutherford!.id);
+  const lowerXI = [...xiWithoutRutherford, benchFiller];
+  const lowerTail = [...lowerXI]
+    .reverse()
+    .find((p) => p.role === "PACE" || p.role === "SPIN")!;
+  let lowerMatch: MatchState | null = null;
+  for (let seed = 1; seed < 100 && !lowerMatch; seed++) {
+    const base = createMatch({
+      fixtureId: "impact-lower-middle-slot",
+      label: "Impact lower middle slot test",
+      homeTeam: "MI",
+      awayTeam: "CSK",
+      venue: "Wankhede Stadium",
+      userTeam: "MI",
+      homeXI: lowerXI,
+      awayXI: pickCpuXI("CSK"),
+      seed: hashSeed(seed, "impact-lower-middle-slot"),
+      userImpact: rutherford,
+      userSubstitutes: [rutherford!],
+    });
+    const tossed = callToss(base, "heads");
+    if (!tossed.toss.userWon) continue;
+    lowerMatch = chooseTossDecision(tossed, "bowl");
+  }
+  assert.ok(lowerMatch);
+  const lowerBreak = fastForwardInnings(startMatch(lowerMatch!));
+  const lowerSwap = activateImpact(lowerBreak, lowerTail.id, rutherford!.id);
+  const ruthSlot = lowerSwap.homeXI.findIndex((p) => p.id === rutherford!.id);
+  assert.ok(
+    ruthSlot >= 4 && ruthSlot <= 7,
+    `Rutherford batted at ${ruthSlot + 1}`
+  );
 });
 
 test("engine: Impact Player can replace any XI player regardless of role", () => {

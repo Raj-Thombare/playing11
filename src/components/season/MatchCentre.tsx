@@ -365,6 +365,7 @@ function BreakStage({
   const bowlTeam = teamOf(first.bowlingTeam);
   const target = match.target ?? first.runs + 1;
   const userBowlingNext = first.battingTeam === match.userTeam;
+  const userXI = match.userIsHome ? match.homeXI : match.awayXI;
   const topBat = [...first.batters]
     .filter((b) => b.batted)
     .sort((a, b) => b.runs - a.runs || a.balls - b.balls)
@@ -478,6 +479,15 @@ function BreakStage({
         <div className='sn-break-side'>
           <ImpactPanel match={match} onApplyMatch={onApplyMatch} />
           <OpponentImpactPanel match={match} />
+          {!userBowlingNext && (
+            <XIList
+              players={userXI}
+              teamId={match.userTeam}
+              you
+              impact={match.impactPlayer}
+              impactUsed={match.impactUsed}
+            />
+          )}
           <section className='sn-card'>
             <details className='sn-details'>
               <summary>1st innings full scorecard</summary>

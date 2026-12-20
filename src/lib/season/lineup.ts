@@ -592,6 +592,48 @@ export function autoBattingOrder(xi: Player[]): Player[] {
   return ordered;
 }
 
+export type BattingBand = "opener" | "middle" | "lowerMiddle" | "lower";
+
+/**
+ * Batting band from the franchise plan: designated openers, then the curated
+ * order (3–5 middle, 6–7 lower middle, 8+ lower), with a role fallback.
+ */
+export function battingBandFor(
+  teamId: TeamId,
+  player: { name: string; role: Role }
+): BattingBand {
+  const plan = TEAM_PLANS[teamId];
+  if (plan?.openers.includes(player.name)) return "opener";
+  const idx = plan?.order.indexOf(player.name) ?? -1;
+  if (idx >= 0) {
+    if (idx <= 1) return "opener";
+    if (idx <= 4) return "middle";
+    if (idx <= 6) return "lowerMiddle";
+    return "lower";
+  }
+  if (player.role === "BAT" || player.role === "WK") return "middle";
+  if (player.role === "AR") return "lowerMiddle";
+  return "lower";
+}
+
+export function battingPlanIndex(teamId: TeamId, name: string): number {
+  const idx = TEAM_PLANS[teamId]?.order.indexOf(name) ?? -1;
+  return idx;
+}
+
+export function battingBandRank(band: BattingBand): number {
+  switch (band) {
+    case "opener":
+      return 0;
+    case "middle":
+      return 1;
+    case "lowerMiddle":
+      return 2;
+    case "lower":
+      return 3;
+  }
+}
+
 export function overseasCount(players: Array<{ overseas: boolean }>): number {
   return players.filter((p) => p.overseas).length;
 }
