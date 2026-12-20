@@ -34,6 +34,11 @@ export interface BatterCard {
   batted: boolean;
   out: boolean;
   dismissal?: string;
+  /**
+   * Only 11 players may bat. Set when an Impact Player replaces someone who
+   * has already batted, so one remaining batter is held back.
+   */
+  didNotBat?: boolean;
 }
 
 export interface BowlerCard {
@@ -190,12 +195,20 @@ export interface MatchState {
   field: FieldSetting;
   autoBowler: boolean;
   awaitingBowler: boolean;
-  /** optional impact player (user team) */
+  /** optional impact player (user team) — default pick among the five substitutes */
   impactPlayer: MatchPlayer | null;
   impactUsed: boolean;
   /** optional impact player nominated by the CPU opponent */
   opponentImpactPlayer: MatchPlayer | null;
   opponentImpactUsed: boolean;
+  /** five substitutes named with the XI; one may become the Impact Player */
+  userSubstitutes: MatchPlayer[];
+  opponentSubstitutes: MatchPlayer[];
+  /** players taken off for the Impact Player — they cannot return */
+  userReplacedIds: string[];
+  opponentReplacedIds: string[];
+  /** queued mid-over Impact request, applied at the next legal window */
+  pendingImpact: { incomingId: string; outgoingId: string } | null;
   /** chase/defend nominations chosen from once the toss decision is known */
   userImpactPlan?: ImpactPlan | null;
   opponentImpactPlan?: ImpactPlan | null;
@@ -289,7 +302,10 @@ export interface NewsItem {
 export interface UserLineup {
   /** 11 player IDs in batting order (1–11) */
   order: string[];
+  /** preferred Impact Player among the named substitutes */
   impactId: string | null;
+  /** up to 5 substitutes named with the XI; one may be used as Impact Player */
+  substituteIds?: string[];
 }
 
 export type SeasonPhase = "league" | "playoffs" | "complete";
@@ -353,3 +369,16 @@ export const LEAGUE_MATCHES = 70;
 export const MAX_BALLS = 120;
 export const MAX_OVERS_PER_BOWLER = 4;
 export const WICKETS_ALL_OUT = 10;
+
+/**
+ * IPL Impact Player playing conditions, kept as config rather than magic numbers.
+ * Super Over: no extra substitution — the XI at the end of the match is used.
+ */
+export const IMPACT_RULES = {
+  maxOverseasOnField: 4,
+  impactCutoffOver: 14,
+  minOversForImpact: 10,
+  maxOversPerBowler: MAX_OVERS_PER_BOWLER,
+  maxSubstitutes: 5,
+  superOverAllowsImpact: false,
+} as const;

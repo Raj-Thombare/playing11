@@ -7,11 +7,12 @@ import {
   playerRating,
   toMatchPlayer,
 } from "./ratings";
-import type {
-  ImpactPlan,
-  ImpactScenario,
-  MatchPlayer,
-  UserLineup,
+import {
+  IMPACT_RULES,
+  type ImpactPlan,
+  type ImpactScenario,
+  type MatchPlayer,
+  type UserLineup,
 } from "./types";
 /** Active (final-squad) players for a franchise, with optional unavailable ids. */
 export function activeSquad(teamId: TeamId, unavailable?: Iterable<string>): Player[] {
@@ -595,14 +596,29 @@ export function overseasCount(players: Array<{ overseas: boolean }>): number {
   return players.filter((p) => p.overseas).length;
 }
 
-/** Impact Player may be overseas only while the Playing XI has fewer than 4 overseas players. */
+/**
+ * An Impact Player may be overseas when the swap can still leave at most 4
+ * overseas players on the field. If the XI already has 4, an overseas Impact
+ * Player can only replace an overseas XI player.
+ */
 export function impactPlayerAllowed(
   xi: Array<{ overseas: boolean }>,
   impact: { overseas: boolean } | null | undefined
 ): boolean {
   if (!impact) return true;
   if (!impact.overseas) return true;
-  return overseasCount(xi) < 4;
+  if (overseasCount(xi) < IMPACT_RULES.maxOverseasOnField) return true;
+  return xi.some((p) => p.overseas);
+}
+
+export function impactSwapKeepsOverseasCap(
+  xi: Array<{ id?: string; overseas: boolean }>,
+  outgoing: { overseas: boolean },
+  incoming: { overseas: boolean }
+): boolean {
+  const next =
+    overseasCount(xi) - (outgoing.overseas ? 1 : 0) + (incoming.overseas ? 1 : 0);
+  return next <= IMPACT_RULES.maxOverseasOnField;
 }
 
 /** Pick the best unused bench player to nominate as Impact Player. */
@@ -696,12 +712,44 @@ export function toMatchImpactPlan(plan: SquadImpactPlan): ImpactPlan {
   };
 }
 
+/** Pick five bench substitutes: both toss-role Impact options, then the best rest. */
+export function defaultSubstituteIds(
+  pool: Player[],
+  excludeIds: Iterable<string>,
+  xiOverseas: number,
+  preferredId?: string | null
+): string[] {
+  const excluded = new Set(excludeIds);
+  const picked: Player[] = [];
+  const take = (player: Player | null | undefined) => {
+    if (!player || excluded.has(player.id)) return;
+    if (picked.some((p) => p.id === player.id)) return;
+    if (picked.length >= IMPACT_RULES.maxSubstitutes) return;
+    picked.push(player);
+  };
+  take(preferredId ? pool.find((p) => p.id === preferredId) : undefined);
+  const plan = buildSquadImpactPlan(pool, excludeIds, xiOverseas, preferredId);
+  take(plan.chase);
+  take(plan.defend);
+  const rest = pool
+    .filter((p) => !excluded.has(p.id) && !picked.some((s) => s.id === p.id))
+    .sort(byRatingDesc);
+  for (const p of rest) take(p);
+  return picked.map((p) => p.id);
+}
+
 export function defaultUserLineup(teamId: TeamId, injuredIds: Iterable<string> = []): UserLineup {
   const pool = activeSquad(teamId, injuredIds);
   const xi = selectBestXI(pool);
   const order = autoBattingOrder(xi).map((p) => p.id);
-  const impact = bestImpactPlayer(pool, order, overseasCount(xi));
-  return { order, impactId: impact?.id ?? null };
+  const xiOverseas = overseasCount(xi);
+  const impact = bestImpactPlayer(pool, order, xiOverseas);
+  const substituteIds = defaultSubstituteIds(pool, order, xiOverseas, impact?.id);
+  return {
+    order,
+    impactId: impact?.id ?? substituteIds[0] ?? null,
+    substituteIds,
+  };
 }
 
 export function validateLineup(
@@ -893,7 +941,11 @@ export function resolveUserLineup(
     notes.push("Not enough available players to fill a legal XI.");
     const order = chosen.map((p) => p.id);
     return {
-      lineup: { order, impactId: saved.impactId },
+      lineup: {
+        order,
+        impactId: saved.impactId,
+        substituteIds: saved.substituteIds ?? [],
+      },
       players: chosen,
       changed: true,
       notes,
@@ -914,32 +966,75 @@ export function resolveUserLineup(
     if (notes.length === 0) notes.push("Batting order and XI refreshed for matchday.");
   }
 
-  let impactId: string | null = saved.impactId;
   const xiIds = new Set(chosen.map((p) => p.id));
   const xiOverseas = overseasCount(chosen);
+  const savedSubs = Array.isArray(saved.substituteIds) ? saved.substituteIds : [];
+  const substituteIds: string[] = [];
+  for (const id of savedSubs) {
+    if (substituteIds.length >= IMPACT_RULES.maxSubstitutes) break;
+    if (!id || xiIds.has(id) || substituteIds.includes(id)) continue;
+    if (!byId.has(id)) continue;
+    substituteIds.push(id);
+  }
+  if (saved.impactId && !xiIds.has(saved.impactId) && byId.has(saved.impactId)) {
+    if (!substituteIds.includes(saved.impactId)) {
+      substituteIds.unshift(saved.impactId);
+      if (substituteIds.length > IMPACT_RULES.maxSubstitutes) substituteIds.pop();
+    }
+  }
+  if (substituteIds.length < IMPACT_RULES.maxSubstitutes) {
+    const filled = defaultSubstituteIds(
+      pool,
+      [...xiIds, ...substituteIds],
+      xiOverseas,
+      saved.impactId
+    );
+    for (const id of filled) {
+      if (substituteIds.length >= IMPACT_RULES.maxSubstitutes) break;
+      if (!substituteIds.includes(id) && !xiIds.has(id)) substituteIds.push(id);
+    }
+  }
+  if (
+    substituteIds.length !== savedSubs.length ||
+    substituteIds.some((id, i) => id !== savedSubs[i])
+  ) {
+    changed = true;
+    if (savedSubs.length > 0) {
+      notes.push("Substitutes refreshed for availability.");
+    }
+  }
+
+  let impactId: string | null = saved.impactId;
   const impactPlayer = impactId ? byId.get(impactId) : undefined;
   const impactIllegal =
     !impactPlayer ||
     xiIds.has(impactId!) ||
+    !substituteIds.includes(impactId!) ||
     !impactPlayerAllowed(chosen, impactPlayer);
   if (impactIllegal) {
-    const nextImpact = bestImpactPlayer(pool, xiIds, xiOverseas);
+    const nextImpact =
+      substituteIds
+        .map((id) => byId.get(id))
+        .find((p): p is Player => !!p && impactPlayerAllowed(chosen, p)) ??
+      bestImpactPlayer(pool, xiIds, xiOverseas);
     const nextId = nextImpact?.id ?? null;
+    if (nextId && !substituteIds.includes(nextId)) {
+      substituteIds.unshift(nextId);
+      if (substituteIds.length > IMPACT_RULES.maxSubstitutes) substituteIds.pop();
+    }
     if (nextId !== impactId) {
       changed = true;
       impactId = nextId;
       notes.push(
         nextImpact
-          ? impactPlayer?.overseas && xiOverseas >= 4
-            ? `Impact Player updated to ${nextImpact.name} — the Playing XI already has 4 overseas players.`
-            : `Impact Player updated to ${nextImpact.name}.`
+          ? `Impact Player updated to ${nextImpact.name}.`
           : "No available Impact Player on the bench."
       );
     }
   }
 
   return {
-    lineup: { order, impactId },
+    lineup: { order, impactId, substituteIds },
     players: chosen,
     changed,
     notes,

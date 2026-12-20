@@ -2,7 +2,7 @@
 
 import type { TeamId } from "@/data/teams";
 import { fmtPrice } from "@/lib/xi";
-import { resolveUserLineup } from "@/lib/season/lineup";
+import { activeSquad, resolveUserLineup } from "@/lib/season/lineup";
 import { ROLE_SHORT, fmtOvers, playerRating } from "@/lib/season/ratings";
 import {
   computeTable,
@@ -74,8 +74,13 @@ export function MatchHub({
   const impact = resolved.lineup.impactId
     ? resolved.lineup.order.includes(resolved.lineup.impactId)
       ? null
-      : resolved.players.find((p) => p.id === resolved.lineup.impactId) ?? null
+      : activeSquad(userTeam, injuredIds).find(
+          (p) => p.id === resolved.lineup.impactId
+        ) ?? null
     : null;
+  const substitutes = (resolved.lineup.substituteIds ?? [])
+    .map((id) => activeSquad(userTeam, injuredIds).find((p) => p.id === id))
+    .filter((p): p is NonNullable<typeof p> => !!p);
 
   if (!fixture) {
     return (
@@ -274,6 +279,11 @@ export function MatchHub({
                   </small>
                 </span>
               </div>
+            )}
+            {substitutes.length > 0 && (
+              <p className='sn-hint'>
+                Substitutes: {substitutes.map((p) => p.name).join(", ")}
+              </p>
             )}
           </section>
         </div>

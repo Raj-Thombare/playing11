@@ -9,10 +9,16 @@ import {
   startSecondInnings,
 } from "@/lib/season/engine";
 import { fmtEcon, fmtOvers } from "@/lib/season/ratings";
-import type { MatchPlayer, MatchState, SeasonState } from "@/lib/season/types";
+import type {
+  MatchPlayer,
+  MatchState,
+  SeasonState,
+  UserLineup,
+} from "@/lib/season/types";
 import { ImpactPanel, OpponentImpactPanel } from "./ImpactPanel";
 import { LiveMatch } from "./LiveMatch";
 import { FullScorecard } from "./Scorecard";
+import { SquadView } from "./SquadView";
 import { Chip, PlayerHead, ROLE_CHIP, TeamTag, teamOf } from "./shared";
 
 function otherSide(match: MatchState, teamId: MatchState["userTeam"]) {
@@ -100,7 +106,7 @@ function XIList({
             {impact.name}
             <small>
               {ROLE_CHIP[impact.role]} · OVR {impact.rating}
-              {impactUsed ? " · Used" : " · 12th"}
+              {impactUsed ? " · Used" : " · Impact"}
             </small>
           </span>
         ) : (
@@ -247,20 +253,21 @@ function ReadyStage({
   match,
   onApplyMatch,
   onFastSim,
+  onSaveLineup,
 }: {
   season: SeasonState;
   match: MatchState;
   onApplyMatch: (next: MatchState) => void;
   onFastSim: () => void;
+  onSaveLineup: (lineup: UserLineup) => void;
 }) {
+  const [lineupDirty, setLineupDirty] = useState(false);
   const winner = match.toss.winner ? teamOf(match.toss.winner) : null;
   const userWonToss = match.toss.userWon;
   const decision = match.toss.decision;
   const user = teamOf(match.userTeam);
   const opp = teamOf(otherSide(match, match.userTeam));
-  const userIsHome = match.userIsHome;
-  const userXI = userIsHome ? match.homeXI : match.awayXI;
-  const oppXI = userIsHome ? match.awayXI : match.homeXI;
+  const oppXI = match.userIsHome ? match.awayXI : match.homeXI;
   const winnerBatsFirst = decision === "bat";
   const battingFirstId = winnerBatsFirst
     ? match.toss.winner!
@@ -304,13 +311,6 @@ function ReadyStage({
 
       <div className='sn-ready-grid'>
         <XIList
-          players={userXI}
-          teamId={match.userTeam}
-          you
-          impact={match.impactPlayer}
-          impactUsed={match.impactUsed}
-        />
-        <XIList
           players={oppXI}
           teamId={opp.id}
           impact={match.opponentImpactPlayer}
@@ -318,19 +318,33 @@ function ReadyStage({
         />
       </div>
 
+      <div className='sn-ready-edit'>
+        <SquadView
+          season={season}
+          onSave={onSaveLineup}
+          onDirtyChange={setLineupDirty}
+        />
+      </div>
+
       <div className='sn-stage-actions'>
         <button
           type='button'
           className='sn-btn is-primary is-big'
+          disabled={lineupDirty}
           onClick={() => onApplyMatch(startMatch(match))}>
           Start match →
         </button>
-        <button type='button' className='sn-btn is-ghost' onClick={onFastSim}>
+        <button
+          type='button'
+          className='sn-btn is-ghost'
+          disabled={lineupDirty}
+          onClick={onFastSim}>
           ⏩ Fast-sim match
         </button>
         <span className='sn-stage-note'>
-          {season.userTeam} XI is locked in. You&apos;ll control tactics ball-by-ball
-          from the dugout.
+          {lineupDirty
+            ? "Save your XI and Impact Player before starting."
+            : "You can still edit the XI, substitutes and Impact Player. After the first ball the team sheet locks."}
         </span>
       </div>
     </div>
@@ -494,6 +508,7 @@ export function MatchCentre({
   onApplyMatch,
   onFastSim,
   onFastForwardInnings,
+  onSaveLineup,
   autoPlay,
   setAutoPlay,
 }: {
@@ -502,6 +517,7 @@ export function MatchCentre({
   onApplyMatch: (next: MatchState) => void;
   onFastSim: () => void;
   onFastForwardInnings: () => void;
+  onSaveLineup: (lineup: UserLineup) => void;
   autoPlay: boolean;
   setAutoPlay: (value: boolean) => void;
 }) {
@@ -521,6 +537,7 @@ export function MatchCentre({
         match={match}
         onApplyMatch={onApplyMatch}
         onFastSim={onFastSim}
+        onSaveLineup={onSaveLineup}
       />
     );
   }

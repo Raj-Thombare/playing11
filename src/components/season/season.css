@@ -2441,9 +2441,13 @@
 
 .season-room .sn-ready-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   align-items: start;
+}
+
+.season-room .sn-ready-edit {
+  margin-top: 18px;
 }
 
 .season-room .sn-xi-card {
@@ -3703,11 +3707,29 @@
   background: rgba(246, 204, 27, 0.05);
 }
 
+.season-room .sn-bowler-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.season-room .sn-bowler-group-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-bowler-group.is-part-time .sn-bowler-btn {
+  opacity: 0.88;
+}
+
 .season-room .sn-bowler-grid {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  max-height: 270px;
+  max-height: 220px;
   overflow-y: auto;
 }
 

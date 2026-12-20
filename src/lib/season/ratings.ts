@@ -42,6 +42,22 @@ export function isBowlerRole(role: Role): boolean {
   return role === "PACE" || role === "SPIN" || role === "AR";
 }
 
+/** Front-line attack shown first in the bowler picker. */
+export const MAIN_BOWLER_LIMIT = 7;
+
+export function splitBowlerChoices(players: MatchPlayer[]): {
+  main: MatchPlayer[];
+  partTime: MatchPlayer[];
+} {
+  const bowlable = players.filter((p) => p.role !== "WK");
+  const specialists = bowlable.filter((p) => isBowlerRole(p.role));
+  const others = bowlable.filter((p) => !isBowlerRole(p.role));
+  return {
+    main: specialists.slice(0, MAIN_BOWLER_LIMIT),
+    partTime: [...specialists.slice(MAIN_BOWLER_LIMIT), ...others],
+  };
+}
+
 /**
  * Impact Player role rules:
  *  - chasing (bowled first): a batter comes in, replacing a bowler;

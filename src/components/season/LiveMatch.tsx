@@ -7,13 +7,20 @@ import {
   setAutoBowler,
   setField,
 } from "@/lib/season/engine";
-import { fmtEcon, fmtOvers, fmtSr, ROLE_SHORT } from "@/lib/season/ratings";
+import {
+  fmtEcon,
+  fmtOvers,
+  fmtSr,
+  ROLE_SHORT,
+  splitBowlerChoices,
+} from "@/lib/season/ratings";
 import {
   MAX_OVERS_PER_BOWLER,
   type Approach,
   type BatterCard,
   type FieldSetting,
   type InningsState,
+  type MatchPlayer,
   type MatchState,
   type SeasonState,
 } from "@/lib/season/types";
@@ -49,6 +56,58 @@ const KEY_KINDS = new Set([
   "match",
   "impact",
 ]);
+
+function BowlerPickButton({
+  player,
+  inn,
+  match,
+  onApplyMatch,
+  setAutoPlay,
+}: {
+  player: MatchPlayer;
+  inn: InningsState;
+  match: MatchState;
+  onApplyMatch: (next: MatchState) => void;
+  setAutoPlay: (value: boolean) => void;
+}) {
+  const card = inn.bowlers.find((b) => b.playerId === player.id);
+  const balls = card?.balls ?? 0;
+  const oversLeft = MAX_OVERS_PER_BOWLER - balls / 6;
+  return (
+    <button
+      type='button'
+      className='sn-bowler-btn'
+      onClick={() => {
+        const next = selectBowler(match, player.id);
+        onApplyMatch(next);
+        // Picking a bowler starts ball-by-ball auto-play
+        // for this over; it stops again at the next
+        // awaitingBowler boundary.
+        if (next.stage === "live" && !next.awaitingBowler) {
+          setAutoPlay(true);
+        }
+      }}>
+      <PlayerHead
+        playerId={player.id}
+        teamId={inn.bowlingTeam}
+        name={player.name}
+        size={30}
+      />
+      <span className='sn-bowler-info'>
+        <b>{player.name}</b>
+        <small>
+          {ROLE_SHORT[player.role]} · OVR {player.rating}
+          {card && (card.balls > 0 || card.wickets > 0 || card.runs > 0)
+            ? ` · ${fmtOvers(card.balls)} ov · ${card.wickets}/${card.runs}`
+            : " · yet to bowl"}
+        </small>
+      </span>
+      <span className='sn-bowler-left'>
+        {oversLeft % 1 === 0 ? oversLeft.toFixed(0) : oversLeft.toFixed(1)} ov
+      </span>
+    </button>
+  );
+}
 
 function eventOverLabel(kind: string, over: number, ballLabel: string): string {
   if (kind === "over") return `After over ${over}`;
@@ -185,6 +244,8 @@ export function LiveMatch({
   const overRunsNow =
     inn.overRuns.length > 0 ? inn.overRuns[inn.overRuns.length - 1] : 0;
   const eligible = userIsBowling ? eligibleBowlers(match) : [];
+  const { main: mainBowlers, partTime: partTimeBowlers } =
+    splitBowlerChoices(eligible);
   const activeApproach =
     APPROACH_OPTIONS.find((o) => o.value === match.approach) ?? APPROACH_OPTIONS[1];
   const activeField =
@@ -574,53 +635,42 @@ export function LiveMatch({
                     No eligible bowlers available.
                   </div>
                 ) : (
-                  <div className='sn-bowler-grid'>
-                    {eligible.map((p) => {
-                      const card = inn.bowlers.find(
-                        (b) => b.playerId === p.id
-                      );
-                      const balls = card?.balls ?? 0;
-                      const oversLeft = MAX_OVERS_PER_BOWLER - balls / 6;
-                      return (
-                        <button
-                          key={p.id}
-                          type='button'
-                          className='sn-bowler-btn'
-                          onClick={() => {
-                            const next = selectBowler(match, p.id);
-                            onApplyMatch(next);
-                            // Picking a bowler starts ball-by-ball auto-play
-                            // for this over; it stops again at the next
-                            // awaitingBowler boundary.
-                            if (next.stage === "live" && !next.awaitingBowler) {
-                              setAutoPlay(true);
-                            }
-                          }}>
-                          <PlayerHead
-                            playerId={p.id}
-                            teamId={inn.bowlingTeam}
-                            name={p.name}
-                            size={30}
-                          />
-                          <span className='sn-bowler-info'>
-                            <b>{p.name}</b>
-                            <small>
-                              {ROLE_SHORT[p.role]} · OVR {p.rating}
-                              {card && (card.balls > 0 || card.wickets > 0 || card.runs > 0)
-                                ? ` · ${fmtOvers(card.balls)} ov · ${card.wickets}/${card.runs}`
-                                : " · yet to bowl"}
-                            </small>
-                          </span>
-                          <span className='sn-bowler-left'>
-                            {oversLeft % 1 === 0
-                              ? oversLeft.toFixed(0)
-                              : oversLeft.toFixed(1)}{" "}
-                            ov
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <>
+                    {mainBowlers.length > 0 && (
+                      <div className='sn-bowler-group'>
+                        <div className='sn-bowler-group-label'>Main bowlers</div>
+                        <div className='sn-bowler-grid'>
+                          {mainBowlers.map((p) => (
+                            <BowlerPickButton
+                              key={p.id}
+                              player={p}
+                              inn={inn}
+                              match={match}
+                              onApplyMatch={onApplyMatch}
+                              setAutoPlay={setAutoPlay}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {partTimeBowlers.length > 0 && (
+                      <div className='sn-bowler-group is-part-time'>
+                        <div className='sn-bowler-group-label'>Part-time</div>
+                        <div className='sn-bowler-grid'>
+                          {partTimeBowlers.map((p) => (
+                            <BowlerPickButton
+                              key={p.id}
+                              player={p}
+                              inn={inn}
+                              match={match}
+                              onApplyMatch={onApplyMatch}
+                              setAutoPlay={setAutoPlay}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             )}
@@ -692,7 +742,7 @@ export function LiveMatch({
               <span>Your Impact</span>
               <b>
                 {match.impactPlayer
-                  ? `${match.impactPlayer.name}${match.impactUsed ? " · Used" : ""}`
+                  ? `${match.impactPlayer.name}${match.impactUsed ? " · Used" : ` · ${(match.userSubstitutes ?? []).length || 1} subs`}`
                   : "Not nominated"}
               </b>
             </div>

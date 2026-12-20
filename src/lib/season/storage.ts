@@ -4,8 +4,10 @@ import { TEAMS } from "@/data/teams";
 import {
   activeSquad,
   buildSquadImpactPlan,
+  defaultSubstituteIds,
   overseasCount,
   toMatchImpactPlan,
+  toMatchPlayers,
 } from "./lineup";
 import { impactScenarioForTeam } from "./engine";
 
@@ -47,8 +49,26 @@ export function readSeason(): SeasonState | null {
     if (!isSeasonState(parsed)) return null;
     // Saves created before opponent Impact Players existed lack these fields.
     // Active matches get toss-dependent CPU Impact nominations from the bench.
+    if (!Array.isArray(parsed.lineup.substituteIds)) {
+      parsed.lineup.substituteIds = parsed.lineup.impactId
+        ? [parsed.lineup.impactId]
+        : [];
+    }
     const active = parsed.activeMatch as MatchState | null | undefined;
     if (active) {
+      if (!Array.isArray(active.userSubstitutes)) {
+        active.userSubstitutes = active.impactPlayer ? [active.impactPlayer] : [];
+      }
+      if (!Array.isArray(active.opponentSubstitutes)) {
+        active.opponentSubstitutes = active.opponentImpactPlayer
+          ? [active.opponentImpactPlayer]
+          : [];
+      }
+      if (!Array.isArray(active.userReplacedIds)) active.userReplacedIds = [];
+      if (!Array.isArray(active.opponentReplacedIds)) {
+        active.opponentReplacedIds = [];
+      }
+      if (active.pendingImpact === undefined) active.pendingImpact = null;
       const opponent =
         active.userTeam === active.homeTeam ? active.awayTeam : active.homeTeam;
       const opponentXI =
@@ -65,6 +85,19 @@ export function readSeason(): SeasonState | null {
           )
         );
         active.opponentImpactPlan = plan;
+        if (!active.opponentSubstitutes.length) {
+          active.opponentSubstitutes = toMatchPlayers(
+            defaultSubstituteIds(
+              activeSquad(opponent, injured),
+              opponentXI.map((p) => p.id),
+              overseasCount(opponentXI)
+            )
+              .map((id) =>
+                activeSquad(opponent, injured).find((p) => p.id === id)
+              )
+              .filter((p): p is NonNullable<typeof p> => !!p)
+          );
+        }
         if (active.opponentImpactPlayer === undefined) {
           const scenario = impactScenarioForTeam(active, opponent);
           active.opponentImpactPlayer = scenario
@@ -86,6 +119,17 @@ export function readSeason(): SeasonState | null {
     if (last) {
       if (last.opponentImpactPlayer === undefined) last.opponentImpactPlayer = null;
       if (last.opponentImpactUsed === undefined) last.opponentImpactUsed = false;
+      if (!Array.isArray(last.userSubstitutes)) {
+        last.userSubstitutes = last.impactPlayer ? [last.impactPlayer] : [];
+      }
+      if (!Array.isArray(last.opponentSubstitutes)) {
+        last.opponentSubstitutes = last.opponentImpactPlayer
+          ? [last.opponentImpactPlayer]
+          : [];
+      }
+      if (!Array.isArray(last.userReplacedIds)) last.userReplacedIds = [];
+      if (!Array.isArray(last.opponentReplacedIds)) last.opponentReplacedIds = [];
+      if (last.pendingImpact === undefined) last.pendingImpact = null;
     }
     return parsed;
   } catch {

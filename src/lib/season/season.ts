@@ -5,6 +5,7 @@ import { fmtOvers, playerRating, toMatchPlayer } from "./ratings";
 import {
   activeSquad,
   buildSquadImpactPlan,
+  defaultSubstituteIds,
   defaultUserLineup,
   pickCpuXI,
   resolveUserLineup,
@@ -564,7 +565,9 @@ function matchOptionsForFixture(
   homeXI: MatchPlayer[],
   awayXI: MatchPlayer[],
   userImpactPlan: ImpactPlan | null = null,
-  opponentImpactPlan: ImpactPlan | null = null
+  opponentImpactPlan: ImpactPlan | null = null,
+  userSubstitutes: MatchPlayer[] | null = null,
+  opponentSubstitutes: MatchPlayer[] | null = null
 ): CreateMatchOptions {
   return {
     fixtureId: fixture.id,
@@ -578,6 +581,8 @@ function matchOptionsForFixture(
     seed: hashSeed(state.seed, fixture.id, "match"),
     userImpactPlan,
     opponentImpactPlan,
+    userSubstitutes,
+    opponentSubstitutes,
   };
 }
 
@@ -770,17 +775,7 @@ export function startNextMatch(state: SeasonState): SeasonState {
       text: `Team news: ${resolved.notes.join(" ")}`,
     });
   }
-  // The resolved players array is already in the saved batting-order slot order.
-  const userXI = toMatchPlayers(resolved.players);
-  const available = activeSquad(s.userTeam, injured);
-  const userImpactPlan = toMatchImpactPlan(
-    buildSquadImpactPlan(
-      available,
-      resolved.players.map((p) => p.id),
-      resolved.players.filter((p) => p.overseas).length,
-      resolved.lineup.impactId
-    )
-  );
+  const { userXI, userImpactPlan, userSubstitutes } = userSquadFromLineup(s);
 
   const opponent =
     fixture.homeTeam === s.userTeam ? fixture.awayTeam : fixture.homeTeam;
@@ -794,6 +789,16 @@ export function startNextMatch(state: SeasonState): SeasonState {
       opponentXI.filter((p) => p.overseas).length
     )
   );
+  const opponentXIIds = new Set(opponentXI.map((p) => p.id));
+  const opponentSubstitutes = toMatchPlayers(
+    defaultSubstituteIds(
+      opponentPool,
+      opponentXIIds,
+      opponentXI.filter((p) => p.overseas).length
+    )
+      .map((id) => opponentPool.find((p) => p.id === id))
+      .filter((p): p is NonNullable<typeof p> => !!p)
+  );
   const userIsHome = fixture.homeTeam === s.userTeam;
   const homeXI = userIsHome ? userXI : opponentXI;
   const awayXI = userIsHome ? opponentXI : userXI;
@@ -805,7 +810,9 @@ export function startNextMatch(state: SeasonState): SeasonState {
       homeXI,
       awayXI,
       userImpactPlan,
-      opponentImpactPlan
+      opponentImpactPlan,
+      userSubstitutes,
+      opponentSubstitutes
     )
   );
   match.userIsHome = userIsHome;
@@ -886,14 +893,59 @@ export function acknowledgeUserResult(state: SeasonState): SeasonState {
   return s;
 }
 
+function userSquadFromLineup(s: SeasonState) {
+  const injured = injuredPlayerIds(s);
+  const resolved = resolveUserLineup(s.userTeam, s.lineup, injured);
+  const available = activeSquad(s.userTeam, injured);
+  const userXI = toMatchPlayers(resolved.players);
+  const userImpactPlan = toMatchImpactPlan(
+    buildSquadImpactPlan(
+      available,
+      resolved.players.map((p) => p.id),
+      resolved.players.filter((p) => p.overseas).length,
+      resolved.lineup.impactId
+    )
+  );
+  const userSubstitutes = toMatchPlayers(
+    (resolved.lineup.substituteIds ?? [])
+      .map((id) => available.find((p) => p.id === id))
+      .filter((p): p is NonNullable<typeof p> => !!p)
+  );
+  return { resolved, userXI, userImpactPlan, userSubstitutes };
+}
+
+/** After the toss, copy the saved XI, substitutes and Impact pick onto the match. */
+function applyUserLineupToReadyMatch(s: SeasonState): void {
+  const match = s.activeMatch;
+  if (!match || match.stage !== "ready") return;
+  const { resolved, userXI, userImpactPlan, userSubstitutes } =
+    userSquadFromLineup(s);
+  s.lineup = resolved.lineup;
+  if (match.userIsHome) match.homeXI = userXI;
+  else match.awayXI = userXI;
+  match.userSubstitutes = userSubstitutes;
+  match.userImpactPlan = userImpactPlan;
+  match.impactPlayer =
+    userSubstitutes.find((p) => p.id === resolved.lineup.impactId) ??
+    userSubstitutes[0] ??
+    null;
+}
+
+/** True while the user can still change the XI and Impact Player. */
+export function canEditUserLineup(state: SeasonState): boolean {
+  return !state.activeMatch || state.activeMatch.stage === "ready";
+}
+
 /** Replace the user's saved lineup (validated by the caller). */
 export function setUserLineup(state: SeasonState, lineup: UserLineup): SeasonState {
-  if (state.activeMatch) return state;
+  if (!canEditUserLineup(state)) return state;
   const s = clone(state);
   s.lineup = {
     order: [...lineup.order],
     impactId: lineup.impactId,
+    substituteIds: [...(lineup.substituteIds ?? [])],
   };
+  applyUserLineupToReadyMatch(s);
   s.updatedAt = Date.now();
   return s;
 }

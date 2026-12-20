@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { TeamId } from "@/data/teams";
-import { bowlNextBall } from "@/lib/season/engine";
+import { bowlNextBallAuto } from "@/lib/season/engine";
 import {
   acknowledgeUserResult,
   computeTable,
@@ -100,6 +100,20 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
     (next: MatchState) => {
       const cur = stateRef.current;
       if (!cur) return;
+      const live = cur.activeMatch;
+      if (live && next.fixtureId === live.fixtureId) {
+        if (next.eventSeq < live.eventSeq) return;
+        if (live.impactUsed && !next.impactUsed) return;
+        if (
+          live.pendingImpact &&
+          !next.pendingImpact &&
+          !next.impactUsed &&
+          next.eventSeq <= live.eventSeq
+        ) {
+          return;
+        }
+        if (live.opponentImpactUsed && !next.opponentImpactUsed) return;
+      }
       if (next.stage === "complete") {
         setAutoPlay(false);
         commit(finishMatch(cur, next));
@@ -123,7 +137,7 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
       const cur = stateRef.current;
       const m = cur?.activeMatch;
       if (!cur || !m || m.stage !== "live" || m.awaitingBowler) return;
-      applyMatch(bowlNextBall(m));
+      applyMatch(bowlNextBallAuto(m));
     }, 460);
     return () => window.clearInterval(id);
   }, [autoPlay, liveStage, awaitingBowler, liveInnings, liveFixtureId, applyMatch]);
@@ -416,6 +430,7 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
               onApplyMatch={applyMatch}
               onFastSim={handleFastSim}
               onFastForwardInnings={handleFastForwardInnings}
+              onSaveLineup={handleSaveLineup}
               autoPlay={autoPlay}
               setAutoPlay={setAutoPlay}
             />

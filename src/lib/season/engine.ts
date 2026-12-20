@@ -15,8 +15,8 @@ import {
 } from "./ratings";
 import { hashSeed, nextRandom } from "./rng";
 import {
+  IMPACT_RULES,
   MAX_BALLS,
-  MAX_OVERS_PER_BOWLER,
   WICKETS_ALL_OUT,
   type Approach,
   type BallChip,
@@ -88,6 +88,9 @@ export interface CreateMatchOptions {
   /** legacy single nomination (used when no toss-dependent plan is supplied) */
   userImpact?: MatchPlayer | null;
   opponentImpact?: MatchPlayer | null;
+  /** five substitutes named with the XI */
+  userSubstitutes?: MatchPlayer[] | null;
+  opponentSubstitutes?: MatchPlayer[] | null;
   /** role-specific nominations resolved once the toss decision is known */
   userImpactPlan?: ImpactPlan | null;
   opponentImpactPlan?: ImpactPlan | null;
@@ -104,15 +107,50 @@ function cleanImpactPlan(
   if (!plan) return null;
   const inXI = (p: MatchPlayer | null | undefined) =>
     !!p && xi.some((x) => x.id === p.id);
-  const slot = (
-    p: MatchPlayer | null | undefined,
-    scenario: ImpactScenario
-  ): MatchPlayer | null =>
-    p && !inXI(p) && impactRoleFitsScenario(p.role, scenario) ? { ...p } : null;
-  const chase = slot(plan.chase, "chase");
-  const defend = slot(plan.defend, "defend");
+  const slot = (p: MatchPlayer | null | undefined): MatchPlayer | null =>
+    p && !inXI(p) ? { ...p } : null;
+  const chase = slot(plan.chase);
+  const defend = slot(plan.defend);
   if (!chase && !defend) return null;
   return { chase, defend };
+}
+
+function cleanSubstitutes(
+  list: MatchPlayer[] | null | undefined,
+  xi: MatchPlayer[],
+  extras: Array<MatchPlayer | null | undefined> = []
+): MatchPlayer[] {
+  const inXI = new Set(xi.map((p) => p.id));
+  const out: MatchPlayer[] = [];
+  const take = (p: MatchPlayer | null | undefined) => {
+    if (!p || inXI.has(p.id) || out.some((s) => s.id === p.id)) return;
+    if (out.length >= IMPACT_RULES.maxSubstitutes) return;
+    out.push({ ...p });
+  };
+  for (const p of list ?? []) take(p);
+  for (const p of extras) take(p);
+  return out;
+}
+
+function defaultImpactFromSubs(
+  subs: MatchPlayer[],
+  scenario: ImpactScenario | null,
+  preferredId?: string | null
+): MatchPlayer | null {
+  const preferred = preferredId
+    ? subs.find((p) => p.id === preferredId)
+    : undefined;
+  if (preferred) return { ...preferred };
+  if (scenario) {
+    const fitting = subs
+      .filter((p) => impactRoleFitsScenario(p.role, scenario))
+      .sort(
+        (a, b) =>
+          b.rating - a.rating || a.name.localeCompare(b.name)
+      );
+    if (fitting[0]) return { ...fitting[0] };
+  }
+  return subs[0] ? { ...subs[0] } : null;
 }
 
 export function createMatch(opts: CreateMatchOptions): MatchState {
@@ -132,12 +170,34 @@ export function createMatch(opts: CreateMatchOptions): MatchState {
       : null;
   const userImpactPlan = cleanImpactPlan(opts.userImpactPlan, userXI);
   const opponentImpactPlan = cleanImpactPlan(opts.opponentImpactPlan, opponentXI);
-  const impact = userImpactPlan
-    ? clonePlayer(userImpactPlan.chase ?? userImpactPlan.defend)
-    : legacyUserImpact;
-  const opponentImpact = opponentImpactPlan
-    ? clonePlayer(opponentImpactPlan.chase ?? opponentImpactPlan.defend)
-    : legacyOpponentImpact;
+  const userSubstitutes = cleanSubstitutes(opts.userSubstitutes, userXI, [
+    legacyUserImpact,
+    userImpactPlan?.chase,
+    userImpactPlan?.defend,
+  ]);
+  const opponentSubstitutes = cleanSubstitutes(
+    opts.opponentSubstitutes,
+    opponentXI,
+    [
+      legacyOpponentImpact,
+      opponentImpactPlan?.chase,
+      opponentImpactPlan?.defend,
+    ]
+  );
+  const impact =
+    defaultImpactFromSubs(userSubstitutes, null, legacyUserImpact?.id) ??
+    (userImpactPlan
+      ? clonePlayer(userImpactPlan.chase ?? userImpactPlan.defend)
+      : legacyUserImpact);
+  const opponentImpact =
+    defaultImpactFromSubs(
+      opponentSubstitutes,
+      null,
+      legacyOpponentImpact?.id
+    ) ??
+    (opponentImpactPlan
+      ? clonePlayer(opponentImpactPlan.chase ?? opponentImpactPlan.defend)
+      : legacyOpponentImpact);
   return {
     fixtureId: opts.fixtureId,
     label: opts.label,
@@ -163,6 +223,11 @@ export function createMatch(opts: CreateMatchOptions): MatchState {
     impactUsed: false,
     opponentImpactPlayer: opponentImpact,
     opponentImpactUsed: false,
+    userSubstitutes,
+    opponentSubstitutes,
+    userReplacedIds: [],
+    opponentReplacedIds: [],
+    pendingImpact: null,
     userImpactPlan,
     opponentImpactPlan,
     commentary: [],
@@ -206,14 +271,31 @@ export function impactScenarioForUser(match: MatchState): ImpactScenario | null 
 
 /** Once the toss decision is known, pick the matching nomination for each side. */
 function resolveImpactForToss(m: MatchState): void {
-  if (m.userImpactPlan) {
-    const scenario = impactScenarioForTeam(m, m.userTeam);
-    if (scenario) m.impactPlayer = clonePlayer(m.userImpactPlan[scenario]);
+  const userScenario = impactScenarioForTeam(m, m.userTeam);
+  if (m.userSubstitutes?.length) {
+    m.impactPlayer = defaultImpactFromSubs(
+      m.userSubstitutes,
+      userScenario,
+      m.userImpactPlan && userScenario
+        ? m.userImpactPlan[userScenario]?.id
+        : m.impactPlayer?.id
+    );
+  } else if (m.userImpactPlan) {
+    if (userScenario) m.impactPlayer = clonePlayer(m.userImpactPlan[userScenario]);
   }
-  if (m.opponentImpactPlan && userParticipates(m)) {
-    const scenario = impactScenarioForTeam(m, opponentOfUser(m));
-    if (scenario) {
-      m.opponentImpactPlayer = clonePlayer(m.opponentImpactPlan[scenario]);
+  if (!userParticipates(m)) return;
+  const oppScenario = impactScenarioForTeam(m, opponentOfUser(m));
+  if (m.opponentSubstitutes?.length) {
+    m.opponentImpactPlayer = defaultImpactFromSubs(
+      m.opponentSubstitutes,
+      oppScenario,
+      m.opponentImpactPlan && oppScenario
+        ? m.opponentImpactPlan[oppScenario]?.id
+        : m.opponentImpactPlayer?.id
+    );
+  } else if (m.opponentImpactPlan) {
+    if (oppScenario) {
+      m.opponentImpactPlayer = clonePlayer(m.opponentImpactPlan[oppScenario]);
     }
   }
 }
@@ -240,6 +322,23 @@ export function bowlNextBall(match: MatchState): MatchState {
   }
   deliverBall(m, inn);
   return m;
+}
+
+/**
+ * Auto-play tick: honour a queued Impact swap, otherwise bring the unused
+ * Impact Player in at a legal window, then bowl the next ball.
+ */
+export function bowlNextBallAuto(match: MatchState): MatchState {
+  const m = clone(match);
+  if (m.stage !== "live") return m;
+  // A queued swap must survive mid-over ticks. applyPendingImpactDraft
+  // clears pending when the window is closed, so only apply it when open.
+  if (m.pendingImpact) {
+    if (impactWindow(m)) applyPendingImpactDraft(m);
+  } else if (canActivateImpact(m)) {
+    activateImpactDraft(m);
+  }
+  return bowlNextBall(m);
 }
 
 /** Exported — call the coin toss. If the user wins, stage stays "toss"
@@ -304,7 +403,13 @@ export function startMatch(match: MatchState): MatchState {
 
 function startMatchDraft(m: MatchState): void {
   if (m.stage !== "ready" || !m.toss.decision || !m.toss.winner) return;
+  const keptUserImpact =
+    m.impactPlayer &&
+    (m.userSubstitutes ?? []).some((p) => p.id === m.impactPlayer!.id)
+      ? { ...m.impactPlayer }
+      : null;
   resolveImpactForToss(m);
+  if (keptUserImpact) m.impactPlayer = keptUserImpact;
   const battingFirst =
     m.toss.decision === "bat"
       ? m.toss.winner
@@ -467,10 +572,11 @@ export function eligibleBowlers(match: MatchState): MatchPlayer[] {
   if (!inn || inn.closed) return [];
   const xi = teamXI(match, inn.bowlingTeam);
   const eligible = xi.filter((p) => {
+    if (p.role === "WK") return false;
     if (p.id === inn.lastOverBowlerId) return false;
     const card = inn.bowlers.find((b) => b.playerId === p.id);
     const balls = card?.balls ?? 0;
-    return balls < MAX_OVERS_PER_BOWLER * 6;
+    return balls < IMPACT_RULES.maxOversPerBowler * 6;
   });
   return [...eligible].sort(
     (a, b) =>
@@ -527,7 +633,7 @@ function chooseAiBowler(m: MatchState, inn: InningsState): string | null {
 
   const xiBowlers = xi.filter((p) => isBowlerRole(p.role));
   const hasQuota = (p: MatchPlayer) =>
-    ballsOf(p) < MAX_OVERS_PER_BOWLER * 6;
+    ballsOf(p) < IMPACT_RULES.maxOversPerBowler * 6;
 
   let basePool = eligibleBowlers(m).filter((p) => isBowlerRole(p.role));
   if (basePool.length === 0) {
@@ -700,45 +806,129 @@ export function setAutoBowler(match: MatchState, auto: boolean): MatchState {
 /* impact player                                                       */
 /* ------------------------------------------------------------------ */
 
-/**
- * Playing XI members who can be swapped out for the nominated Impact Player.
- * Live batting: only players yet to bat. Live bowling: anyone except the
- * current bowler. Innings break: the full XI.
- */
-export function impactSwapCandidates(match: MatchState): MatchPlayer[] {
-  if (!match.impactPlayer || match.impactUsed) return [];
-  if (!userParticipates(match)) return [];
-  const scenario = impactScenarioForTeam(match, match.userTeam);
-  if (!scenario) return [];
-  if (!impactRoleFitsScenario(match.impactPlayer.role, scenario)) return [];
-  const xi = teamXI(match, match.userTeam);
-  const impact = match.impactPlayer;
-  const xiOverseas = xi.filter((p) => p.overseas).length;
-  const legal = (p: MatchPlayer) => {
-    if (p.id === impact.id) return false;
-    if (!replacementRoleFitsScenario(p.role, scenario)) return false;
-    if (!impact.overseas) return true;
-    const nextOverseas = xiOverseas - (p.overseas ? 1 : 0) + 1;
-    return nextOverseas <= 4;
-  };
+export type ImpactWindow = "inningsStart" | "overEnd" | "wicket" | "break";
 
-  if (match.stage === "break") {
-    return xi.filter(legal);
-  }
-  if (match.stage !== "live") return [];
+function scheduledOvers(): number {
+  return MAX_BALLS / 6;
+}
+
+function impactCutoffOver(): number {
+  return Math.min(
+    IMPACT_RULES.impactCutoffOver,
+    Math.max(0, scheduledOvers() - 6)
+  );
+}
+
+export function impactFeatureEnabled(): boolean {
+  return scheduledOvers() >= IMPACT_RULES.minOversForImpact;
+}
+
+function currentImpactOver(inn: InningsState): number {
+  if (inn.balls <= 0) return 0;
+  if (inn.balls % 6 === 0) return inn.balls / 6;
+  return Math.floor(inn.balls / 6) + 1;
+}
+
+export function impactWindow(match: MatchState): ImpactWindow | null {
+  if (!impactFeatureEnabled()) return null;
+  if (match.stage === "complete") return null;
+  if (match.stage === "break") return "break";
+  if (match.stage === "ready") return "inningsStart";
+  if (match.stage !== "live") return null;
   const inn = currentInningsOf(match);
-  if (!inn || inn.closed) return [];
+  if (!inn || inn.closed) return null;
+  if (currentImpactOver(inn) > impactCutoffOver()) return null;
+  if (inn.balls === 0) return "inningsStart";
+  if (inn.balls % 6 === 0) return "overEnd";
+  const last = inn.recentBalls[inn.recentBalls.length - 1];
+  if (last?.kind === "wicket") return "wicket";
+  return null;
+}
 
-  if (inn.battingTeam === match.userTeam) {
-    const yetToBat = new Set(
-      inn.batters.filter((b) => !b.batted).map((b) => b.playerId)
-    );
-    return xi.filter((p) => yetToBat.has(p.id) && legal(p));
+function userSubstitutePool(match: MatchState): MatchPlayer[] {
+  if (match.userSubstitutes?.length) return match.userSubstitutes;
+  return match.impactPlayer ? [match.impactPlayer] : [];
+}
+
+export function impactIncomingCandidates(match: MatchState): MatchPlayer[] {
+  if (match.impactUsed || !userParticipates(match)) return [];
+  const xi = teamXI(match, match.userTeam);
+  return userSubstitutePool(match).filter(
+    (p) =>
+      !xi.some((x) => x.id === p.id) &&
+      !(match.userReplacedIds ?? []).includes(p.id)
+  );
+}
+
+function creaseIds(inn: InningsState): Set<string> {
+  const ids = new Set<string>();
+  const striker = inn.batters[inn.strikerIdx];
+  const nonStriker = inn.batters[inn.nonStrikerIdx];
+  if (striker && !striker.out) ids.add(striker.playerId);
+  if (nonStriker && !nonStriker.out) ids.add(nonStriker.playerId);
+  return ids;
+}
+
+function outgoingLegal(
+  match: MatchState,
+  outgoing: MatchPlayer,
+  incoming: MatchPlayer,
+  teamId: TeamId,
+  ignoreWindow = false
+): boolean {
+  const xi = teamXI(match, teamId);
+  const nextOverseas =
+    xi.filter((p) => p.overseas).length -
+    (outgoing.overseas ? 1 : 0) +
+    (incoming.overseas ? 1 : 0);
+  if (nextOverseas > IMPACT_RULES.maxOverseasOnField) return false;
+  if (match.stage === "break" || match.stage === "ready") return true;
+  const inn = currentInningsOf(match);
+  if (!inn || inn.closed) return false;
+  const window = impactWindow(match);
+  if (!window && !ignoreWindow) return false;
+  if (inn.battingTeam === teamId) {
+    if (creaseIds(inn).has(outgoing.id)) return false;
+    return true;
   }
-  if (inn.bowlingTeam === match.userTeam) {
-    return xi.filter((p) => p.id !== inn.currentBowlerId && legal(p));
+  if (inn.bowlingTeam === teamId) {
+    const midOver = inn.balls % 6 !== 0;
+    if (midOver && outgoing.id === inn.currentBowlerId) return false;
+    return true;
   }
-  return [];
+  return false;
+}
+
+/**
+ * Playing XI members who can be swapped out for an Impact Player.
+ * Any XI player may leave, subject to the crease, current-bowler, overseas
+ * and substitution-window rules.
+ */
+export function impactSwapCandidates(
+  match: MatchState,
+  incomingId?: string,
+  opts?: { ignoreWindow?: boolean }
+): MatchPlayer[] {
+  if (match.impactUsed) return [];
+  if (!userParticipates(match)) return [];
+  if (
+    !opts?.ignoreWindow &&
+    !impactWindow(match) &&
+    match.stage !== "break"
+  ) {
+    return [];
+  }
+  const incoming =
+    (incomingId
+      ? impactIncomingCandidates(match).find((p) => p.id === incomingId)
+      : null) ??
+    match.impactPlayer ??
+    impactIncomingCandidates(match)[0];
+  if (!incoming) return [];
+  const xi = teamXI(match, match.userTeam);
+  return xi.filter((p) =>
+    outgoingLegal(match, p, incoming, match.userTeam, opts?.ignoreWindow)
+  );
 }
 
 function lowestRated(players: MatchPlayer[]): MatchPlayer | null {
@@ -747,86 +937,187 @@ function lowestRated(players: MatchPlayer[]): MatchPlayer | null {
 }
 
 /** Default XI player to swap out when the user does not pick one. */
-export function defaultImpactReplaceId(match: MatchState): string | null {
-  const candidates = impactSwapCandidates(match);
+export function defaultImpactReplaceId(
+  match: MatchState,
+  incomingId?: string
+): string | null {
+  const candidates = impactSwapCandidates(match, incomingId);
   if (candidates.length === 0) return null;
   const scenario = impactScenarioForTeam(match, match.userTeam);
   if (!scenario) return lowestRated(candidates)?.id ?? null;
-  // Prefer a specialist outgoing player (a bowler when chasing, a batter when
-  // defending) before falling back to an all-rounder.
   const bestPreference = Math.max(
     ...candidates.map((p) => replacementRolePreference(p.role, scenario))
   );
   const preferred = candidates.filter(
     (p) => replacementRolePreference(p.role, scenario) === bestPreference
   );
-  return lowestRated(preferred.length ? preferred : candidates)?.id ?? null;
+  const pool = preferred.length ? preferred : candidates;
+  const yetToBat =
+    match.stage === "live"
+      ? pool.filter((p) => {
+          const inn = currentInningsOf(match);
+          if (!inn || inn.battingTeam !== match.userTeam) return true;
+          const card = inn.batters.find((b) => b.playerId === p.id);
+          return !card || !card.batted;
+        })
+      : pool;
+  return lowestRated(yetToBat.length ? yetToBat : pool)?.id ?? null;
 }
 
 export function canActivateImpact(match: MatchState): boolean {
-  if (!match.impactPlayer || match.impactUsed) return false;
+  if (match.impactUsed) return false;
   if (!userParticipates(match)) return false;
-  if (match.stage !== "live" && match.stage !== "break") return false;
-  return impactSwapCandidates(match).length > 0;
+  if (!impactWindow(match)) return false;
+  return (
+    impactIncomingCandidates(match).length > 0 &&
+    impactSwapCandidates(match).length > 0
+  );
 }
 
-/** User activates the nominated Impact Player once, swapping out `replacePlayerId`. */
+export function canQueueImpact(match: MatchState): boolean {
+  if (match.impactUsed || !userParticipates(match)) return false;
+  if (!impactFeatureEnabled()) return false;
+  if (match.stage !== "live") return false;
+  if (impactWindow(match)) return false;
+  const inn = currentInningsOf(match);
+  if (!inn || inn.closed) return false;
+  return currentImpactOver(inn) <= impactCutoffOver();
+}
+
+/** User activates a substitute as Impact Player, swapping out `replacePlayerId`. */
 export function activateImpact(
   match: MatchState,
-  replacePlayerId?: string
+  replacePlayerId?: string,
+  incomingId?: string
 ): MatchState {
   const m = clone(match);
-  return activateImpactDraft(m, replacePlayerId);
+  return activateImpactDraft(m, replacePlayerId, incomingId);
+}
+
+/** Apply now if the window is open; otherwise queue until the over ends. */
+export function requestImpact(
+  match: MatchState,
+  replacePlayerId: string,
+  incomingId?: string
+): MatchState {
+  const m = clone(match);
+  const incoming =
+    incomingId ?? m.impactPlayer?.id ?? impactIncomingCandidates(m)[0]?.id;
+  if (!incoming) return m;
+  if (canActivateImpact(m)) {
+    return activateImpactDraft(m, replacePlayerId, incoming);
+  }
+  if (!canQueueImpact(m)) return m;
+  m.pendingImpact = { incomingId: incoming, outgoingId: replacePlayerId };
+  m.eventSeq += 1;
+  return m;
+}
+
+function freshBatterCard(player: MatchPlayer): BatterCard {
+  return {
+    playerId: player.id,
+    name: player.name,
+    role: player.role,
+    rating: player.rating,
+    runs: 0,
+    balls: 0,
+    fours: 0,
+    sixes: 0,
+    batted: false,
+    out: false,
+  };
+}
+
+function applyBattingImpact(
+  inn: InningsState,
+  outgoingId: string,
+  impact: MatchPlayer
+): void {
+  const batIdx = inn.batters.findIndex((b) => b.playerId === outgoingId);
+  if (batIdx >= 0 && !inn.batters[batIdx].batted) {
+    inn.batters[batIdx] = freshBatterCard(impact);
+    return;
+  }
+  const insertAt = Math.min(inn.nextBatterIdx, inn.batters.length);
+  inn.batters.splice(insertAt, 0, freshBatterCard(impact));
+  const eligible = inn.batters.filter((b) => !b.didNotBat);
+  if (eligible.length > 11) {
+    for (let i = inn.batters.length - 1; i >= 0; i--) {
+      const card = inn.batters[i];
+      if (card.playerId === impact.id || card.batted || card.didNotBat) continue;
+      card.didNotBat = true;
+      break;
+    }
+  }
+}
+
+function applyImpactSwapDraft(
+  m: MatchState,
+  teamId: TeamId,
+  incoming: MatchPlayer,
+  outgoingId: string
+): boolean {
+  const xi = teamXI(m, teamId);
+  const xiIdx = xi.findIndex((p) => p.id === outgoingId);
+  if (xiIdx < 0) return false;
+  const outgoing = xi[xiIdx];
+  if (!outgoingLegal(m, outgoing, incoming, teamId)) return false;
+  const inn = currentInningsOf(m);
+  if (inn && !inn.closed && inn.battingTeam === teamId) {
+    applyBattingImpact(inn, outgoingId, incoming);
+  }
+  xi[xiIdx] = { ...incoming };
+  if (teamId === m.userTeam) {
+    m.impactUsed = true;
+    m.impactPlayer = { ...incoming };
+    m.userReplacedIds = [...(m.userReplacedIds ?? []), outgoingId];
+    m.pendingImpact = null;
+  } else {
+    m.opponentImpactUsed = true;
+    m.opponentImpactPlayer = { ...incoming };
+    m.opponentReplacedIds = [...(m.opponentReplacedIds ?? []), outgoingId];
+  }
+  const balls = inn?.balls ?? 0;
+  pushEvent(m, {
+    kind: "impact",
+    over: Math.floor(balls / 6) + (balls % 6 === 0 && balls > 0 ? 0 : 1) || 1,
+    ballLabel: inn ? fmtOvers(balls) : "—",
+    short: "IMPACT",
+    text: `Impact Player: ${incoming.name} (${Math.round(incoming.rating)} OVR) comes into the match for ${teamShort(teamId)}, replacing ${outgoing.name}.`,
+    scoreAfter: inn ? `${inn.runs}/${inn.wickets}` : "—",
+    big: false,
+  });
+  return true;
 }
 
 function activateImpactDraft(
   m: MatchState,
-  replacePlayerId?: string
+  replacePlayerId?: string,
+  incomingId?: string
 ): MatchState {
-  if (!canActivateImpact(m) || !m.impactPlayer) return m;
-  const inn = currentInningsOf(m);
-  const userXI = teamXI(m, m.userTeam);
-  const impact = { ...m.impactPlayer };
-  const candidates = impactSwapCandidates(m);
-  const replaceId = replacePlayerId ?? defaultImpactReplaceId(m);
+  if (!canActivateImpact(m)) return m;
+  const incoming =
+    (incomingId
+      ? impactIncomingCandidates(m).find((p) => p.id === incomingId)
+      : null) ??
+    m.impactPlayer ??
+    impactIncomingCandidates(m)[0];
+  if (!incoming) return m;
+  const candidates = impactSwapCandidates(m, incoming.id);
+  const replaceId = replacePlayerId ?? defaultImpactReplaceId(m, incoming.id);
   if (!replaceId || !candidates.some((p) => p.id === replaceId)) return m;
-
-  const xiIdx = userXI.findIndex((p) => p.id === replaceId);
-  if (xiIdx < 0) return m;
-  const replacedName = userXI[xiIdx].name;
-
-  if (m.stage === "live" && inn && !inn.closed && inn.battingTeam === m.userTeam) {
-    const batIdx = inn.batters.findIndex((b) => b.playerId === replaceId);
-    if (batIdx < 0 || inn.batters[batIdx].batted) return m;
-    inn.batters[batIdx] = {
-      playerId: impact.id,
-      name: impact.name,
-      role: impact.role,
-      rating: impact.rating,
-      runs: 0,
-      balls: 0,
-      fours: 0,
-      sixes: 0,
-      batted: false,
-      out: false,
-    };
-  }
-
-  userXI[xiIdx] = impact;
-  m.impactUsed = true;
-
-  const balls = inn?.balls ?? 0;
-  const scoreAfter = inn ? `${inn.runs}/${inn.wickets}` : "—";
-  pushEvent(m, {
-    kind: "impact",
-    over: Math.floor(balls / 6) + 1,
-    ballLabel: inn ? fmtOvers(balls) : "—",
-    short: "IMPACT",
-    text: `Impact Player: ${impact.name} (${Math.round(impact.rating)} OVR) comes into the match for ${teamShort(m.userTeam)}, replacing ${replacedName}.`,
-    scoreAfter,
-    big: false,
-  });
+  applyImpactSwapDraft(m, m.userTeam, incoming, replaceId);
   return m;
+}
+
+function applyPendingImpactDraft(m: MatchState): void {
+  const pending = m.pendingImpact;
+  if (!pending) return;
+  if (!canActivateImpact(m)) {
+    if (!impactWindow(m)) m.pendingImpact = null;
+    return;
+  }
+  activateImpactDraft(m, pending.outgoingId, pending.incomingId);
 }
 
 /* ------------------------------------------------------------------ */
@@ -844,82 +1135,49 @@ function maybeActivateOpponentImpactDraft(
   m: MatchState,
   inn: InningsState
 ): void {
-  const impact = m.opponentImpactPlayer;
-  if (!impact || m.opponentImpactUsed || !userParticipates(m)) return;
+  if (m.opponentImpactUsed || !userParticipates(m)) return;
+  if (!impactFeatureEnabled()) return;
   const opponent = opponentOfUser(m);
   // Only swap him in when the opponent is about to bat, so a chasing side
   // keeps its full bowling attack for the first innings.
   if (inn.battingTeam !== opponent) return;
   const scenario = impactScenarioForTeam(m, opponent);
-  if (!scenario || !impactRoleFitsScenario(impact.role, scenario)) return;
+  const pool =
+    m.opponentSubstitutes?.length
+      ? m.opponentSubstitutes
+      : m.opponentImpactPlayer
+        ? [m.opponentImpactPlayer]
+        : [];
+  const impact =
+    defaultImpactFromSubs(pool, scenario, m.opponentImpactPlayer?.id) ??
+    m.opponentImpactPlayer;
+  if (!impact) return;
   const xi = teamXI(m, opponent);
   if (xi.some((p) => p.id === impact.id)) return;
-  const xiOverseas = xi.filter((p) => p.overseas).length;
-  const canReplace = (p: MatchPlayer) =>
-    replacementRoleFitsScenario(p.role, scenario) &&
-    (!impact.overseas || p.overseas || xiOverseas < 4);
 
   let idx = -1;
   for (let i = 0; i < inn.batters.length; i++) {
     const b = inn.batters[i];
-    if (b.batted || b.out) continue;
+    if (b.batted || b.out || b.didNotBat) continue;
     const xiPlayer = xi.find((p) => p.id === b.playerId);
-    if (!xiPlayer || !canReplace(xiPlayer)) continue;
+    if (!xiPlayer || !outgoingLegal(m, xiPlayer, impact, opponent)) continue;
     if (idx < 0) {
       idx = i;
       continue;
     }
     const current = inn.batters[idx];
-    const betterRole =
-      replacementRolePreference(b.role, scenario) >
-      replacementRolePreference(current.role, scenario);
-    const sameRolePreference =
-      replacementRolePreference(b.role, scenario) ===
-      replacementRolePreference(current.role, scenario);
-    if (
-      betterRole ||
-      (sameRolePreference && b.rating < current.rating)
-    ) {
+    const pref = scenario
+      ? replacementRolePreference(b.role, scenario)
+      : 0;
+    const currentPref = scenario
+      ? replacementRolePreference(current.role, scenario)
+      : 0;
+    if (pref > currentPref || (pref === currentPref && b.rating < current.rating)) {
       idx = i;
     }
   }
   if (idx < 0) return;
-  const replacedCard = inn.batters[idx];
-  const xiIdx = xi.findIndex((p) => p.id === replacedCard.playerId);
-  if (xiIdx < 0) return;
-  inn.batters[idx] = {
-    playerId: impact.id,
-    name: impact.name,
-    role: impact.role,
-    rating: impact.rating,
-    runs: 0,
-    balls: 0,
-    fours: 0,
-    sixes: 0,
-    batted: false,
-    out: false,
-  };
-  xi[xiIdx] = { ...impact };
-  markOpponentImpactUsedDraft(m, opponent, impact, replacedCard.name, inn);
-}
-
-function markOpponentImpactUsedDraft(
-  m: MatchState,
-  opponent: TeamId,
-  impact: MatchPlayer,
-  replacedName: string,
-  inn: InningsState
-): void {
-  m.opponentImpactUsed = true;
-  pushEvent(m, {
-    kind: "impact",
-    over: Math.floor(inn.balls / 6) + 1,
-    ballLabel: fmtOvers(inn.balls),
-    short: "IMPACT",
-    text: `Impact Player: ${impact.name} (${Math.round(impact.rating)} OVR) comes into the match for ${teamShort(opponent)}, replacing ${replacedName}.`,
-    scoreAfter: `${inn.runs}/${inn.wickets}`,
-    big: false,
-  });
+  applyImpactSwapDraft(m, opponent, impact, inn.batters[idx].playerId);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1340,9 +1598,10 @@ function deliverBall(m: MatchState, inn: InningsState): void {
     inn.partnershipRuns = 0;
     inn.partnershipBalls = 0;
 
+    const incomingIdx = nextAvailableBatterIdx(inn);
     const incoming =
-      inn.wickets < WICKETS_ALL_OUT && inn.nextBatterIdx < inn.batters.length
-        ? inn.batters[inn.nextBatterIdx]
+      inn.wickets < WICKETS_ALL_OUT && incomingIdx >= 0
+        ? inn.batters[incomingIdx]
         : null;
     noteBall(
       "wicket",
@@ -1353,8 +1612,8 @@ function deliverBall(m: MatchState, inn: InningsState): void {
     );
     if (incoming) {
       incoming.batted = true;
-      inn.strikerIdx = inn.nextBatterIdx;
-      inn.nextBatterIdx += 1;
+      inn.strikerIdx = incomingIdx;
+      inn.nextBatterIdx = incomingIdx + 1;
     }
     if (wasLegal) checkInningsEndAfterDelivery(m, inn, true);
     return;
@@ -1538,8 +1797,17 @@ function checkInningsEndAfterDelivery(
     const tmp = inn.strikerIdx;
     inn.strikerIdx = inn.nonStrikerIdx;
     inn.nonStrikerIdx = tmp;
+    applyPendingImpactDraft(m);
     prepareBowlerForOver(m, inn);
   }
+}
+
+function nextAvailableBatterIdx(inn: InningsState): number {
+  for (let i = 0; i < inn.batters.length; i++) {
+    const b = inn.batters[i];
+    if (!b.batted && !b.out && !b.didNotBat) return i;
+  }
+  return -1;
 }
 
 function finishInningsDraft(m: MatchState, reason?: InningsState["closeReason"]): void {
