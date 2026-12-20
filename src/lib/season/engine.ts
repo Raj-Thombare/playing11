@@ -1317,8 +1317,12 @@ function freshBatterCard(player: MatchPlayer): BatterCard {
 }
 
 function lockedBatterIds(m: MatchState, teamId: TeamId): Set<string> {
-  const inn = m.innings.find((entry) => entry.battingTeam === teamId);
-  if (!inn) return new Set();
+  // Only the live innings can freeze batting slots. A finished first innings
+  // must not pin the Impact Player to the outgoing No. 11 place at the break
+  // or in the chase.
+  if (m.stage !== "live") return new Set();
+  const inn = currentInningsOf(m);
+  if (!inn || inn.battingTeam !== teamId) return new Set();
   return new Set(
     inn.batters.filter((card) => card.batted).map((card) => card.playerId)
   );

@@ -597,6 +597,9 @@ export type BattingBand = "opener" | "middle" | "lowerMiddle" | "lower";
 /**
  * Batting band from the franchise plan: designated openers, then the curated
  * order (3–5 middle, 6–7 lower middle, 8+ lower), with a role fallback.
+ * Backup batters are listed after the bowling tail in the squad plan; they
+ * still take a batting band from their role so an Impact batter is not left
+ * at No. 11.
  */
 export function battingBandFor(
   teamId: TeamId,
@@ -605,11 +608,10 @@ export function battingBandFor(
   const plan = TEAM_PLANS[teamId];
   if (plan?.openers.includes(player.name)) return "opener";
   const idx = plan?.order.indexOf(player.name) ?? -1;
-  if (idx >= 0) {
+  if (idx >= 0 && idx <= 6) {
     if (idx <= 1) return "opener";
     if (idx <= 4) return "middle";
-    if (idx <= 6) return "lowerMiddle";
-    return "lower";
+    return "lowerMiddle";
   }
   if (player.role === "BAT" || player.role === "WK") return "middle";
   if (player.role === "AR") return "lowerMiddle";

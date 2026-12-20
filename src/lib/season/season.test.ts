@@ -1282,6 +1282,149 @@ test("engine: chasing Impact batter does not inherit No. 11 after a bowler is sw
   assert.notEqual(chase.innings[1].batters[10]?.playerId, chaseBatter.id);
 });
 
+test("engine: Impact batter replacing No. 11 does not stay at No. 11 after batting first", () => {
+  const userXI = pickCpuXI("MI");
+  const tailBowler = userXI[userXI.length - 1];
+  const impactBatter =
+    activeSquad("MI")
+      .filter((p) => !userXI.some((x) => x.id === p.id))
+      .map(toMatchPlayer)
+      .find((p) => p.role === "BAT" || p.role === "WK") ?? null;
+  assert.ok(impactBatter);
+  assert.ok(tailBowler.role === "PACE" || tailBowler.role === "SPIN");
+
+  let match: MatchState | null = null;
+  for (let seed = 1; seed < 100 && !match; seed++) {
+    const base = createMatch({
+      fixtureId: "impact-bat-first-slot",
+      label: "Impact bat-first slot test",
+      homeTeam: "MI",
+      awayTeam: "CSK",
+      venue: "Wankhede Stadium",
+      userTeam: "MI",
+      homeXI: userXI,
+      awayXI: pickCpuXI("CSK"),
+      seed: hashSeed(seed, "impact-bat-first-slot"),
+      userImpact: impactBatter!,
+      userSubstitutes: [impactBatter!],
+    });
+    const tossed = callToss(base, "heads");
+    if (!tossed.toss.userWon) continue;
+    match = chooseTossDecision(tossed, "bat");
+  }
+  assert.ok(match);
+  const atBreak = fastForwardInnings(startMatch(match!));
+  assert.equal(atBreak.stage, "break");
+  const swapped = activateImpact(atBreak, tailBowler.id, impactBatter!.id);
+  const slot = swapped.homeXI.findIndex((p) => p.id === impactBatter!.id);
+  assert.ok(slot >= 0);
+  assert.notEqual(slot, 10, "Impact batter should not inherit the No. 11 bowling slot");
+  assert.ok(
+    slot <= 7,
+    `Impact batter batted at ${slot + 1}, expected a batting slot`
+  );
+});
+
+test("lineup: backup batters listed after the tail keep a batting band", () => {
+  const kushagra = activeSquad("GT").find((p) => p.name === "Kumar Kushagra");
+  const phillips = activeSquad("GT").find((p) => p.name === "Glenn Phillips");
+  assert.ok(kushagra && phillips);
+  assert.equal(kushagra!.role, "WK");
+  assert.equal(phillips!.role, "BAT");
+  assert.equal(battingBandFor("GT", kushagra!), "middle");
+  assert.equal(battingBandFor("GT", phillips!), "middle");
+});
+
+test("engine: GT chase Impact batter listed after the tail does not bat at No. 11", () => {
+  const opponent = "GT" as const;
+  const opponentXI = pickCpuXI(opponent);
+  const opponentPlan = impactPlanFor(opponent, opponentXI);
+  assert.ok(opponentPlan.chase);
+  const chaseBatter = opponentPlan.chase!;
+  assert.equal(chaseBatter.name, "Kumar Kushagra");
+  assert.equal(battingBandFor(opponent, chaseBatter), "middle");
+
+  let match: MatchState | null = null;
+  for (let seed = 1; seed < 100 && !match; seed++) {
+    const trial = createMatch({
+      fixtureId: "gt-impact-chase-slot",
+      label: "GT Impact chase slot test",
+      homeTeam: opponent,
+      awayTeam: "MI",
+      venue: "Narendra Modi Stadium",
+      userTeam: "MI",
+      homeXI: opponentXI,
+      awayXI: pickCpuXI("MI"),
+      seed: hashSeed(seed, "gt-impact-chase-slot"),
+      opponentImpactPlan: opponentPlan,
+    });
+    const tossed = callToss(trial, "heads");
+    if (!tossed.toss.userWon) continue;
+    match = chooseTossDecision(tossed, "bat");
+  }
+  assert.ok(match);
+  const chase = startSecondInnings(fastForwardInnings(startMatch(match!)));
+  assert.equal(chase.opponentImpactUsed, true);
+  assert.equal(chase.opponentImpactPlayer?.id, chaseBatter.id);
+  const impactSlot = chase.homeXI.findIndex((p) => p.id === chaseBatter.id);
+  assert.ok(impactSlot >= 2, "Impact batter should not open unless needed");
+  assert.ok(
+    impactSlot <= 7,
+    `GT Impact batter batted at ${impactSlot + 1}, expected a batting slot`
+  );
+  assert.notEqual(
+    chase.innings[1].batters[10]?.playerId,
+    chaseBatter.id,
+    "GT Impact batter should not stay at No. 11"
+  );
+  assert.equal(chase.innings[1].batters[impactSlot]?.playerId, chaseBatter.id);
+});
+
+test("engine: user chase Impact batter listed after the tail takes a batting slot", () => {
+  const userXI = pickCpuXI("GT");
+  const kushagra = toMatchPlayer(
+    activeSquad("GT").find((p) => p.name === "Kumar Kushagra")!
+  );
+  const tailBowler = [...userXI]
+    .reverse()
+    .find((p) => p.role === "PACE" || p.role === "SPIN");
+  assert.ok(tailBowler);
+  assert.ok(!userXI.some((p) => p.id === kushagra.id));
+
+  let match: MatchState | null = null;
+  for (let seed = 1; seed < 100 && !match; seed++) {
+    const base = createMatch({
+      fixtureId: "gt-user-impact-chase-slot",
+      label: "GT user Impact chase slot test",
+      homeTeam: "GT",
+      awayTeam: "MI",
+      venue: "Narendra Modi Stadium",
+      userTeam: "GT",
+      homeXI: userXI,
+      awayXI: pickCpuXI("MI"),
+      seed: hashSeed(seed, "gt-user-impact-chase-slot"),
+      userImpact: kushagra,
+      userSubstitutes: [kushagra],
+    });
+    const tossed = callToss(base, "heads");
+    if (!tossed.toss.userWon) continue;
+    match = chooseTossDecision(tossed, "bowl");
+  }
+  assert.ok(match);
+  const atBreak = fastForwardInnings(startMatch(match!));
+  const swapped = activateImpact(atBreak, tailBowler!.id, kushagra.id);
+  const slot = swapped.homeXI.findIndex((p) => p.id === kushagra.id);
+  assert.ok(slot >= 2);
+  assert.ok(
+    slot <= 7,
+    `Kushagra batted at ${slot + 1}, expected a batting slot`
+  );
+  assert.notEqual(slot, 10);
+  const chase = startSecondInnings(swapped);
+  assert.equal(chase.innings[1].batters[slot]?.playerId, kushagra.id);
+  assert.notEqual(chase.innings[1].batters[10]?.playerId, kushagra.id);
+});
+
 test("engine: Impact opener bats at 3 when two openers are already in", () => {
   const userXI = pickCpuXI("MI");
   const rickelton = toMatchPlayer(
