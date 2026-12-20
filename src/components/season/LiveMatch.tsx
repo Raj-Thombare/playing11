@@ -8,7 +8,6 @@ import {
   selectBowler,
   setApproach,
   setAutoBowler,
-  setBowlingPlan,
   setField,
 } from "@/lib/season/engine";
 import {
@@ -28,11 +27,7 @@ import {
   type MatchState,
   type SeasonState,
 } from "@/lib/season/types";
-import {
-  BowlingPlanPicker,
-  MomentumBar,
-  PitchReportCard,
-} from "./Captaincy";
+import { MomentumBar, PitchReportCard } from "./Captaincy";
 import { ImpactPanel, OpponentImpactPanel } from "./ImpactPanel";
 import { FullScorecard } from "./Scorecard";
 import {
@@ -680,10 +675,6 @@ export function LiveMatch({
                   ariaLabel='Field setting'
                 />
                 <p className='sn-hint'>{activeField.hint}</p>
-                <BowlingPlanPicker
-                  value={match.bowlingPlan ?? "stock"}
-                  onChange={(plan) => onApplyMatch(setBowlingPlan(match, plan))}
-                />
                 <div className='sn-control-toggle'>
                   <div>
                     <b>

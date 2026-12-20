@@ -6,7 +6,6 @@ import {
   callToss,
   chooseTossDecision,
   setApproach,
-  setBowlingPlan,
   setField,
   startMatch,
   startSecondInnings,
@@ -18,7 +17,7 @@ import type {
   SeasonState,
   UserLineup,
 } from "@/lib/season/types";
-import { BowlingPlanPicker, PitchReportCard } from "./Captaincy";
+import { PitchReportCard } from "./Captaincy";
 import { ImpactPanel, OpponentImpactPanel } from "./ImpactPanel";
 import { LiveMatch } from "./LiveMatch";
 import { FullScorecard } from "./Scorecard";
@@ -471,10 +470,6 @@ function BreakStage({
                   ]}
                   onChange={(f) => onApplyMatch(setField(match, f))}
                   ariaLabel='Second innings field'
-                />
-                <BowlingPlanPicker
-                  value={match.bowlingPlan ?? "stock"}
-                  onChange={(plan) => onApplyMatch(setBowlingPlan(match, plan))}
                 />
               </>
             ) : (

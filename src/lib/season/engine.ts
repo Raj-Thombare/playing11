@@ -530,9 +530,6 @@ function startSecondInningsDraft(m: MatchState): void {
   if (m.stage !== "break") return;
   const first = m.innings[0];
   if (!first) return;
-  // Unused Impact Player comes in at the innings break so the second-innings
-  // XI / batting order already includes him.
-  if (canActivateImpact(m)) activateImpactDraft(m);
   startInningsDraft(m, first.bowlingTeam);
 }
 
@@ -1050,9 +1047,11 @@ function currentImpactOver(inn: InningsState): number {
 export function impactWindow(match: MatchState): ImpactWindow | null {
   if (!impactFeatureEnabled()) return null;
   if (match.stage === "complete") return null;
+  // First innings keeps the extra batter or extra bowler named in the XI.
+  // Impact is a second-innings substitution, including the innings break.
   if (match.stage === "break") return "break";
-  if (match.stage === "ready") return "inningsStart";
   if (match.stage !== "live") return null;
+  if (match.currentInnings !== 1) return null;
   const inn = currentInningsOf(match);
   if (!inn || inn.closed) return null;
   if (currentImpactOver(inn) > impactCutoffOver()) return null;
@@ -1266,6 +1265,7 @@ export function canQueueImpact(match: MatchState): boolean {
   if (match.impactUsed || !userParticipates(match)) return false;
   if (!impactFeatureEnabled()) return false;
   if (match.stage !== "live") return false;
+  if (match.currentInnings !== 1) return false;
   if (impactWindow(match)) return false;
   const inn = currentInningsOf(match);
   if (!inn || inn.closed) return false;
@@ -1517,10 +1517,10 @@ function applyPendingImpactDraft(m: MatchState): void {
 
 /**
  * The CPU opponent nominates role-specific Impact Players for both toss
- * outcomes. He is brought in at the start of the opponent's own batting
- * innings:
- *  - batting first (defend): a bowler replaces a lower-order batter;
- *  - batting second (chase): a batter replaces a bowler.
+ * outcomes. He is brought in at the start of the second innings:
+ *  - batting first (defend): a bowler replaces a batter for the defence;
+ *  - bowling first (chase): a batter replaces a bowler for the chase.
+ * The first innings XI stays as named, with the extra batter or bowler.
  */
 function maybeActivateOpponentImpactDraft(
   m: MatchState,
@@ -1528,10 +1528,8 @@ function maybeActivateOpponentImpactDraft(
 ): void {
   if (m.opponentImpactUsed || !userParticipates(m)) return;
   if (!impactFeatureEnabled()) return;
+  if (m.currentInnings !== 1) return;
   const opponent = opponentOfUser(m);
-  // Only swap him in when the opponent is about to bat, so a chasing side
-  // keeps its full bowling attack for the first innings.
-  if (inn.battingTeam !== opponent) return;
   const scenario = impactScenarioForTeam(m, opponent);
   const pool =
     m.opponentSubstitutes?.length
@@ -1546,29 +1544,33 @@ function maybeActivateOpponentImpactDraft(
   const xi = teamXI(m, opponent);
   if (xi.some((p) => p.id === impact.id)) return;
 
-  let idx = -1;
-  for (let i = 0; i < inn.batters.length; i++) {
-    const b = inn.batters[i];
-    if (b.batted || b.out || b.didNotBat) continue;
-    const xiPlayer = xi.find((p) => p.id === b.playerId);
-    if (!xiPlayer || !outgoingLegal(m, xiPlayer, impact, opponent)) continue;
-    if (idx < 0) {
-      idx = i;
+  const batting = inn.battingTeam === opponent;
+  const crease = batting ? creaseIds(inn) : new Set<string>();
+  let outgoing: MatchPlayer | null = null;
+  for (const player of xi) {
+    if (!outgoingLegal(m, player, impact, opponent)) continue;
+    if (batting) {
+      if (crease.has(player.id)) continue;
+      const card = inn.batters.find((b) => b.playerId === player.id);
+      if (card?.batted || card?.out || card?.didNotBat) continue;
+    }
+    if (!outgoing) {
+      outgoing = player;
       continue;
     }
-    const current = inn.batters[idx];
-    const pref = scenario
-      ? replacementRolePreference(b.role, scenario)
-      : 0;
+    const pref = scenario ? replacementRolePreference(player.role, scenario) : 0;
     const currentPref = scenario
-      ? replacementRolePreference(current.role, scenario)
+      ? replacementRolePreference(outgoing.role, scenario)
       : 0;
-    if (pref > currentPref || (pref === currentPref && b.rating < current.rating)) {
-      idx = i;
+    if (
+      pref > currentPref ||
+      (pref === currentPref && player.rating < outgoing.rating)
+    ) {
+      outgoing = player;
     }
   }
-  if (idx < 0) return;
-  applyImpactSwapDraft(m, opponent, impact, inn.batters[idx].playerId);
+  if (!outgoing) return;
+  applyImpactSwapDraft(m, opponent, impact, outgoing.id);
 }
 
 /* ------------------------------------------------------------------ */
@@ -2550,6 +2552,7 @@ export function fastForwardInnings(match: MatchState): MatchState {
       break;
     }
     if (m.pendingImpact && impactWindow(m)) applyPendingImpactDraft(m);
+    if (m.currentInnings === 1 && canActivateImpact(m)) activateImpactDraft(m);
     if (userParticipates(m)) {
       if (inn.battingTeam === m.userTeam) m.approach = aiBattingApproach(m, inn);
       if (inn.bowlingTeam === m.userTeam) {

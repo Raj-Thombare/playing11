@@ -689,12 +689,14 @@ export function SquadView({
               </Chip>
             </div>
             <p className='sn-hint'>
-              Name five substitutes with the Playing XI. During the match you
-              can bring on one of them as the Impact Player. He can bat and
-              bowl a full quota, and the player who goes off cannot return.
-              The swap is allowed at the start of an innings, the end of an
-              over, or the fall of a wicket, and must happen by the end of the
-              14th over. Only 4 overseas players can be on the field, so an
+              Name five substitutes with the Playing XI. The first innings
+              uses that XI, with the extra batter or bowler for the toss.
+              In the second innings you can bring on one substitute as the
+              Impact Player. He can bat and bowl a full quota, and the player
+              who goes off cannot return. The swap is allowed at the innings
+              break, the start of the second innings, the end of an over, or
+              the fall of a wicket, and must happen by the end of the 14th
+              over. Only 4 overseas players can be on the field, so an
               overseas Impact Player can come on only if that still leaves 4
               or fewer. Click a bench player to name him as a substitute, then
               click again to make him the default Impact Player. Use{" "}

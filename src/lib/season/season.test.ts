@@ -470,6 +470,20 @@ function impactPlanFor(teamId: TeamId, xi: MatchPlayer[]) {
   );
 }
 
+function toSecondInningsBreak(match: MatchState): MatchState {
+  let next = match;
+  if (next.stage === "ready") next = startMatch(next);
+  if (next.stage === "live" && next.currentInnings === 0) {
+    next = fastForwardInnings(next);
+  }
+  return next;
+}
+
+function startSecondInningsLive(match: MatchState): MatchState {
+  const atBreak = toSecondInningsBreak(match);
+  return atBreak.stage === "break" ? startSecondInnings(atBreak) : atBreak;
+}
+
 function substitutesFor(teamId: TeamId, xi: MatchPlayer[]): MatchPlayer[] {
   const xiIds = new Set(xi.map((p) => p.id));
   return activeSquad(teamId)
@@ -748,8 +762,11 @@ test("engine: impact player activates once and changes the XI for the user", () 
   match = chooseTossDecision(match!, "bat");
   match = startMatch(match);
   assert.equal(match.stage, "live");
+  assert.equal(canActivateImpact(match), false);
+  assert.equal(match.impactUsed, false);
+  match = toSecondInningsBreak(match);
+  assert.equal(match.stage, "break");
   assert.equal(canActivateImpact(match), true);
-  const before = clone(match.innings[0].batters);
   const swapPool = impactSwapCandidates(match);
   assert.ok(swapPool.length > 0);
   const defaultOutId = defaultImpactReplaceId(match);
@@ -762,31 +779,14 @@ test("engine: impact player activates once and changes the XI for the user", () 
   const pickedSwap = impactSwapForTeam(picked, "MI");
   assert.equal(pickedSwap?.incoming.id, impactBat!.id);
   assert.equal(pickedSwap?.outgoing?.id, chosen.id);
-  assert.equal(picked.innings[0].batters.length, 11);
-  const pickedIdx = picked.innings[0].batters.findIndex(
-    (b) => b.playerId === impactBat!.id
-  );
-  assert.ok(pickedIdx >= 2);
-  assert.equal(picked.innings[0].batters[pickedIdx].batted, false);
-  assert.ok(!picked.innings[0].batters.some((b) => b.playerId === chosen.id));
   assert.ok(!picked.homeXI.some((p) => p.id === chosen.id));
   assert.ok(picked.homeXI.some((p) => p.id === impactBat!.id));
 
   const activated = activateImpact(match);
   assert.equal(activated.impactUsed, true);
-  assert.equal(activated.innings[0].batters.length, 11);
-  const impactIdx = activated.innings[0].batters.findIndex(
-    (b) => b.playerId === impactBat!.id
-  );
+  const impactIdx = activated.homeXI.findIndex((p) => p.id === impactBat!.id);
   assert.ok(impactIdx >= 2);
-  assert.equal(activated.innings[0].batters[impactIdx].batted, false);
-  // Default swap drops the preferred outgoing player; everyone else keeps order.
-  assert.deepEqual(
-    activated.innings[0].batters
-      .filter((b) => b.playerId !== impactBat!.id)
-      .map((b) => b.playerId),
-    before.filter((b) => b.playerId !== replaced.id).map((b) => b.playerId)
-  );
+  assert.ok(!activated.homeXI.some((p) => p.id === replaced.id));
   assert.equal(canActivateImpact(activated), false);
   const again = activateImpact(activated);
   assert.deepEqual(again.innings[0].batters, activated.innings[0].batters);
@@ -842,13 +842,18 @@ test("engine: impact bowler replaces a batter when defending and joins the bowli
     found = { ...withImpact, rngState: tossed.rngState, toss: tossed.toss };
   }
   assert.ok(found && impactMp);
-  // Batting first = defending: the Impact Player must be a bowler.
+  // Batting first = defending: the Impact Player must be a bowler, held
+  // until the second innings so the first innings keeps the extra batter.
   let m = chooseTossDecision(found!, "bat");
   m = startMatch(m);
   assert.equal(m.stage, "live");
   assert.equal(m.innings[0].battingTeam, "KKR");
   assert.equal(m.impactPlayer?.id, impactMp!.id);
   assert.equal(m.impactPlayer?.role, impactMp!.role);
+  assert.equal(canActivateImpact(m), false);
+  assert.equal(m.impactUsed, false);
+  m = toSecondInningsBreak(m);
+  assert.equal(m.stage, "break");
   assert.equal(canActivateImpact(m), true);
   const swapPool = impactSwapCandidates(m);
   assert.ok(swapPool.length > 0);
@@ -872,17 +877,7 @@ test("engine: impact bowler replaces a batter when defending and joins the bowli
   assert.equal(m.homeXI.filter((p) => xiBefore.includes(p.id)).length, 10);
   assert.ok(!m.homeXI.some((p) => p.id === defaultOut));
 
-  // The Impact bowler joins the batting order and has not batted yet.
-  assert.ok(
-    m.innings[0].batters.some(
-      (b) => b.playerId === impactId && !b.batted
-    )
-  );
-
-  // Once the user's side fields, the Impact bowler is selectable straight away.
-  const atBreak = fastForwardInnings(m);
-  assert.equal(atBreak.stage, "break");
-  m = startSecondInnings(atBreak);
+  m = startSecondInnings(m);
   assert.equal(m.stage, "live");
   assert.equal(m.innings[1].bowlingTeam, "KKR");
   assert.equal(m.awaitingBowler, true);
@@ -962,25 +957,31 @@ test("engine: unused impact player auto-swaps in when the 2nd innings starts", (
   assert.equal(afterManual.impactUsed, true);
   assert.ok(afterManual.homeXI.some((p) => p.id === impactMp!.id));
 
-  const auto = startSecondInnings(match);
-  assert.equal(auto.stage, "live");
+  const second = startSecondInnings(match);
+  assert.equal(second.stage, "live");
+  assert.equal(second.currentInnings, 1);
+  assert.equal(second.impactUsed, false);
+  assert.equal(canActivateImpact(second), true);
+  const auto = fastForwardInnings(second);
+  assert.equal(auto.stage, "complete");
   assert.equal(auto.impactUsed, true);
   assert.ok(auto.homeXI.some((p) => p.id === impactMp!.id));
   assert.equal(auto.homeXI.length, 11);
-  const autoOut = defaultImpactReplaceId(match);
+  const autoOut = defaultImpactReplaceId(second);
   assert.ok(autoOut);
-  const autoOutPlayer = match.homeXI.find((p) => p.id === autoOut);
+  const autoOutPlayer = second.homeXI.find((p) => p.id === autoOut);
   assert.ok(autoOutPlayer);
   assert.ok(!auto.homeXI.some((p) => p.id === autoOut));
-  assert.equal(auto.innings[1].bowlingTeam, "MI");
-  const pool = eligibleBowlers(auto);
+  assert.equal(second.innings[1].bowlingTeam, "MI");
+  const activated = activateImpact(second);
+  const pool = eligibleBowlers(activated);
   assert.ok(
     pool.some((p) => p.id === impactMp!.id),
     "impact bowler should be in the second-innings bowling options"
   );
 });
 
-test("engine: CPU opponent brings in a defending bowler when it bats first", () => {
+test("engine: CPU opponent holds the defending bowler until the second innings", () => {
   const opponent = "CSK" as const;
   const opponentXI = pickCpuXI(opponent);
   const opponentPlan = impactPlanFor(opponent, opponentXI);
@@ -1021,20 +1022,27 @@ test("engine: CPU opponent brings in a defending bowler when it bats first", () 
   assert.equal(live.stage, "live");
   assert.equal(live.innings[0].battingTeam, opponent);
   assert.equal(live.innings[0].bowlingTeam, "MI");
-  assert.equal(live.opponentImpactUsed, true);
-  assert.equal(live.opponentImpactPlayer?.id, defendBowler.id);
-  assert.equal(live.homeXI.length, 11);
-  assert.ok(live.homeXI.some((p) => p.id === defendBowler.id));
-  assert.ok(!live.homeXI.some((p) => p.id === chaseBatter.id));
-  const card = live.innings[0].batters.find(
-    (b) => b.playerId === defendBowler.id
+  assert.equal(
+    live.opponentImpactUsed,
+    false,
+    "batting first keeps the extra batter for the first innings"
   );
-  assert.ok(card, "impact bowler should take the replaced batter's slot");
-  assert.equal(card!.batted, false);
-  assert.equal(card!.role, defendBowler.role);
-  assert.equal(live.innings[0].batters.length, 11);
+  assert.ok(!live.homeXI.some((p) => p.id === defendBowler.id));
+
+  const atBreak = fastForwardInnings(live);
+  assert.equal(atBreak.stage, "break");
+  assert.equal(atBreak.opponentImpactUsed, false);
+
+  const defence = startSecondInnings(atBreak);
+  assert.equal(defence.stage, "live");
+  assert.equal(defence.innings[1].bowlingTeam, opponent);
+  assert.equal(defence.opponentImpactUsed, true);
+  assert.equal(defence.opponentImpactPlayer?.id, defendBowler.id);
+  assert.equal(defence.homeXI.length, 11);
+  assert.ok(defence.homeXI.some((p) => p.id === defendBowler.id));
+  assert.ok(!defence.homeXI.some((p) => p.id === chaseBatter.id));
   const replacedPlayer = opponentXI.find(
-    (p) => !live.homeXI.some((x) => x.id === p.id)
+    (p) => !defence.homeXI.some((x) => x.id === p.id)
   );
   assert.ok(replacedPlayer);
   assert.ok(
@@ -1042,12 +1050,12 @@ test("engine: CPU opponent brings in a defending bowler when it bats first", () 
     "the outgoing player should be a batter, not a bowler"
   );
   assert.ok(
-    live.commentary.some(
+    defence.commentary.some(
       (e) => e.kind === "impact" && e.text.includes(defendBowler.name)
     )
   );
 
-  const done = fastSimMatch(live);
+  const done = fastSimMatch(defence);
   assert.equal(done.stage, "complete");
   assert.equal(done.opponentImpactUsed, true);
   assert.ok(done.homeXI.some((p) => p.id === defendBowler.id));
@@ -1180,12 +1188,16 @@ test("engine: user chasing brings in a batting Impact Player for a bowler", () =
   assert.equal(live.innings[0].battingTeam, "CSK");
   assert.equal(live.innings[0].bowlingTeam, "MI");
   assert.equal(live.awaitingBowler, true);
-  assert.equal(canActivateImpact(live), true);
-  const candidates = impactSwapCandidates(live);
+  assert.equal(canActivateImpact(live), false);
+  assert.equal(live.impactUsed, false);
+  const atBreak = fastForwardInnings(live);
+  assert.equal(atBreak.stage, "break");
+  assert.equal(canActivateImpact(atBreak), true);
+  const candidates = impactSwapCandidates(atBreak);
   assert.ok(candidates.length > 0);
-  const defaultOut = defaultImpactReplaceId(live);
+  const defaultOut = defaultImpactReplaceId(atBreak);
   assert.ok(defaultOut);
-  const defaultOutPlayer = live.homeXI.find((p) => p.id === defaultOut);
+  const defaultOutPlayer = atBreak.homeXI.find((p) => p.id === defaultOut);
   assert.ok(defaultOutPlayer);
   if (candidates.some((p) => p.role === "PACE" || p.role === "SPIN")) {
     // Specialist bowlers are preferred outgoing players over all-rounders.
@@ -1193,8 +1205,8 @@ test("engine: user chasing brings in a batting Impact Player for a bowler", () =
       defaultOutPlayer!.role === "PACE" || defaultOutPlayer!.role === "SPIN"
     );
   }
-  const beforeXI = live.homeXI.map((p) => ({ ...p }));
-  const activated = activateImpact(live);
+  const beforeXI = atBreak.homeXI.map((p) => ({ ...p }));
+  const activated = activateImpact(atBreak);
   assert.equal(activated.impactUsed, true);
   assert.equal(activated.homeXI.length, 11);
   assert.ok(activated.homeXI.some((p) => p.id === chaseBatter.id));
@@ -1212,9 +1224,7 @@ test("engine: user chasing brings in a batting Impact Player for a bowler", () =
     impactSlot < 8,
     "a batting Impact Player should not inherit a tail-end bowling slot"
   );
-  const atBreak = fastForwardInnings(activated);
-  assert.equal(atBreak.stage, "break");
-  const chase = startSecondInnings(atBreak);
+  const chase = startSecondInnings(activated);
   assert.equal(chase.stage, "live");
   assert.equal(chase.innings[1].battingTeam, "MI");
   assert.equal(chase.impactUsed, true);
@@ -1432,11 +1442,14 @@ test("engine: Impact Player can replace any XI player regardless of role", () =>
   const liveChase = startMatch(wonForChase!);
   assert.equal(liveChase.stage, "live");
   assert.equal(liveChase.awaitingBowler, true);
-  assert.ok(impactSwapCandidates(liveChase, defendBowler.id).length > 0);
-  assert.equal(canActivateImpact(liveChase), true);
+  assert.equal(canActivateImpact(liveChase), false);
+  const chaseBreak = toSecondInningsBreak(liveChase);
+  assert.equal(chaseBreak.stage, "break");
+  assert.ok(impactSwapCandidates(chaseBreak, defendBowler.id).length > 0);
+  assert.equal(canActivateImpact(chaseBreak), true);
   const activatedChase = activateImpact(
-    liveChase,
-    impactSwapCandidates(liveChase, defendBowler.id)[0].id,
+    chaseBreak,
+    impactSwapCandidates(chaseBreak, defendBowler.id)[0].id,
     defendBowler.id
   );
   assert.equal(activatedChase.impactUsed, true);
@@ -1466,9 +1479,12 @@ test("engine: Impact Player window closes after the 14th over", () => {
   }
   assert.ok(match);
   match = startMatch(match!);
+  assert.equal(canActivateImpact(match), false);
+  match = startSecondInningsLive(match);
+  assert.equal(match.currentInnings, 1);
   assert.equal(canActivateImpact(match), true);
   let guard = 0;
-  while (match.stage === "live" && match.innings[0].balls < 84 && guard < 400) {
+  while (match.stage === "live" && match.innings[1].balls < 84 && guard < 400) {
     if (match.awaitingBowler) {
       const pick = eligibleBowlers(match)[0];
       if (pick) match = selectBowler(match, pick.id);
@@ -1476,10 +1492,10 @@ test("engine: Impact Player window closes after the 14th over", () => {
     match = bowlNextBall(match);
     guard += 1;
   }
-  assert.equal(match.innings[0].balls, 84);
+  assert.equal(match.innings[1].balls, 84);
   assert.equal(canActivateImpact(match), true);
   guard = 0;
-  while (match.stage === "live" && match.innings[0].balls < 90 && guard < 80) {
+  while (match.stage === "live" && match.innings[1].balls < 90 && guard < 80) {
     if (match.awaitingBowler) {
       const pick = eligibleBowlers(match)[0];
       if (pick) match = selectBowler(match, pick.id);
@@ -1487,8 +1503,10 @@ test("engine: Impact Player window closes after the 14th over", () => {
     match = bowlNextBall(match);
     guard += 1;
   }
-  assert.ok(match.innings[0].balls >= 85);
-  assert.equal(canActivateImpact(match), false);
+  assert.ok((match.innings[1]?.balls ?? 0) >= 85 || match.stage !== "live");
+  if (match.stage === "live" && match.currentInnings === 1) {
+    assert.equal(canActivateImpact(match), false);
+  }
   assert.equal(IMPACT_RULES.impactCutoffOver, 14);
   assert.equal(IMPACT_RULES.minOversForImpact, 10);
   assert.equal(IMPACT_RULES.maxSubstitutes, 5);
@@ -1517,18 +1535,18 @@ test("engine: mid-over Impact request is queued until the over ends", () => {
     match = chooseTossDecision(tossed, "bat");
   }
   assert.ok(match);
-  match = startMatch(match!);
+  match = startSecondInningsLive(startMatch(match!));
   match = bowlNextBall(match);
-  assert.equal(canActivateImpact(match), match.innings[0].recentBalls.at(-1)?.kind === "wicket");
+  assert.equal(canActivateImpact(match), match.innings[1].recentBalls.at(-1)?.kind === "wicket");
   if (canActivateImpact(match)) {
     match = bowlNextBall(match);
   }
-  if (match.innings[0].balls % 6 === 0) {
+  if (match.innings[1].balls % 6 === 0) {
     match = bowlNextBall(match);
   }
   const incoming = impactIncomingCandidates(match)[0];
   const outgoing = impactSwapCandidates(match, incoming.id, { ignoreWindow: true }).find(
-    (p) => p.id !== match!.innings[0].batters[match!.innings[0].strikerIdx]?.playerId
+    (p) => p.id !== match!.innings[1].batters[match!.innings[1].strikerIdx]?.playerId
   );
   assert.ok(incoming && outgoing);
   const queued = requestImpact(match, outgoing!.id, incoming.id);
@@ -1564,15 +1582,20 @@ test("engine: auto-play leaves unused Impact for the user to choose", () => {
   assert.equal(match.impactUsed, false);
   match = bowlNextBallAuto(match);
   assert.equal(match.impactUsed, false);
+  assert.equal(canActivateImpact(match), false);
+  assert.equal(canQueueImpact(match), false);
+  match = startSecondInningsLive(match);
+  match = bowlNextBallAuto(match);
+  assert.equal(match.impactUsed, false);
   assert.equal(match.homeXI.length, 11);
-  assert.ok(match.innings[0].balls >= 1);
+  assert.ok(match.innings[1].balls >= 1);
   assert.equal(canActivateImpact(match) || canQueueImpact(match), true);
   const chosenIncoming = impactIncomingCandidates(match)[0];
   const chosenOutgoing = impactSwapCandidates(match, chosenIncoming.id, {
     ignoreWindow: true,
   }).find(
     (p) =>
-      p.id !== match!.innings[0].batters[match!.innings[0].strikerIdx]?.playerId
+      p.id !== match!.innings[1].batters[match!.innings[1].strikerIdx]?.playerId
   );
   assert.ok(chosenIncoming && chosenOutgoing);
   const chosen = canActivateImpact(match)
@@ -1605,19 +1628,21 @@ test("engine: auto-play leaves unused Impact for the user to choose", () => {
       "heads"
     );
     if (!tossed.toss.userWon) continue;
-    queuedMatch = startMatch(chooseTossDecision(tossed, "bat"));
+    queuedMatch = startSecondInningsLive(
+      startMatch(chooseTossDecision(tossed, "bat"))
+    );
   }
   assert.ok(queuedMatch);
   queuedMatch = bowlNextBall(queuedMatch);
   if (canActivateImpact(queuedMatch)) queuedMatch = bowlNextBall(queuedMatch);
-  if (queuedMatch.innings[0].balls % 6 === 0) queuedMatch = bowlNextBall(queuedMatch);
+  if (queuedMatch.innings[1].balls % 6 === 0) queuedMatch = bowlNextBall(queuedMatch);
   const incoming = impactIncomingCandidates(queuedMatch)[0];
   const liveQueued = queuedMatch;
   const outgoing = impactSwapCandidates(liveQueued, incoming.id, {
     ignoreWindow: true,
   }).find(
     (p) =>
-      p.id !== liveQueued.innings[0].batters[liveQueued.innings[0].strikerIdx]?.playerId
+      p.id !== liveQueued.innings[1].batters[liveQueued.innings[1].strikerIdx]?.playerId
   );
   assert.ok(incoming && outgoing);
   queuedMatch = requestImpact(queuedMatch, outgoing!.id, incoming.id);
@@ -1671,8 +1696,10 @@ test("engine: auto-play still brings in the opponent Impact Player", () => {
     match = startMatch(chooseTossDecision(tossed, "bowl"));
   }
   assert.ok(match);
-  assert.equal(match!.opponentImpactUsed, true);
+  assert.equal(match!.opponentImpactUsed, false);
   match = bowlNextBallAuto(match!);
+  assert.equal(match.opponentImpactUsed, false);
+  match = startSecondInningsLive(match);
   assert.equal(match.opponentImpactUsed, true);
   assert.ok(
     match.awayXI.some((p) => p.id === match!.opponentImpactPlayer?.id)
@@ -1720,13 +1747,11 @@ test("engine: fast-forward innings stops at the break and finishes the chase", (
   assert.ok(atBreak.innings[0].balls <= 120);
   assert.equal(atBreak.target, atBreak.innings[0].runs + 1);
   assert.equal(atBreak.result, undefined);
-  // Fast-forward leaves unused Impact for the user; the 2nd innings start
-  // still brings in a leftover nomination.
+  // Fast-forward leaves unused Impact through the first innings.
   assert.equal(atBreak.impactUsed, false);
   assert.ok(!atBreak.homeXI.some((p) => p.id === userPlan.chase!.id));
-  // The defending opponent already brought in its Impact bowler.
-  assert.equal(atBreak.opponentImpactUsed, true);
-  assert.ok(atBreak.awayXI.some((p) => p.id === opponentPlan.defend!.id));
+  assert.equal(atBreak.opponentImpactUsed, false);
+  assert.ok(!atBreak.awayXI.some((p) => p.id === opponentPlan.defend!.id));
 
   // Fast-forwarding outside a live innings is a no-op.
   const sameBreak = fastForwardInnings(atBreak);
@@ -1737,8 +1762,9 @@ test("engine: fast-forward innings stops at the break and finishes the chase", (
   assert.equal(chase.stage, "live");
   assert.equal(chase.innings.length, 2);
   assert.equal(chase.innings[1].battingTeam, "MI");
-  assert.equal(chase.impactUsed, true);
-  assert.ok(chase.homeXI.some((p) => p.id === userPlan.chase!.id));
+  assert.equal(chase.impactUsed, false);
+  assert.equal(chase.opponentImpactUsed, true);
+  assert.ok(chase.awayXI.some((p) => p.id === opponentPlan.defend!.id));
   const done = fastForwardInnings(chase);
   assert.equal(done.stage, "complete");
   assert.ok(done.result);
@@ -2220,8 +2246,8 @@ test("season: toss flow from startNextMatch (user win pick + CPU decision)", () 
       assert.equal(live.innings[0].battingTeam === "DC", userBatsFirst);
       assert.equal(
         live.opponentImpactUsed,
-        !userBatsFirst,
-        "the opponent only brings its Impact Player in when it bats"
+        false,
+        "the opponent holds its Impact Player until the second innings"
       );
       if (userBatsFirst) sawUserBat = true;
       else {
@@ -2253,7 +2279,7 @@ test("season: toss flow from startNextMatch (user win pick + CPU decision)", () 
           ? tossed.awayTeam
           : tossed.homeTeam;
       assert.equal(live.innings[0].battingTeam, battingTeam);
-      assert.equal(live.opponentImpactUsed, battingTeam !== "DC");
+      assert.equal(live.opponentImpactUsed, false);
       if (battingTeam === "DC") sawUserBat = true;
       else {
         sawUserBowl = true;
@@ -2290,8 +2316,8 @@ test("season: fast-forward innings simulates only the current innings and record
   assert.equal(halfway.activeMatch?.impactUsed, false);
   assert.equal(
     halfway.activeMatch?.opponentImpactUsed,
-    !userBatsFirst,
-    "the defending opponent brings its Impact Player in while the chasing one waits"
+    false,
+    "both sides hold Impact through the first innings"
   );
   // The match is not recorded until the chase is complete.
   assert.equal(halfway.results[fixture.id], undefined);
@@ -2300,6 +2326,8 @@ test("season: fast-forward innings simulates only the current innings and record
 
   const second = startSecondInnings(halfway.activeMatch!);
   assert.equal(second.stage, "live");
+  assert.equal(second.impactUsed, false);
+  assert.equal(second.opponentImpactUsed, true);
   const done = fastForwardActiveInnings({ ...halfway, activeMatch: second });
   assert.equal(done.activeMatch, null);
   assert.ok(done.results[fixture.id]);

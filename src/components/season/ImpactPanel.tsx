@@ -79,11 +79,13 @@ export function ImpactPanel({
       ? "Impact substitution queued — it will be applied at the end of this over."
       : canImpact
         ? atBreak
-          ? "If unused, the default Impact Player comes in automatically."
+          ? "Bring the Impact Player on now, or during the second innings."
           : ""
         : canQueue
           ? "The over is in progress. Queue the swap for the end of the over."
-          : `Available at the start of an innings, the end of an over, or a wicket, until the end of over ${IMPACT_RULES.impactCutoffOver}.`;
+          : match.currentInnings === 0 && match.stage === "live"
+            ? "The first innings XI stays as named. Impact Player comes on in the second innings."
+            : `Available in the second innings at the start, the end of an over, or a wicket, until the end of over ${IMPACT_RULES.impactCutoffOver}.`;
 
   const overseasHint =
     incoming?.overseas &&
@@ -293,7 +295,7 @@ export function OpponentImpactPanel({ match }: { match: MatchState }) {
       : `${team.short}'s Impact Player has entered the match.`
     : nominated
       ? `${team.short} named ${subs.length || 1} substitute${(subs.length || 1) === 1 ? "" : "s"} and can use one as Impact Player.`
-      : `${team.short} will bring in an Impact Player from their substitutes when they bat.`;
+      : `${team.short} will bring in an Impact Player from their substitutes at the start of the second innings.`;
 
   return (
     <section

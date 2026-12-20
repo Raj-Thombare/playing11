@@ -1,7 +1,7 @@
 "use client";
 
-import { BOWLING_PLANS, momentumLabel } from "@/lib/season/tactics";
-import type { BowlingPlan, PitchReport } from "@/lib/season/types";
+import { momentumLabel } from "@/lib/season/tactics";
+import type { PitchReport } from "@/lib/season/types";
 
 export function PitchReportCard({
   pitch,
@@ -56,33 +56,6 @@ export function MomentumBar({ value = 0 }: { value?: number }) {
       <div className='sn-momentum-track' aria-hidden='true'>
         <i style={{ left: `${pct}%` }} />
       </div>
-    </div>
-  );
-}
-
-export function BowlingPlanPicker({
-  value,
-  onChange,
-}: {
-  value: BowlingPlan;
-  onChange: (plan: BowlingPlan) => void;
-}) {
-  const active = BOWLING_PLANS.find((p) => p.id === value) ?? BOWLING_PLANS[0];
-  return (
-    <div className='sn-plan-picker'>
-      <div className='sn-control-label'>Bowling plan</div>
-      <div className='sn-plan-grid'>
-        {BOWLING_PLANS.map((plan) => (
-          <button
-            key={plan.id}
-            type='button'
-            className={`sn-plan-btn ${value === plan.id ? "is-active" : ""}`}
-            onClick={() => onChange(plan.id)}>
-            {plan.label}
-          </button>
-        ))}
-      </div>
-      <p className='sn-hint'>{active.hint}</p>
     </div>
   );
 }
