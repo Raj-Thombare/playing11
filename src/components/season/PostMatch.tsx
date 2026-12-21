@@ -144,6 +144,30 @@ export function PostMatch({
           })}
         </div>
 
+        {result.superOver &&
+          match.superOver &&
+          match.superOver.rounds.length > 0 && (
+            <div className='sn-post-superover'>
+              <span className='sn-post-superover-kicker'>Super Over</span>
+              {match.superOver.rounds[
+                match.superOver.rounds.length - 1
+              ].sides.map((s) => (
+                <div key={s.team} className='sn-post-so-team'>
+                  <TeamTag
+                    id={s.team}
+                    size={24}
+                    label='short'
+                    you={s.team === userTeam}
+                  />
+                  <b>
+                    {s.runs}/{s.wickets}
+                  </b>
+                  <small>{s.balls} balls</small>
+                </div>
+              ))}
+            </div>
+          )}
+
         <div className='sn-post-hero-foot'>
           <span>
             Toss:{" "}

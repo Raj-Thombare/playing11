@@ -219,7 +219,18 @@ function InningsCard({
       {match.result?.superOver && index === 1 && (
         <p className='sn-superover-note'>
           Scores level — {match.result.winnerName ?? match.result.winnerTeam} won
-          the Super Over.
+          the Super Over
+          {match.superOver && match.superOver.rounds.length > 0
+            ? ` (${match.superOver.rounds[
+                match.superOver.rounds.length - 1
+              ].sides
+                .map(
+                  (s) =>
+                    `${teamOf(s.team).short} ${s.runs}/${s.wickets}`
+                )
+                .join(" · ")})`
+            : ""}
+          .
         </p>
       )}
     </section>

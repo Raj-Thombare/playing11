@@ -7,8 +7,11 @@ import {
   chooseTossDecision,
   setApproach,
   setField,
+  simulateSuperOver,
   startMatch,
   startSecondInnings,
+  superOverBattingOptions,
+  superOverBowlerOptions,
 } from "@/lib/season/engine";
 import { fmtEcon, fmtOvers } from "@/lib/season/ratings";
 import type {
@@ -555,6 +558,264 @@ function BreakStage({
   );
 }
 
+function SuperOverStage({
+  match,
+  onApplyMatch,
+  onFastSim,
+}: {
+  match: MatchState;
+  onApplyMatch: (next: MatchState) => void;
+  onFastSim: () => void;
+}) {
+  const so = match.superOver;
+  const userTeam = match.userTeam;
+  const opponent = otherSide(match, userTeam);
+  const [batterIds, setBatterIds] = useState<string[]>(
+    () => so?.picks[userTeam]?.batterIds ?? []
+  );
+  const [bowlerId, setBowlerId] = useState<string>(
+    () => so?.picks[userTeam]?.bowlerId ?? ""
+  );
+  if (!so) return null;
+  const user = teamOf(userTeam);
+  const opp = teamOf(opponent);
+  const batters = superOverBattingOptions(match, userTeam);
+  const bowlers = superOverBowlerOptions(match, userTeam);
+  const userBatsFirst = so.battingFirst === userTeam;
+  const lastRound = so.current ?? so.rounds[so.rounds.length - 1] ?? null;
+
+  const toggleBatter = (id: string) => {
+    setBatterIds((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
+      if (prev.length >= 3) return prev;
+      return [...prev, id];
+    });
+  };
+  const ready = batterIds.length === 3 && !!bowlerId;
+
+  return (
+    <div className='sn-stage sn-superover anim-up'>
+      <div className='sn-stage-head'>
+        <div>
+          <div className='sn-kicker'>Super Over · {match.label}</div>
+          <h2 className='sn-stage-title'>
+            {user.name} <span>vs</span> {opp.name}
+          </h2>
+          <div className='sn-stage-sub'>
+            Scores level · One over each · Three batters · Two wickets ·{" "}
+            {match.venue}
+          </div>
+        </div>
+        <Chip tone='gold'>Super Over{so.round > 1 ? ` ${so.round}` : ""}</Chip>
+      </div>
+
+      {lastRound && (
+        <div className='sn-so-last'>
+          <span className='sn-kicker'>
+            Super Over {lastRound.round}{" "}
+            {lastRound.winner ? "result" : "— tied"}
+          </span>
+          <div className='sn-so-last-scores'>
+            {lastRound.sides.map((s) => (
+              <div
+                key={s.team}
+                className={`sn-so-last-team ${
+                  s.team === lastRound.winner ? "is-winner" : ""
+                }`}>
+                <TeamTag
+                  id={s.team}
+                  size={26}
+                  label='short'
+                  you={s.team === userTeam}
+                />
+                <b>
+                  {s.runs}/{s.wickets}
+                </b>
+                <small>{s.balls} balls</small>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className='sn-so-grid'>
+        <section className='sn-card sn-so-card'>
+          <div className='sn-card-head'>
+            <span>Pick your Super Over side</span>
+            <Chip tone='blue'>
+              {userBatsFirst ? "You bat first" : "You bowl first"}
+            </Chip>
+          </div>
+          <p className='sn-hint'>
+            {userBatsFirst
+              ? `${user.short} bat first. Nominate three batters in batting order and the bowler who will defend your total.`
+              : `${opp.short} bat first. Nominate three batters for the chase and the bowler who will bowl the Super Over.`}
+          </p>
+
+          <div className='sn-control-label'>Three batters — in order</div>
+          <div className='sn-so-slots'>
+            {[0, 1, 2].map((i) => {
+              const picked = batters.find((p) => p.id === batterIds[i]);
+              return (
+                <div
+                  key={i}
+                  className={`sn-so-slot ${picked ? "is-filled" : ""}`}>
+                  <span className='sn-so-slot-num'>{i + 1}</span>
+                  {picked ? (
+                    <>
+                      <PlayerHead
+                        playerId={picked.id}
+                        teamId={userTeam}
+                        name={picked.name}
+                        size={28}
+                      />
+                      <span className='sn-so-slot-name'>{picked.name}</span>
+                      <button
+                        type='button'
+                        className='sn-so-remove'
+                        aria-label={`Remove ${picked.name}`}
+                        onClick={() => toggleBatter(picked.id)}>
+                        ×
+                      </button>
+                    </>
+                  ) : (
+                    <span className='sn-so-slot-empty'>Select a batter</span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div
+            className='sn-so-picklist'
+            role='group'
+            aria-label='Super Over batters'>
+            {batters.map((p) => {
+              const order = batterIds.indexOf(p.id);
+              const selected = order >= 0;
+              return (
+                <button
+                  key={p.id}
+                  type='button'
+                  className={`sn-so-player ${selected ? "is-selected" : ""}`}
+                  aria-pressed={selected}
+                  disabled={!selected && batterIds.length >= 3}
+                  onClick={() => toggleBatter(p.id)}>
+                  <PlayerHead
+                    playerId={p.id}
+                    teamId={userTeam}
+                    name={p.name}
+                    size={30}
+                  />
+                  <span className='sn-so-player-info'>
+                    <b>{p.name}</b>
+                    <small>
+                      {ROLE_CHIP[p.role]} · OVR {p.rating}
+                    </small>
+                  </span>
+                  {selected && (
+                    <span className='sn-so-order'>{order + 1}</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className='sn-control-label'>Bowler — one over</div>
+          <div
+            className='sn-so-bowlers'
+            role='group'
+            aria-label='Super Over bowler'>
+            {bowlers.map((p) => {
+              const selected = bowlerId === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type='button'
+                  className={`sn-so-player ${selected ? "is-selected" : ""}`}
+                  aria-pressed={selected}
+                  onClick={() => setBowlerId(p.id)}>
+                  <PlayerHead
+                    playerId={p.id}
+                    teamId={userTeam}
+                    name={p.name}
+                    size={30}
+                  />
+                  <span className='sn-so-player-info'>
+                    <b>{p.name}</b>
+                    <small>
+                      {ROLE_CHIP[p.role]} · OVR {p.rating}
+                    </small>
+                  </span>
+                  {selected && <span className='sn-so-order'>★</span>}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className='sn-stage-actions'>
+            <button
+              type='button'
+              className='sn-btn is-primary is-big'
+              disabled={!ready}
+              onClick={() =>
+                onApplyMatch(simulateSuperOver(match, { batterIds, bowlerId }))
+              }>
+              Simulate Super Over →
+            </button>
+            <button
+              type='button'
+              className='sn-btn is-ghost'
+              onClick={onFastSim}>
+              ⏩ Auto-pick &amp; simulate
+            </button>
+            <span className='sn-stage-note'>
+              {ready
+                ? "Both sides bat one over. Highest score wins; a tie means another Super Over."
+                : "Choose three batters and one bowler to continue."}
+            </span>
+          </div>
+        </section>
+
+        <aside className='sn-so-side'>
+          <section className='sn-card sn-so-opp'>
+            <div className='sn-card-head'>
+              <span>{opp.name}</span>
+              <Chip tone='gold'>Opponent</Chip>
+            </div>
+            <p className='sn-hint'>
+              {opp.short}&apos;s captain will name three batters and a bowler
+              for the Super Over.
+            </p>
+          </section>
+          {so.rounds.length > 0 && (
+            <section className='sn-card'>
+              <div className='sn-card-head'>
+                <span>Super Over history</span>
+              </div>
+              <div className='sn-so-history'>
+                {so.rounds.map((round) => (
+                  <div key={round.round} className='sn-so-history-row'>
+                    <b>SO {round.round}</b>
+                    <span>
+                      {round.sides
+                        .map(
+                          (s) =>
+                            `${teamOf(s.team).short} ${s.runs}/${s.wickets}`
+                        )
+                        .join(" · ")}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}
+
 export function MatchCentre({
   season,
   match,
@@ -597,6 +858,16 @@ export function MatchCentre({
   if (match.stage === "break") {
     return (
       <BreakStage match={match} onApplyMatch={onApplyMatch} onFastSim={onFastSim} />
+    );
+  }
+  if (match.stage === "superOver") {
+    return (
+      <SuperOverStage
+        key={`super-over-${match.superOver?.round ?? 1}`}
+        match={match}
+        onApplyMatch={onApplyMatch}
+        onFastSim={onFastSim}
+      />
     );
   }
   if (match.stage === "live") {

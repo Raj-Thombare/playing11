@@ -54,6 +54,12 @@ import {
   type MatchResult,
   type MatchState,
   type PlayerCondition,
+  type SuperOverBatter,
+  type SuperOverBowler,
+  type SuperOverPick,
+  type SuperOverRound,
+  type SuperOverSide,
+  type SuperOverState,
 } from "./types";
 
 /* ====================================================================
@@ -82,6 +88,16 @@ function rand(m: MatchState): number {
 
 function pickOne<T>(m: MatchState, arr: readonly T[]): T {
   return arr[Math.floor(rand(m) * arr.length) % arr.length];
+}
+
+/**
+ * Deterministic roll for fielding errors that does NOT advance the main match
+ * RNG. Keeping the main stream untouched preserves every ball outcome while
+ * still letting drops and misfields vary from ball to ball.
+ */
+function fieldingRoll(m: MatchState, salt: number): number {
+  const seed = hashSeed(m.seed, m.rngState, m.currentInnings, m.eventSeq, salt);
+  return nextRandom(seed)[0];
 }
 
 function weightedIndex(weights: number[], roll: number): number {
@@ -1636,18 +1652,26 @@ function aiFieldSetting(m: MatchState, inn: InningsState): FieldSetting {
 /* ball outcome model                                                  */
 /* ------------------------------------------------------------------ */
 
+interface DismissalOutcome {
+  type: string;
+  text: string;
+  headline: string;
+  creditsBowler: boolean;
+  fielder?: MatchPlayer;
+}
+
 function dismissalFor(
   m: MatchState,
   batter: BatterCard,
   bowler: BowlerCard,
   bowlingXI: MatchPlayer[]
-): { text: string; headline: string; creditsBowler: boolean } {
-  const keeper =
-    bowlingXI.find((p) => p.role === "WK")?.name ?? "the keeper";
+): DismissalOutcome {
+  const keeperMP = bowlingXI.find((p) => p.role === "WK") ?? null;
+  const bowlerMP = bowlingXI.find((p) => p.id === bowler.playerId) ?? null;
+  const keeper = keeperMP?.name ?? "the keeper";
   const fielders = bowlingXI.filter((p) => p.id !== bowler.playerId);
-  const fielder = fielders.length
-    ? pickOne(m, fielders).name
-    : keeper;
+  const fielderMP = fielders.length ? pickOne(m, fielders) : keeperMP;
+  const fielder = fielderMP?.name ?? keeper;
 
   let table: Array<{ type: string; w: number }>;
   if (bowler.role === "SPIN") {
@@ -1687,6 +1711,7 @@ function dismissalFor(
   switch (type) {
     case "bowled":
       return {
+        type,
         text: `b ${bowler.name}`,
         headline: pickOne(m, [
           `${bowler.name} knocks over ${batter.name}! Clean bowled.`,
@@ -1697,6 +1722,7 @@ function dismissalFor(
       };
     case "caught":
       return {
+        type,
         text: `c ${fielder} b ${bowler.name}`,
         headline: pickOne(m, [
           `${batter.name} holes out — ${fielder} takes it cleanly!`,
@@ -1704,18 +1730,22 @@ function dismissalFor(
           `Straight to ${fielder}! ${batter.name} falls to ${bowler.name}.`,
         ]),
         creditsBowler: true,
+        fielder: fielderMP ?? undefined,
       };
     case "caught-behind":
       return {
+        type,
         text: `c ${keeper} b ${bowler.name}`,
         headline: pickOne(m, [
           `Edged and taken behind! ${keeper} pouches it off ${bowler.name}.`,
           `${batter.name} feathers it through to ${keeper} — gone!`,
         ]),
         creditsBowler: true,
+        fielder: keeperMP ?? undefined,
       };
     case "lbw":
       return {
+        type,
         text: `lbw b ${bowler.name}`,
         headline: pickOne(m, [
           `Trapped in front! ${batter.name} lbw b ${bowler.name}.`,
@@ -1725,30 +1755,36 @@ function dismissalFor(
       };
     case "stumped":
       return {
+        type,
         text: `st ${keeper} b ${bowler.name}`,
         headline: pickOne(m, [
           `Sharp work behind the stumps — ${batter.name} is stumped off ${bowler.name}!`,
           `Beaten in the flight and ${keeper} whips the bails off!`,
         ]),
         creditsBowler: true,
+        fielder: keeperMP ?? undefined,
       };
     case "caught-bowled":
       return {
+        type,
         text: `c & b ${bowler.name}`,
         headline: pickOne(m, [
           `${bowler.name} takes it himself! ${batter.name} c & b.`,
           `Leading edge and ${bowler.name} dives to take the return catch!`,
         ]),
         creditsBowler: true,
+        fielder: bowlerMP ?? undefined,
       };
     default:
       return {
+        type: "run-out",
         text: `run out (${fielder})`,
         headline: pickOne(m, [
           `Mix-up! ${batter.name} is run out by ${fielder}.`,
           `Direct hit! ${fielder} catches ${batter.name} short of the crease.`,
         ]),
         creditsBowler: false,
+        fielder: fielderMP ?? undefined,
       };
   }
 }
@@ -2040,6 +2076,63 @@ function deliverBall(m: MatchState, inn: InningsState): void {
   /* ----------------------- wicket ----------------------- */
   if (outcome === W_WICKET) {
     const d = dismissalFor(m, batter, bowler, bowlingXI);
+    const catchType =
+      d.type === "caught" ||
+      d.type === "caught-behind" ||
+      d.type === "caught-bowled";
+    if (catchType) {
+      const base =
+        d.type === "caught-behind"
+          ? 0.12
+          : d.type === "caught-bowled"
+            ? 0.05
+            : 0.1;
+      const skill = (d.fielder?.rating ?? 70) - 70;
+      const fieldFactor =
+        field === "attack" || field === "powerplay"
+          ? 1.15
+          : field === "defend" || field === "death"
+            ? 0.9
+            : 1;
+      const dropChance = Math.max(
+        0.02,
+        Math.min(0.2, (base - skill * 0.0022) * fieldFactor)
+      );
+      if (fieldingRoll(m, 101) < dropChance) {
+        const droppedRuns = d.type === "caught-behind" ? 0 : 1;
+        const fielderName = d.fielder?.name ?? "The fielder";
+        inn.balls += 1;
+        batter.balls += 1;
+        bowler.balls += 1;
+        inn.partnershipBalls += 1;
+        inn.runs += droppedRuns;
+        batter.runs += droppedRuns;
+        bowler.runs += droppedRuns;
+        inn.partnershipRuns += droppedRuns;
+        inn.overRuns[overIdx] += droppedRuns;
+        if (droppedRuns % 2 === 1) {
+          const tmp = inn.strikerIdx;
+          inn.strikerIdx = inn.nonStrikerIdx;
+          inn.nonStrikerIdx = tmp;
+        }
+        noteBall(
+          "fielding",
+          droppedRuns ? "1" : "•",
+          `DROPPED! ${fielderName} puts down ${batter.name}${
+            droppedRuns ? " — they scamper through for one" : ""
+          }.`,
+          { label: droppedRuns ? "1" : "•", kind: "fielding" },
+          {
+            big: true,
+            detail: `Dropped catch by ${fielderName} off ${bowler.name}`,
+          }
+        );
+        bumpMomentum(m, 2.2);
+        tickTimeout(m);
+        checkInningsEndAfterDelivery(m, inn, true);
+        return;
+      }
+    }
     const wasLegal = true;
     inn.balls += 1;
     batter.balls += 1;
@@ -2083,7 +2176,28 @@ function deliverBall(m: MatchState, inn: InningsState): void {
 
   /* ----------------------- runs / dot ----------------------- */
   const runValues = [0, 1, 2, 3, 4, 6];
-  const runs = runValues[outcome];
+  let runs = runValues[outcome];
+  let misfieldBy: MatchPlayer | null = null;
+  if (runs <= 2) {
+    const misfieldBase =
+      field === "attack" || field === "powerplay"
+        ? 0.06
+        : field === "defend" || field === "death"
+          ? 0.035
+          : 0.045;
+    if (fieldingRoll(m, 202) < misfieldBase) {
+      const fielders = bowlingXI.filter((p) => p.id !== bowler.playerId);
+      const fielder = fielders.length
+        ? fielders[
+            Math.floor(fieldingRoll(m, 203) * fielders.length) % fielders.length
+          ]
+        : null;
+      if (fielder) {
+        runs += 1;
+        misfieldBy = fielder;
+      }
+    }
+  }
   const prevBatterRuns = batter.runs;
   const prevTeamRuns = inn.runs;
 
@@ -2099,7 +2213,20 @@ function deliverBall(m: MatchState, inn: InningsState): void {
   if (runs === 4) batter.fours += 1;
   if (runs === 6) batter.sixes += 1;
 
-  if (outcome === W_DOT) {
+  if (misfieldBy) {
+    const fielderName = misfieldBy.name;
+    noteBall(
+      "fielding",
+      `${runs}`,
+      pickOne(m, [
+        `Misfield! ${fielderName} lets it slip and they take ${runs === 1 ? "a single" : runs === 2 ? "two" : "three"}.`,
+        `Sloppy fielding from ${fielderName} — an extra run for ${batter.name}.`,
+        `${fielderName} fumbles it in the field, ${batter.name} picks up ${runs} run${runs === 1 ? "" : "s"}.`,
+      ]),
+      { label: `${runs}`, kind: "fielding" },
+      { big: true, detail: `Misfield by ${fielderName}` }
+    );
+  } else if (outcome === W_DOT) {
     const templates =
       phase === "death"
         ? [
@@ -2305,12 +2432,21 @@ function finishInningsDraft(m: MatchState, reason?: InningsState["closeReason"])
     return;
   }
 
+  const firstInnings = m.innings[0];
+  if (firstInnings && inn.runs === firstInnings.runs) {
+    setupSuperOverDraft(m);
+    return;
+  }
+
   m.stage = "complete";
   const result = buildResult(m);
   m.result = result;
 }
 
-function buildResult(m: MatchState): MatchResult {
+function buildResult(
+  m: MatchState,
+  superOverOutcome?: { winner: TeamId; loser: TeamId }
+): MatchResult {
   const inn1 = m.innings[0];
   const inn2 = m.innings[1];
   const firstTeam = inn1.battingTeam;
@@ -2322,7 +2458,12 @@ function buildResult(m: MatchState): MatchResult {
   let marginText: string;
   let superOver = false;
 
-  if (inn2.runs >= target) {
+  if (superOverOutcome) {
+    superOver = true;
+    winner = superOverOutcome.winner;
+    loser = superOverOutcome.loser;
+    marginText = "Super Over";
+  } else if (inn2.runs >= target) {
     winner = secondTeam;
     loser = firstTeam;
     const wktsLeft = WICKETS_ALL_OUT - inn2.wickets;
@@ -2529,6 +2670,413 @@ function buildResult(m: MatchState): MatchResult {
 }
 
 /* ------------------------------------------------------------------ */
+/* super over                                                          */
+/* ------------------------------------------------------------------ */
+
+const SUPER_OVER_BALLS = 6;
+const SUPER_OVER_WICKETS = 2;
+const SUPER_OVER_MAX_ROUNDS = 5;
+
+function otherTeam(m: MatchState, team: TeamId): TeamId {
+  return team === m.homeTeam ? m.awayTeam : m.homeTeam;
+}
+
+/** All players in the final XI who can bat in the Super Over (batting order). */
+export function superOverBattingOptions(
+  match: MatchState,
+  teamId: TeamId = match.userTeam
+): MatchPlayer[] {
+  return teamXI(match, teamId).map((p) => ({ ...p }));
+}
+
+/** Players in the final XI who can bowl the Super Over (wicketkeepers excluded). */
+export function superOverBowlerOptions(
+  match: MatchState,
+  teamId: TeamId = match.userTeam
+): MatchPlayer[] {
+  return sortBowlerChoices(
+    teamXI(match, teamId).filter((p) => p.role !== "WK")
+  ).map((p) => ({ ...p }));
+}
+
+function validSuperOverPick(
+  m: MatchState,
+  teamId: TeamId,
+  pick: SuperOverPick
+): boolean {
+  const xi = teamXI(m, teamId);
+  const ids = new Set(xi.map((p) => p.id));
+  if (pick.batterIds.length !== 3) return false;
+  if (new Set(pick.batterIds).size !== 3) return false;
+  if (!pick.batterIds.every((id) => ids.has(id))) return false;
+  const bowler = xi.find((p) => p.id === pick.bowlerId);
+  return !!bowler && bowler.role !== "WK";
+}
+
+function autoSuperOverPick(m: MatchState, teamId: TeamId): SuperOverPick {
+  const xi = teamXI(m, teamId);
+  const batters = [...xi]
+    .sort(
+      (a, b) =>
+        battingAptitude(b.role, liveRating(m, b)) -
+          battingAptitude(a.role, liveRating(m, a)) ||
+        b.rating - a.rating ||
+        a.name.localeCompare(b.name)
+    )
+    .slice(0, 3);
+  const bowlers = superOverBowlerOptions(m, teamId);
+  const bowlerId =
+    bowlers[0]?.id ?? xi.find((p) => p.role !== "WK")?.id ?? xi[0]?.id ?? "";
+  return {
+    batterIds: batters.map((p) => p.id),
+    bowlerId,
+  };
+}
+
+/** Enter the Super Over stage after a tied chase. */
+function setupSuperOverDraft(m: MatchState, round?: number): void {
+  const first = m.innings[0];
+  const second = m.innings[1];
+  if (!first || !second) return;
+  const previous = m.superOver;
+  const nextRound = round ?? 1;
+  // The side that batted second in the match bats first in the Super Over.
+  const battingFirst = second.battingTeam;
+  m.superOver = {
+    round: nextRound,
+    battingFirst,
+    picks: {},
+    awaitingPicks: userParticipates(m),
+    rounds: previous?.rounds ?? [],
+    current: previous?.current ?? null,
+  };
+  m.stage = "superOver";
+  m.awaitingBowler = false;
+  pushEvent(m, {
+    kind: "innings",
+    over: 20,
+    ballLabel: "SO",
+    short: "SUPER OVER",
+    text:
+      nextRound === 1
+        ? `Scores level at ${first.runs}! A Super Over will decide the match — ${teamName(battingFirst)} bat first.`
+        : `Still level after Super Over ${nextRound - 1}! Super Over ${nextRound} — ${teamName(battingFirst)} bat first again.`,
+    detail: userParticipates(m)
+      ? "Pick three batters and a bowler for your side."
+      : "Both captains name three batters and a bowler.",
+    scoreAfter: `${first.runs}/${first.wickets} vs ${second.runs}/${second.wickets}`,
+    big: true,
+  });
+}
+
+function createSuperOverSide(
+  m: MatchState,
+  team: TeamId,
+  pick: SuperOverPick
+): SuperOverSide {
+  const xi = teamXI(m, team);
+  const batters: SuperOverBatter[] = pick.batterIds.map((id) => {
+    const p = xi.find((x) => x.id === id) ?? xi[0];
+    return {
+      playerId: p.id,
+      name: p.name,
+      role: p.role,
+      rating: liveRating(m, p),
+      runs: 0,
+      balls: 0,
+      fours: 0,
+      sixes: 0,
+      out: false,
+    };
+  });
+  const bowlerMP =
+    xi.find((p) => p.id === pick.bowlerId) ??
+    superOverBowlerOptions(m, team)[0] ??
+    xi[0];
+  const bowler: SuperOverBowler = {
+    playerId: bowlerMP.id,
+    name: bowlerMP.name,
+    role: bowlerMP.role,
+    rating: liveRating(m, bowlerMP),
+    balls: 0,
+    runs: 0,
+    wickets: 0,
+  };
+  return {
+    team,
+    batters,
+    bowler,
+    runs: 0,
+    wickets: 0,
+    balls: 0,
+    closed: false,
+  };
+}
+
+function simulateSuperOverInnings(
+  m: MatchState,
+  side: SuperOverSide,
+  bowlingSide: SuperOverSide,
+  target: number | null,
+  roundNo: number
+): void {
+  const bowler = bowlingSide.bowler;
+  const bowlingXI = teamXI(m, bowlingSide.team);
+  const bowlerMP =
+    bowlingXI.find((p) => p.id === bowler.playerId) ?? bowlingXI[0];
+  const fielders = bowlingXI.filter((p) => p.id !== bowler.playerId);
+  const pitchFx = pitchWeights(m.pitch, bowlerMP ?? bowler, m.currentInnings);
+  let striker = 0;
+  let nonStriker = 1;
+
+  for (let ballNo = 0; ballNo < SUPER_OVER_BALLS; ballNo++) {
+    if (side.wickets >= SUPER_OVER_WICKETS) break;
+    if (target != null && side.runs >= target) break;
+    const batter = side.batters[striker];
+    if (!batter) break;
+    const z =
+      (battingAptitude(batter.role, batter.rating) -
+        bowlingAptitude(bowler.role, bowler.rating)) /
+      22;
+    const w = [27, 35, 8, 0.5, 14, 8, 4.4];
+    w[4] *= Math.exp(0.42 * z);
+    w[5] *= Math.exp(0.52 * z);
+    w[1] *= Math.exp(0.08 * z);
+    w[2] *= Math.exp(0.14 * z);
+    w[0] *= Math.exp(-0.32 * z);
+    w[6] *= Math.exp(-0.5 * z);
+    // Super Over batting is all-out intent.
+    w[4] *= 1.12;
+    w[5] *= 1.25;
+    w[6] *= 1.12;
+    w[0] *= 1.02;
+    const vs = matchupWeights(batter, bowlerMP ?? bowler);
+    w[4] *= pitchFx.four * vs.four;
+    w[5] *= pitchFx.six * vs.six;
+    w[6] *= pitchFx.wicket * vs.wicket;
+    w[0] *= pitchFx.dot * vs.dot;
+    const outcome = weightedIndex(w, rand(m));
+    const ballLabel = `SO ${roundNo}.${ballNo + 1}`;
+    const scoreAfter = () => `${side.runs}/${side.wickets}`;
+
+    if (outcome === 6) {
+      if (fieldingRoll(m, 303) < 0.1) {
+        const fielder = fielders.length
+          ? fielders[
+              Math.floor(fieldingRoll(m, 304) * fielders.length) %
+                fielders.length
+            ]
+          : null;
+        side.balls += 1;
+        batter.balls += 1;
+        bowler.balls += 1;
+        side.runs += 1;
+        batter.runs += 1;
+        bowler.runs += 1;
+        pushEvent(m, {
+          kind: "fielding",
+          over: 20 + roundNo,
+          ballLabel,
+          short: "DROP",
+          text: `DROPPED! ${fielder?.name ?? "The fielder"} puts down ${batter.name} — a single taken.`,
+          detail: `Dropped catch off ${bowler.name}`,
+          scoreAfter: scoreAfter(),
+          batter: batter.name,
+          bowler: bowler.name,
+          big: true,
+        });
+        const tmp = striker;
+        striker = nonStriker;
+        nonStriker = tmp;
+        continue;
+      }
+      const fielder = fielders.length ? pickOne(m, fielders) : null;
+      const dismissal = pickOne(m, [
+        `c ${fielder?.name ?? "fielder"} b ${bowler.name}`,
+        `b ${bowler.name}`,
+        `lbw b ${bowler.name}`,
+      ]);
+      side.balls += 1;
+      batter.balls += 1;
+      bowler.balls += 1;
+      side.wickets += 1;
+      bowler.wickets += 1;
+      batter.out = true;
+      batter.dismissal = dismissal;
+      pushEvent(m, {
+        kind: "wicket",
+        over: 20 + roundNo,
+        ballLabel,
+        short: "W",
+        text: `WICKET! ${batter.name} ${dismissal}. ${teamName(side.team)} ${side.runs}/${side.wickets}.`,
+        scoreAfter: scoreAfter(),
+        batter: batter.name,
+        bowler: bowler.name,
+        big: true,
+      });
+      if (side.wickets >= SUPER_OVER_WICKETS) break;
+      // The next batter in the nominated order comes in; the survivor stays.
+      striker = side.wickets + 1;
+      continue;
+    }
+
+    const runs = [0, 1, 2, 3, 4, 6][outcome];
+    side.balls += 1;
+    batter.balls += 1;
+    bowler.balls += 1;
+    side.runs += runs;
+    batter.runs += runs;
+    bowler.runs += runs;
+    if (runs === 4) batter.fours += 1;
+    if (runs === 6) batter.sixes += 1;
+    const text =
+      runs === 6
+        ? `SIX! ${batter.name} launches ${bowler.name} into the stands.`
+        : runs === 4
+          ? `FOUR! ${batter.name} finds the gap off ${bowler.name}.`
+          : runs === 0
+            ? `Dot ball — ${bowler.name} keeps ${batter.name} quiet.`
+            : `${batter.name} takes ${runs === 1 ? "a single" : runs === 2 ? "two" : "three"} off ${bowler.name}.`;
+    pushEvent(m, {
+      kind: runs === 6 ? "six" : runs === 4 ? "four" : "run",
+      over: 20 + roundNo,
+      ballLabel,
+      short: runs === 0 ? "•" : `${runs}`,
+      text,
+      scoreAfter: scoreAfter(),
+      batter: batter.name,
+      bowler: bowler.name,
+      big: runs === 4 || runs === 6,
+    });
+    if (runs % 2 === 1) {
+      const tmp = striker;
+      striker = nonStriker;
+      nonStriker = tmp;
+    }
+  }
+
+  side.closed = true;
+  pushEvent(m, {
+    kind: "innings",
+    over: 20 + roundNo,
+    ballLabel: "SO",
+    short: `${side.runs}/${side.wickets}`,
+    text: `Super Over ${roundNo}: ${teamName(side.team)} ${side.runs}/${side.wickets} (${side.balls} ball${side.balls === 1 ? "" : "s"}).`,
+    scoreAfter: `${side.runs}/${side.wickets}`,
+    big: true,
+  });
+}
+
+function simulateSuperOverRound(
+  m: MatchState,
+  so: SuperOverState
+): SuperOverRound {
+  const first = so.battingFirst;
+  const second = otherTeam(m, first);
+  const firstPick = so.picks[first];
+  const secondPick = so.picks[second];
+  if (!firstPick || !secondPick) {
+    return { round: so.round, sides: [], winner: null };
+  }
+  const firstSide = createSuperOverSide(m, first, firstPick);
+  const secondSide = createSuperOverSide(m, second, secondPick);
+  simulateSuperOverInnings(m, firstSide, secondSide, null, so.round);
+  simulateSuperOverInnings(m, secondSide, firstSide, firstSide.runs + 1, so.round);
+  return { round: so.round, sides: [firstSide, secondSide], winner: null };
+}
+
+function playSuperOverDraft(
+  m: MatchState,
+  userPick: SuperOverPick | null,
+  auto: boolean
+): void {
+  const so = m.superOver;
+  if (m.stage !== "superOver" || !so) return;
+  if (userParticipates(m)) {
+    if (userPick) {
+      if (!validSuperOverPick(m, m.userTeam, userPick)) return;
+      so.picks[m.userTeam] = {
+        batterIds: [...userPick.batterIds],
+        bowlerId: userPick.bowlerId,
+      };
+    }
+    if (!so.picks[m.userTeam]) {
+      if (!auto) {
+        so.awaitingPicks = true;
+        return;
+      }
+      so.picks[m.userTeam] = autoSuperOverPick(m, m.userTeam);
+    }
+  }
+  for (const team of [m.homeTeam, m.awayTeam]) {
+    if (!so.picks[team]) so.picks[team] = autoSuperOverPick(m, team);
+  }
+  so.awaitingPicks = false;
+  const round = simulateSuperOverRound(m, so);
+  so.current = round;
+  so.rounds.push(round);
+  const [a, b] = round.sides;
+  let winner: TeamId | null = null;
+  if (a && b) {
+    if (a.runs > b.runs) winner = a.team;
+    else if (b.runs > a.runs) winner = b.team;
+    else if (so.round >= SUPER_OVER_MAX_ROUNDS) {
+      winner = rand(m) < 0.5 ? a.team : b.team;
+    }
+  }
+  if (!winner) {
+    round.winner = null;
+    pushEvent(m, {
+      kind: "innings",
+      over: 20 + so.round,
+      ballLabel: "SO",
+      short: "TIED",
+      text: `Super Over ${so.round} is tied too! We go again.`,
+      scoreAfter: `${a?.runs ?? 0}/${a?.wickets ?? 0} vs ${b?.runs ?? 0}/${b?.wickets ?? 0}`,
+      big: true,
+    });
+    setupSuperOverDraft(m, so.round + 1);
+    if (auto && m.superOver) m.superOver.awaitingPicks = false;
+    return;
+  }
+  round.winner = winner;
+  pushEvent(m, {
+    kind: "innings",
+    over: 20 + so.round,
+    ballLabel: "SO",
+    short: "SO RESULT",
+    text: `${teamName(winner)} win Super Over ${so.round}${
+      a && b
+        ? ` (${a.runs}/${a.wickets} vs ${b.runs}/${b.wickets})`
+        : ""
+    }.`,
+    scoreAfter:
+      a && b ? `${a.runs}/${a.wickets} vs ${b.runs}/${b.wickets}` : "—",
+    big: true,
+  });
+  m.stage = "complete";
+  m.result = buildResult(m, {
+    winner,
+    loser: otherTeam(m, winner),
+  });
+}
+
+/**
+ * Simulate the pending Super Over with the user's three batters and bowler.
+ * If it is tied again the match returns to the Super Over stage awaiting a
+ * fresh selection; otherwise the match completes with a result.
+ */
+export function simulateSuperOver(
+  match: MatchState,
+  pick?: SuperOverPick | null
+): MatchState {
+  const m = clone(match);
+  if (m.stage !== "superOver" || !m.superOver) return m;
+  playSuperOverDraft(m, pick ?? null, false);
+  return m;
+}
+
+/* ------------------------------------------------------------------ */
 /* fast simulation                                                     */
 /* ------------------------------------------------------------------ */
 
@@ -2619,6 +3167,10 @@ export function fastSimMatch(match: MatchState): MatchState {
     guard += 1;
     if (m.stage === "break") {
       startSecondInningsDraft(m);
+      continue;
+    }
+    if (m.stage === "superOver") {
+      playSuperOverDraft(m, null, true);
       continue;
     }
     if (m.stage !== "live") break;

@@ -120,7 +120,14 @@ export interface FallOfWicket {
   player: string;
 }
 
-export type BallChipKind = "dot" | "run" | "four" | "six" | "wicket" | "extra";
+export type BallChipKind =
+  | "dot"
+  | "run"
+  | "four"
+  | "six"
+  | "wicket"
+  | "extra"
+  | "fielding";
 
 export interface BallChip {
   label: string;
@@ -138,7 +145,8 @@ export type BallKind =
   | "innings"
   | "match"
   | "milestone"
-  | "impact";
+  | "impact"
+  | "fielding";
 
 export interface InningsState {
   battingTeam: TeamId;
@@ -232,6 +240,69 @@ export interface ImpactPlan {
   defend: MatchPlayer | null;
 }
 
+/** Three batters (in batting order) plus the one bowler for a Super Over. */
+export interface SuperOverPick {
+  batterIds: string[];
+  bowlerId: string;
+}
+
+export interface SuperOverBatter {
+  playerId: string;
+  name: string;
+  role: Role;
+  rating: number;
+  runs: number;
+  balls: number;
+  fours: number;
+  sixes: number;
+  out: boolean;
+  dismissal?: string;
+}
+
+export interface SuperOverBowler {
+  playerId: string;
+  name: string;
+  role: Role;
+  rating: number;
+  balls: number;
+  runs: number;
+  wickets: number;
+}
+
+export interface SuperOverSide {
+  team: TeamId;
+  /** the three batters in the order they were nominated */
+  batters: SuperOverBatter[];
+  bowler: SuperOverBowler;
+  runs: number;
+  wickets: number;
+  balls: number;
+  closed: boolean;
+}
+
+export interface SuperOverRound {
+  round: number;
+  /** index 0 bats first, index 1 chases */
+  sides: SuperOverSide[];
+  winner: TeamId | null;
+}
+
+export interface SuperOverState {
+  /** 1 for the first Super Over, 2 after a tie, and so on */
+  round: number;
+  /** the side that bats first in this Super Over (the side that batted second in the match) */
+  battingFirst: TeamId;
+  /** current selections keyed by team */
+  picks: Partial<Record<TeamId, SuperOverPick>>;
+  /** true while the user still has to nominate three batters and a bowler */
+  awaitingPicks: boolean;
+  /** every completed Super Over, oldest first */
+  rounds: SuperOverRound[];
+  /** the most recently simulated round (kept visible while re-picking after a tie) */
+  current?: SuperOverRound | null;
+}
+
+
 export interface MatchState {
   fixtureId: string;
   label: string;
@@ -243,7 +314,7 @@ export interface MatchState {
   seed: number;
   /** mutable PRNG state carried inside the saved match */
   rngState: number;
-  stage: "toss" | "ready" | "live" | "break" | "complete";
+  stage: "toss" | "ready" | "live" | "break" | "superOver" | "complete";
   toss: TossState;
   homeXI: MatchPlayer[];
   awayXI: MatchPlayer[];
@@ -284,6 +355,8 @@ export interface MatchState {
   commentary: CommentaryEvent[];
   eventSeq: number;
   result?: MatchResult;
+  /** populated when the match is tied after two innings */
+  superOver?: SuperOverState;
 }
 
 export type LeagueStage = "league" | "qualifier1" | "eliminator" | "qualifier2" | "final";

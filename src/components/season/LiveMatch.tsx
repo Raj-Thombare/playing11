@@ -59,6 +59,7 @@ const KEY_KINDS = new Set([
   "innings",
   "match",
   "impact",
+  "fielding",
 ]);
 
 function BowlerPickButton({

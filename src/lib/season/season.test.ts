@@ -57,8 +57,11 @@ import {
   cycleMatchFieldPost,
   moveMatchFielder,
   resetMatchField,
+  simulateSuperOver,
   startMatch,
   startSecondInnings,
+  superOverBattingOptions,
+  superOverBowlerOptions,
 } from "./engine";
 import {
   battingHandOf,
@@ -575,6 +578,125 @@ test("engine: fast-simmed matches complete with coherent scorecards", () => {
   assert.ok(avgFirst > 158 && avgFirst < 202, `average first innings ${avgFirst.toFixed(1)} out of range`);
   const chasePct = chasesWon / completed;
   assert.ok(chasePct > 0.35 && chasePct < 0.68, `chase win % ${(chasePct * 100).toFixed(1)} out of range`);
+});
+
+test("engine: tied match enters Super Over and uses the user's three batters and bowler", () => {
+  let match = buildMatch("CSK", "DC", 29, "DC");
+  match = callToss(match, "heads");
+  if (match.stage === "toss" && match.toss.userWon && !match.toss.decision) {
+    match = chooseTossDecision(match, "bat");
+  }
+  assert.equal(match.stage, "ready");
+  match = startMatch(match);
+  match = fastForwardInnings(match);
+  assert.equal(match.stage, "break");
+  match = startSecondInnings(match);
+  match = fastForwardInnings(match);
+  assert.equal(match.stage, "superOver");
+  assert.equal(match.innings[0].runs, match.innings[1].runs);
+  assert.ok(match.superOver);
+  assert.equal(match.superOver!.awaitingPicks, true);
+  assert.equal(match.superOver!.rounds.length, 0);
+
+  const battingOptions = superOverBattingOptions(match, "DC");
+  const bowlingOptions = superOverBowlerOptions(match, "DC");
+  assert.equal(battingOptions.length, 11);
+  assert.ok(bowlingOptions.length >= 5);
+  assert.ok(!bowlingOptions.some((p) => p.role === "WK"));
+
+  // Incomplete nominations are rejected and leave the match awaiting picks.
+  const invalid = simulateSuperOver(match, {
+    batterIds: battingOptions.slice(0, 2).map((p) => p.id),
+    bowlerId: bowlingOptions[0].id,
+  });
+  assert.equal(invalid.stage, "superOver");
+  assert.equal(invalid.superOver!.awaitingPicks, true);
+  assert.equal(invalid.superOver!.rounds.length, 0);
+
+  const pick = {
+    batterIds: [battingOptions[2].id, battingOptions[0].id, battingOptions[4].id],
+    bowlerId: bowlingOptions[0].id,
+  };
+  const after = simulateSuperOver(match, pick);
+  assert.ok(after.superOver!.rounds.length >= 1);
+  const userSide = after.superOver!.rounds[0].sides.find(
+    (s) => s.team === "DC"
+  );
+  assert.ok(userSide);
+  assert.deepEqual(
+    userSide!.batters.map((b) => b.playerId),
+    pick.batterIds,
+    "user's chosen batters must bat in the selected order"
+  );
+  assert.equal(userSide!.bowler.playerId, pick.bowlerId);
+  assert.ok(userSide!.balls <= 6);
+  assert.ok(userSide!.wickets <= 2);
+
+  const finished = after.stage === "complete" ? after : fastSimMatch(after);
+  assert.equal(finished.stage, "complete");
+  assert.ok(finished.result?.superOver);
+  assert.equal(finished.result!.marginText, "Super Over");
+  const finalRound =
+    finished.superOver!.rounds[finished.superOver!.rounds.length - 1];
+  const [f, s] = finalRound.sides;
+  assert.equal(finalRound.sides.length, 2);
+  // Each side's nominated bowler bowls at the other side and is credited with
+  // exactly the balls and runs from that innings.
+  assert.equal(f.bowler.balls, s.balls);
+  assert.equal(f.bowler.runs, s.runs);
+  assert.equal(s.bowler.balls, f.balls);
+  assert.equal(s.bowler.runs, f.runs);
+  assert.equal(f.bowler.wickets, s.wickets);
+  assert.equal(s.bowler.wickets, f.wickets);
+  assert.notEqual(f.runs, s.runs);
+  assert.equal(finalRound.winner, f.runs > s.runs ? f.team : s.team);
+  assert.equal(finished.result!.winnerTeam, finalRound.winner);
+  assert.equal(finished.result!.loserTeam, finalRound.winner === "DC" ? "CSK" : "DC");
+});
+
+test("engine: fast-sim resolves a tied match through the Super Over", () => {
+  const finished = fastSimMatch(buildMatch("CSK", "DC", 88, "DC"));
+  assert.equal(finished.stage, "complete");
+  assert.ok(finished.result);
+  assert.equal(finished.result!.superOver, true);
+  assert.equal(finished.result!.marginText, "Super Over");
+  assert.equal(finished.innings[0].runs, finished.innings[1].runs);
+  assert.ok((finished.superOver?.rounds.length ?? 0) >= 1);
+  for (const round of finished.superOver!.rounds) {
+    assert.equal(round.sides.length, 2);
+    assert.ok(round.sides.every((s) => s.balls <= 6 && s.wickets <= 2));
+  }
+  const finalRound =
+    finished.superOver!.rounds[finished.superOver!.rounds.length - 1];
+  assert.equal(finalRound.sides.length, 2);
+  assert.equal(finalRound.sides[0].bowler.balls, finalRound.sides[1].balls);
+  assert.equal(finalRound.sides[1].bowler.balls, finalRound.sides[0].balls);
+  assert.equal(finalRound.sides[0].bowler.runs, finalRound.sides[1].runs);
+  assert.equal(finalRound.sides[1].bowler.runs, finalRound.sides[0].runs);
+  assert.notEqual(finalRound.sides[0].runs, finalRound.sides[1].runs);
+  assert.equal(
+    finalRound.winner,
+    finalRound.sides[0].runs > finalRound.sides[1].runs
+      ? finalRound.sides[0].team
+      : finalRound.sides[1].team
+  );
+  assert.equal(finished.result!.winnerTeam, finalRound.winner);
+  assert.equal(finished.superOver!.awaitingPicks, false);
+});
+
+test("engine: misfields and dropped catches appear in commentary", () => {
+  let drops = 0;
+  let misfields = 0;
+  for (let i = 0; i < 40; i++) {
+    const m = fastSimMatch(buildMatch("MI", "CSK", 1000 + i, "MI"));
+    for (const e of m.commentary) {
+      if (e.text.startsWith("DROPPED!")) drops += 1;
+      if (e.detail?.startsWith("Misfield") || e.text.startsWith("Misfield"))
+        misfields += 1;
+    }
+  }
+  assert.ok(drops > 0, "expected dropped catches in simulation");
+  assert.ok(misfields > 0, "expected misfields in simulation");
 });
 
 test("engine: same seed is deterministic, different seeds diverge", () => {
