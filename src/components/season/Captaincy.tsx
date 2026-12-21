@@ -1,7 +1,9 @@
 "use client";
 
+import type { TeamId } from "@/data/teams";
 import { momentumLabel } from "@/lib/season/tactics";
 import type { PitchReport } from "@/lib/season/types";
+import { teamOf } from "./shared";
 
 export function PitchReportCard({
   pitch,
@@ -45,17 +47,71 @@ function PitchMeter({ label, value }: { label: string; value: number }) {
   );
 }
 
-export function MomentumBar({ value = 0 }: { value?: number }) {
+export function MomentumBar({
+  value = 0,
+  battingTeam,
+  bowlingTeam,
+}: {
+  value?: number;
+  battingTeam?: TeamId;
+  bowlingTeam?: TeamId;
+}) {
+  const batting = battingTeam ? teamOf(battingTeam) : null;
+  const bowling = bowlingTeam ? teamOf(bowlingTeam) : null;
   const pct = Math.round(((value + 50) / 100) * 100);
+  const battingAhead = value >= 12;
+  const bowlingAhead = value <= -12;
+  const leader = battingAhead ? batting : bowlingAhead ? bowling : null;
+  const headline =
+    batting && bowling
+      ? battingAhead
+        ? `${batting.short} ahead`
+        : bowlingAhead
+          ? `${bowling.short} ahead`
+          : "Even contest"
+      : momentumLabel(value);
+  const detail = momentumLabel(value);
   return (
-    <div className='sn-momentum'>
+    <div
+      className='sn-momentum'
+      title={`Momentum: ${detail}`}
+      aria-label={`Momentum: ${headline}. ${detail}.`}>
       <div className='sn-momentum-head'>
         <span>Momentum</span>
-        <b>{momentumLabel(value)}</b>
+        <b className='sn-momentum-lead'>
+          {leader && <i style={{ background: leader.c2 }} aria-hidden='true' />}
+          {headline}
+        </b>
       </div>
-      <div className='sn-momentum-track' aria-hidden='true'>
-        <i style={{ left: `${pct}%` }} />
+      <div
+        className='sn-momentum-track'
+        aria-hidden='true'
+        style={
+          batting && bowling
+            ? {
+                background: `linear-gradient(90deg, ${bowling.c2} 0%, rgba(42, 49, 72, 0.95) 50%, ${batting.c2} 100%)`,
+              }
+            : undefined
+        }>
+        <i
+          style={{
+            left: `${pct}%`,
+            background: leader?.c2 ?? "var(--sn-gold)",
+          }}
+        />
       </div>
+      {batting && bowling && (
+        <div className='sn-momentum-sides'>
+          <span className={bowlingAhead ? "is-leading" : ""}>
+            <i style={{ background: bowling.c2 }} aria-hidden='true' />
+            {bowling.short}
+          </span>
+          <span className={battingAhead ? "is-leading" : ""}>
+            <i style={{ background: batting.c2 }} aria-hidden='true' />
+            {batting.short}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

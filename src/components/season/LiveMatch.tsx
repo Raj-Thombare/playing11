@@ -292,6 +292,19 @@ export function LiveMatch({
           (b): b is BatterCard => !!b && !b.out
         )
       : [striker, nonStriker];
+  const lastFall = awaitingNextBatter
+    ? inn.fallOfWickets[inn.fallOfWickets.length - 1] ?? null
+    : null;
+  const dismissed =
+    (lastFall
+      ? inn.batters.find((b) => b.out && b.name === lastFall.player)
+      : null) ??
+    (awaitingNextBatter
+      ? [inn.batters[inn.strikerIdx], inn.batters[inn.nonStrikerIdx]].find(
+          (b) => b?.out
+        )
+      : null) ??
+    null;
   const bowlerCard = inn.bowlers.find(
     (b) => b.playerId === inn.currentBowlerId
   );
@@ -500,6 +513,30 @@ export function LiveMatch({
                       </div>
                     ))}
                   </div>
+                  <div className='sn-action-row'>
+                    <button
+                      type='button'
+                      className='sn-btn is-primary is-big'
+                      disabled={!openerReady}
+                      onClick={() => {
+                        if (openerStriker && openerNonStriker) {
+                          onApplyMatch(
+                            selectOpeners(
+                              match,
+                              openerStriker.playerId,
+                              openerNonStriker.playerId
+                            )
+                          );
+                        }
+                      }}>
+                      Start innings →
+                    </button>
+                    <p className='sn-hint'>
+                      {openerReady
+                        ? `${openerStriker.name} faces the first ball; ${openerNonStriker.name} is at the other end.`
+                        : "Choose two batters to open the innings."}
+                    </p>
+                  </div>
                   <div className='sn-bowler-group'>
                     <div className='sn-bowler-group-label'>Available batters</div>
                     <div className='sn-bowler-grid'>
@@ -543,30 +580,6 @@ export function LiveMatch({
                       })}
                     </div>
                   </div>
-                  <div className='sn-action-row'>
-                    <button
-                      type='button'
-                      className='sn-btn is-primary is-big'
-                      disabled={!openerReady}
-                      onClick={() => {
-                        if (openerStriker && openerNonStriker) {
-                          onApplyMatch(
-                            selectOpeners(
-                              match,
-                              openerStriker.playerId,
-                              openerNonStriker.playerId
-                            )
-                          );
-                        }
-                      }}>
-                      Start innings →
-                    </button>
-                    <span className='sn-stage-note'>
-                      {openerReady
-                        ? `${openerStriker.name} faces the first ball; ${openerNonStriker.name} is at the other end.`
-                        : "Choose two batters to open the innings."}
-                    </span>
-                  </div>
                 </>
               ) : (
                 <>
@@ -574,6 +587,42 @@ export function LiveMatch({
                     Wicket down. Choose the next batter to walk out to the
                     middle.
                   </p>
+                  {dismissed && (
+                    <div className='sn-dismissed'>
+                      <PlayerHead
+                        playerId={dismissed.playerId}
+                        teamId={inn.battingTeam}
+                        name={dismissed.name}
+                        size={40}
+                      />
+                      <div className='sn-dismissed-info'>
+                        <div className='sn-dismissed-name'>
+                          <b>{dismissed.name}</b>
+                          <span className='sn-dismissed-tag'>Out</span>
+                        </div>
+                        <small className='sn-dismissed-how'>
+                          {dismissed.dismissal ?? "Out"}
+                        </small>
+                        <div className='sn-dismissed-meta'>
+                          <span>{dismissed.fours} fours</span>
+                          <span>{dismissed.sixes} sixes</span>
+                          <span>
+                            SR {fmtSr(dismissed.runs, dismissed.balls)}
+                          </span>
+                          {lastFall && (
+                            <span>
+                              FOW {lastFall.score}/{inn.wickets} ·{" "}
+                              {lastFall.over} ov
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className='sn-dismissed-score'>
+                        <b>{dismissed.runs}</b>
+                        <small>({dismissed.balls} balls)</small>
+                      </div>
+                    </div>
+                  )}
                   {batterOptions.length === 0 ? (
                     <div className='sn-await-note'>
                       No batters available.
@@ -741,7 +790,11 @@ export function LiveMatch({
                 </div>
               </div>
             </div>
-            <MomentumBar value={match.momentum ?? 0} />
+            <MomentumBar
+              value={match.momentum ?? 0}
+              battingTeam={inn.battingTeam}
+              bowlingTeam={inn.bowlingTeam}
+            />
           </section>
 
           {userIsBowling && match.awaitingBowler && (

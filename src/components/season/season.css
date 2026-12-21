@@ -7333,6 +7333,51 @@
   font-weight: 600;
 }
 
+.season-room .sn-momentum-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.season-room .sn-momentum-lead i {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.season-room .sn-momentum-sides {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 5px;
+  font-family: var(--font-cond);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--sn-dim);
+}
+
+.season-room .sn-momentum-sides span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.season-room .sn-momentum-sides i {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.season-room .sn-momentum-sides .is-leading {
+  color: rgba(255, 255, 255, 0.92);
+}
+
 .season-room .sn-momentum-track {
   position: relative;
   height: 8px;
@@ -7740,6 +7785,97 @@
 
 .season-room .sn-batter-pick .sn-hint {
   margin: 0;
+}
+
+.season-room .sn-dismissed {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.6rem 0.7rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 122, 122, 0.28);
+  background: rgba(255, 122, 122, 0.07);
+}
+
+.season-room .sn-dismissed-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.season-room .sn-dismissed-name {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.season-room .sn-dismissed-name b {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-room .sn-dismissed-tag {
+  flex-shrink: 0;
+  padding: 0.08rem 0.34rem;
+  border-radius: 5px;
+  background: rgba(255, 122, 122, 0.18);
+  color: var(--sn-red);
+  font-family: var(--font-cond);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.season-room .sn-dismissed-info small {
+  font-family: var(--font-cond);
+  font-size: 0.7rem;
+  letter-spacing: 0.03em;
+  line-height: 1.35;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-dismissed-how {
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+
+.season-room .sn-dismissed-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 1px;
+  font-family: var(--font-cond);
+  font-size: 0.64rem;
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.season-room .sn-dismissed-score {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.season-room .sn-dismissed-score b {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: #fff;
+}
+
+.season-room .sn-dismissed-score small {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-cond);
+  font-size: 0.62rem;
+  color: var(--sn-muted);
 }
 
 .season-room .sn-opener-slots {
