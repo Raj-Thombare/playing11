@@ -35,6 +35,8 @@ import { ImpactPanel, OpponentImpactPanel } from "./ImpactPanel";
 import { FullScorecard } from "./Scorecard";
 import {
   Chip,
+  ImpactBadge,
+  impactMarkFor,
   PlayerHead,
   ROLE_CHIP,
   Segmented,
@@ -308,6 +310,12 @@ export function LiveMatch({
   const bowlerCard = inn.bowlers.find(
     (b) => b.playerId === inn.currentBowlerId
   );
+  const dismissedMark = dismissed
+    ? impactMarkFor(match, inn.battingTeam, dismissed.playerId)
+    : null;
+  const bowlerMark = bowlerCard
+    ? impactMarkFor(match, inn.bowlingTeam, bowlerCard.playerId)
+    : null;
   const crr = inn.balls > 0 ? inn.runs / (inn.balls / 6) : 0;
   const overNo = Math.min(20, Math.floor(inn.balls / 6) + 1);
   const phase = overNo <= 6 ? "Powerplay" : overNo <= 16 ? "Middle overs" : "Death overs";
@@ -548,6 +556,7 @@ export function LiveMatch({
                               ? 1
                               : -1;
                         const selected = order >= 0;
+                        const mark = impactMarkFor(match, inn.battingTeam, p.playerId);
                         return (
                           <button
                             key={p.playerId}
@@ -565,7 +574,10 @@ export function LiveMatch({
                               size={30}
                             />
                             <span className='sn-bowler-info'>
-                              <b>{p.name}</b>
+                              <span className='sn-bowler-name-row'>
+                                <b>{p.name}</b>
+                                {mark && <ImpactBadge tone={mark} compact />}
+                              </span>
                               <small>
                                 {ROLE_CHIP[p.role]} · OVR {p.rating}
                               </small>
@@ -598,6 +610,9 @@ export function LiveMatch({
                       <div className='sn-dismissed-info'>
                         <div className='sn-dismissed-name'>
                           <b>{dismissed.name}</b>
+                          {dismissedMark && (
+                            <ImpactBadge tone={dismissedMark} compact />
+                          )}
                           <span className='sn-dismissed-tag'>Out</span>
                         </div>
                         <small className='sn-dismissed-how'>
@@ -629,28 +644,38 @@ export function LiveMatch({
                     </div>
                   ) : (
                     <div className='sn-bowler-grid'>
-                      {batterOptions.map((p) => (
-                        <button
-                          key={p.playerId}
-                          type='button'
-                          className='sn-bowler-btn'
-                          onClick={() =>
-                            onApplyMatch(selectNextBatter(match, p.playerId))
-                          }>
-                          <PlayerHead
-                            playerId={p.playerId}
-                            teamId={inn.battingTeam}
-                            name={p.name}
-                            size={30}
-                          />
-                          <span className='sn-bowler-info'>
-                            <b>{p.name}</b>
-                            <small>
-                              {ROLE_CHIP[p.role]} · OVR {p.rating}
-                            </small>
-                          </span>
-                        </button>
-                      ))}
+                      {batterOptions.map((p) => {
+                        const mark = impactMarkFor(
+                          match,
+                          inn.battingTeam,
+                          p.playerId
+                        );
+                        return (
+                          <button
+                            key={p.playerId}
+                            type='button'
+                            className='sn-bowler-btn'
+                            onClick={() =>
+                              onApplyMatch(selectNextBatter(match, p.playerId))
+                            }>
+                            <PlayerHead
+                              playerId={p.playerId}
+                              teamId={inn.battingTeam}
+                              name={p.name}
+                              size={30}
+                            />
+                            <span className='sn-bowler-info'>
+                              <span className='sn-bowler-name-row'>
+                                <b>{p.name}</b>
+                                {mark && <ImpactBadge tone={mark} compact />}
+                              </span>
+                              <small>
+                                {ROLE_CHIP[p.role]} · OVR {p.rating}
+                              </small>
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
                 </>
@@ -677,6 +702,7 @@ export function LiveMatch({
                   const onStrike =
                     inn.batters[inn.strikerIdx]?.playerId === b.playerId &&
                     !inn.batters[inn.strikerIdx]?.out;
+                  const mark = impactMarkFor(match, inn.battingTeam, b.playerId);
                   return (
                     <div
                       key={`${b.playerId}-${i}`}
@@ -690,6 +716,7 @@ export function LiveMatch({
                     <div className='sn-batter-id'>
                       <div className='sn-batter-name'>
                         {b.name}
+                        {mark && <ImpactBadge tone={mark} compact />}
                         {onStrike && (
                           <span className='sn-onstrike' title='On strike'>
                             *
@@ -737,7 +764,12 @@ export function LiveMatch({
                       size={34}
                     />
                     <div className='sn-bowler-id'>
-                      <b>{bowlerCard.name}</b>
+                      <div className='sn-bowler-name-line'>
+                        <b>{bowlerCard.name}</b>
+                        {bowlerMark && (
+                          <ImpactBadge tone={bowlerMark} compact />
+                        )}
+                      </div>
                       <small>
                         {ROLE_SHORT[bowlerCard.role]} · {fmtOvers(bowlerCard.balls)} ov
                         · {bowlerCard.runs} runs · {bowlerCard.wickets} wkt · Econ{" "}

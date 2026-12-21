@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import type { Role, TeamId } from "@/data/teams";
 import { TEAMS } from "@/data/teams";
 import { playerById } from "@/data/players";
+import { impactSwapForTeam } from "@/lib/season/engine";
+import type { MatchState } from "@/lib/season/types";
 import { initials } from "@/lib/xi";
 import { PlayerPhoto } from "../PlayerPhoto";
 import { TeamLogo } from "../TeamLogo";
@@ -92,6 +94,62 @@ export function PlayerHead({
       ring={false}
       className={className}
     />
+  );
+}
+
+export type ImpactMark = "in" | "out";
+
+/** Whether a player is the incoming Impact Player or the player swapped out. */
+export function impactMarkFor(
+  match: MatchState,
+  teamId: TeamId,
+  playerId: string
+): ImpactMark | null {
+  const swap = impactSwapForTeam(match, teamId);
+  if (!swap) return null;
+  if (swap.incoming.id === playerId) return "in";
+  if (swap.outgoing?.id === playerId) return "out";
+  const replacedIds =
+    teamId === match.userTeam
+      ? match.userReplacedIds ?? []
+      : match.opponentReplacedIds ?? [];
+  return replacedIds.includes(playerId) ? "out" : null;
+}
+
+export function ImpactBadge({
+  tone = "in",
+  compact = false,
+  className = "",
+}: {
+  tone?: ImpactMark;
+  compact?: boolean;
+  className?: string;
+}) {
+  const label = tone === "in" ? "Impact Player" : "Substituted out";
+  return (
+    <span
+      className={`sn-impact-badge is-${tone} ${
+        compact ? "is-compact" : ""
+      } ${className}`.trim()}
+      role='img'
+      title={label}
+      aria-label={label}>
+      <svg
+        viewBox='0 0 24 24'
+        fill='none'
+        stroke='currentColor'
+        strokeWidth='2.6'
+        strokeLinecap='round'
+        strokeLinejoin='round'
+        aria-hidden='true'
+        focusable='false'>
+        <path d='M4 8h14' />
+        <path d='m14 4 4 4-4 4' />
+        <path d='M20 16H6' />
+        <path d='m10 12-4 4 4 4' />
+      </svg>
+      {!compact && <span>{tone === "in" ? "Impact" : "Sub out"}</span>}
+    </span>
   );
 }
 

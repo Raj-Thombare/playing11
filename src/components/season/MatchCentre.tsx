@@ -5,6 +5,7 @@ import {
   bowlNextBall,
   callToss,
   chooseTossDecision,
+  impactSwapForTeam,
   setApproach,
   setField,
   simulateSuperOver,
@@ -25,7 +26,15 @@ import { ImpactPanel, OpponentImpactPanel } from "./ImpactPanel";
 import { LiveMatch } from "./LiveMatch";
 import { FullScorecard } from "./Scorecard";
 import { SquadView } from "./SquadView";
-import { Chip, PlayerHead, ROLE_CHIP, Segmented, TeamTag, teamOf } from "./shared";
+import {
+  Chip,
+  ImpactBadge,
+  PlayerHead,
+  ROLE_CHIP,
+  Segmented,
+  TeamTag,
+  teamOf,
+} from "./shared";
 
 function otherSide(match: MatchState, teamId: MatchState["userTeam"]) {
   return teamId === match.homeTeam ? match.awayTeam : match.homeTeam;
@@ -65,12 +74,14 @@ function XIList({
   you,
   impact,
   impactUsed = false,
+  replaced = null,
 }: {
   players: MatchPlayer[];
   teamId: MatchState["userTeam"];
   you?: boolean;
   impact?: MatchPlayer | null;
   impactUsed?: boolean;
+  replaced?: MatchPlayer | null;
 }) {
   const team = teamOf(teamId);
   return (
@@ -80,24 +91,28 @@ function XIList({
         <span className='sn-muted'>{you ? "Your XI" : "Opponent XI"}</span>
       </div>
       <ol className='sn-xi-list'>
-        {players.map((p, i) => (
-          <li key={p.id} className='sn-xi-item'>
-            <span className='sn-xi-num'>{i + 1}</span>
-            <PlayerHead playerId={p.id} teamId={teamId} name={p.name} size={32} />
-            <span className='sn-xi-info'>
-              <span className='sn-xi-name'>
-                {p.name}
-                {team.captain === p.name && <em className='sn-cap-tag'>C</em>}
+        {players.map((p, i) => {
+          const isImpactIn = impactUsed && impact?.id === p.id;
+          return (
+            <li key={p.id} className='sn-xi-item'>
+              <span className='sn-xi-num'>{i + 1}</span>
+              <PlayerHead playerId={p.id} teamId={teamId} name={p.name} size={32} />
+              <span className='sn-xi-info'>
+                <span className='sn-xi-name'>
+                  {p.name}
+                  {isImpactIn && <ImpactBadge compact />}
+                  {team.captain === p.name && <em className='sn-cap-tag'>C</em>}
+                </span>
+                <span className='sn-xi-role'>
+                  {ROLE_CHIP[p.role]} · {p.overseas ? `${p.country} ✈` : "India"}
+                </span>
               </span>
-              <span className='sn-xi-role'>
-                {ROLE_CHIP[p.role]} · {p.overseas ? `${p.country} ✈` : "India"}
+              <span className='sn-ovr' title='Game rating (derived from auction price)'>
+                {p.rating}
               </span>
-            </span>
-            <span className='sn-ovr' title='Game rating (derived from auction price)'>
-              {p.rating}
-            </span>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ol>
       <div className='sn-xi-impact'>
         <span className='sn-xi-impact-label'>Impact Player</span>
@@ -110,15 +125,35 @@ function XIList({
               size={26}
             />
             {impact.name}
+            {impactUsed && <ImpactBadge />}
             <small>
               {ROLE_CHIP[impact.role]} · OVR {impact.rating}
-              {impactUsed ? " · Used" : " · Impact"}
+              {impactUsed
+                ? replaced
+                  ? ` · In for ${replaced.name}`
+                  : " · Used"
+                : " · Impact"}
             </small>
           </span>
         ) : (
           <span className='sn-muted'>None nominated</span>
         )}
       </div>
+      {impactUsed && replaced && (
+        <div className='sn-xi-impact is-out'>
+          <span className='sn-xi-impact-label'>Swapped out</span>
+          <span className='sn-xi-impact-name'>
+            <PlayerHead
+              playerId={replaced.id}
+              teamId={teamId}
+              name={replaced.name}
+              size={26}
+            />
+            {replaced.name}
+            <ImpactBadge tone='out' />
+          </span>
+        </div>
+      )}
     </section>
   );
 }
@@ -383,6 +418,7 @@ function BreakStage({
   const target = match.target ?? first.runs + 1;
   const userBowlingNext = first.battingTeam === match.userTeam;
   const userXI = match.userIsHome ? match.homeXI : match.awayXI;
+  const userImpactSwap = impactSwapForTeam(match, match.userTeam);
   const topBat = [...first.batters]
     .filter((b) => b.batted)
     .sort((a, b) => b.runs - a.runs || a.balls - b.balls)
@@ -540,6 +576,7 @@ function BreakStage({
               you
               impact={match.impactPlayer}
               impactUsed={match.impactUsed}
+              replaced={userImpactSwap?.outgoing ?? null}
             />
           )}
           <section className='sn-card'>

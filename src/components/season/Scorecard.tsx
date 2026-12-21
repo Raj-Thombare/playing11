@@ -1,8 +1,29 @@
 "use client";
 
+import { Fragment } from "react";
 import { fmtEcon, fmtOvers, fmtSr } from "@/lib/season/ratings";
 import type { InningsState, MatchState } from "@/lib/season/types";
-import { PlayerHead, TeamTag, teamOf } from "./shared";
+import {
+  ImpactBadge,
+  impactMarkFor,
+  PlayerHead,
+  TeamTag,
+  teamOf,
+} from "./shared";
+
+function ImpactMarkBadge({
+  match,
+  teamId,
+  playerId,
+}: {
+  match: MatchState;
+  teamId: InningsState["battingTeam"];
+  playerId: string;
+}) {
+  const mark = impactMarkFor(match, teamId, playerId);
+  if (!mark) return null;
+  return <ImpactBadge tone={mark} compact />;
+}
 
 function InningsCard({
   inn,
@@ -105,6 +126,11 @@ function InningsCard({
                       />
                       <span className='sn-sc-player-name'>
                         {b.name}
+                        <ImpactMarkBadge
+                          match={match}
+                          teamId={inn.battingTeam}
+                          playerId={b.playerId}
+                        />
                         {striker && <span className='sn-sc-star'>*</span>}
                       </span>
                     </span>
@@ -153,7 +179,18 @@ function InningsCard({
 
       {dnb.length > 0 && (
         <p className='sn-dnb'>
-          <span>Did not bat:</span> {dnb.map((b) => b.name).join(", ")}
+          <span>Did not bat:</span>{" "}
+          {dnb.map((b, i) => (
+            <Fragment key={b.playerId}>
+              {i > 0 && ", "}
+              {b.name}
+              <ImpactMarkBadge
+                match={match}
+                teamId={inn.battingTeam}
+                playerId={b.playerId}
+              />
+            </Fragment>
+          ))}
         </p>
       )}
 
@@ -200,6 +237,11 @@ function InningsCard({
                       />
                       <span className='sn-sc-player-name'>
                         {b.name}
+                        <ImpactMarkBadge
+                          match={match}
+                          teamId={inn.bowlingTeam}
+                          playerId={b.playerId}
+                        />
                         {isCurrent && <span className='sn-bowl-live'> ●</span>}
                       </span>
                     </span>

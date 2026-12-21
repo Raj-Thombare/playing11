@@ -2584,10 +2584,19 @@
 .season-room .sn-xi-impact-name {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.4rem;
   font-size: 0.8rem;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.92);
+}
+
+.season-room .sn-xi-impact.is-out .sn-xi-impact-label {
+  color: var(--sn-red);
+}
+
+.season-room .sn-xi-impact.is-out .sn-xi-impact-name {
+  opacity: 0.86;
 }
 
 .season-room .sn-xi-impact-name small {
@@ -3161,6 +3170,18 @@
 .season-room .sn-bowler-id {
   flex: 1;
   min-width: 0;
+}
+
+.season-room .sn-bowler-name-line {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.season-room .sn-bowler-name-line b {
+  min-width: 0;
+  flex: 0 1 auto;
 }
 
 .season-room .sn-bowler-id b {
@@ -3815,6 +3836,18 @@
   text-overflow: ellipsis;
 }
 
+.season-room .sn-bowler-name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.season-room .sn-bowler-name-row b {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
 .season-room .sn-bowler-info small {
   display: block;
   font-family: var(--font-cond);
@@ -3876,6 +3909,64 @@
   flex-direction: column;
   gap: 9px;
   padding: 14px 16px;
+}
+
+.season-room .sn-impact-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.24rem;
+  flex-shrink: 0;
+  vertical-align: middle;
+  padding: 0.08rem 0.36rem;
+  border-radius: 999px;
+  border: 1px solid rgba(74, 222, 128, 0.48);
+  background: rgba(74, 222, 128, 0.16);
+  color: #86efac;
+  font-family: var(--font-cond);
+  font-weight: 700;
+  font-size: 0.56rem;
+  letter-spacing: 0.09em;
+  line-height: 1.35;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.season-room .sn-impact-badge svg {
+  width: 0.72rem;
+  height: 0.72rem;
+  flex-shrink: 0;
+}
+
+.season-room .sn-impact-badge.is-compact {
+  width: 1.08rem;
+  height: 1.08rem;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(74, 222, 128, 0.2);
+}
+
+.season-room .sn-impact-badge.is-compact svg {
+  width: 0.68rem;
+  height: 0.68rem;
+}
+
+.season-room .sn-impact-badge.is-out {
+  border-color: rgba(255, 122, 122, 0.42);
+  background: rgba(255, 122, 122, 0.14);
+  color: #ffb3b3;
+}
+
+.season-room .sn-impact-badge.is-out.is-compact {
+  background: rgba(255, 122, 122, 0.18);
+}
+
+.season-room .sn-impact-row-name {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  min-width: 0;
 }
 
 .season-room .sn-impact .sn-card-head {
@@ -4194,6 +4285,9 @@
 }
 
 .season-room .sn-sc-player-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
   font-size: 0.8rem;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.9);
@@ -4261,13 +4355,17 @@
   color: var(--sn-muted);
 }
 
-.season-room .sn-dnb span,
-.season-room .sn-fow span {
+.season-room .sn-dnb > span,
+.season-room .sn-fow > span {
   font-family: var(--font-cond);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.62);
+}
+
+.season-room .sn-dnb .sn-impact-badge {
+  margin-left: 0.25rem;
 }
 
 .season-room .sn-bowl-wrap {

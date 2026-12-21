@@ -14,7 +14,7 @@ import {
 } from "@/lib/season/engine";
 import { ROLE_SHORT } from "@/lib/season/ratings";
 import { IMPACT_RULES, type MatchState } from "@/lib/season/types";
-import { Chip, PlayerHead, teamOf } from "./shared";
+import { Chip, ImpactBadge, PlayerHead, teamOf } from "./shared";
 
 export function ImpactPanel({
   match,
@@ -151,7 +151,10 @@ export function ImpactPanel({
               size={42}
             />
             <div>
-              <b>{incoming.name}</b>
+              <span className='sn-impact-row-name'>
+                <b>{incoming.name}</b>
+                {match.impactUsed && <ImpactBadge />}
+              </span>
               <small>
                 {ROLE_SHORT[incoming.role]} · OVR {incoming.rating} ·{" "}
                 {incoming.overseas ? "Overseas" : "Indian"}
@@ -169,7 +172,10 @@ export function ImpactPanel({
             size={36}
           />
           <div>
-            <b>{usedSwap.outgoing.name}</b>
+            <span className='sn-impact-row-name'>
+              <b>{usedSwap.outgoing.name}</b>
+              <ImpactBadge tone='out' />
+            </span>
             <small>
               Went off · {ROLE_SHORT[usedSwap.outgoing.role]} · OVR{" "}
               {usedSwap.outgoing.rating}
@@ -317,7 +323,10 @@ export function OpponentImpactPanel({ match }: { match: MatchState }) {
             size={42}
           />
           <div>
-            <b>{impact.name}</b>
+            <span className='sn-impact-row-name'>
+              <b>{impact.name}</b>
+              {used && <ImpactBadge />}
+            </span>
             <small>
               {team.short} · {ROLE_SHORT[impact.role]} · OVR {impact.rating} ·{" "}
               {impact.overseas ? "Overseas" : "Indian"}
@@ -334,7 +343,10 @@ export function OpponentImpactPanel({ match }: { match: MatchState }) {
             size={36}
           />
           <div>
-            <b>{usedSwap.outgoing.name}</b>
+            <span className='sn-impact-row-name'>
+              <b>{usedSwap.outgoing.name}</b>
+              <ImpactBadge tone='out' />
+            </span>
             <small>
               Went off · {ROLE_SHORT[usedSwap.outgoing.role]} · OVR{" "}
               {usedSwap.outgoing.rating}
