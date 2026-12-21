@@ -29,6 +29,7 @@ import { SquadView } from "./SquadView";
 import {
   Chip,
   ImpactBadge,
+  impactMarkFor,
   PlayerHead,
   ROLE_CHIP,
   Segmented,
@@ -738,6 +739,7 @@ function SuperOverStage({
             {batters.map((p) => {
               const order = batterIds.indexOf(p.id);
               const selected = order >= 0;
+              const mark = impactMarkFor(match, userTeam, p.id);
               return (
                 <button
                   key={p.id}
@@ -753,7 +755,10 @@ function SuperOverStage({
                     size={30}
                   />
                   <span className='sn-so-player-info'>
-                    <b>{p.name}</b>
+                    <span className='sn-so-player-name'>
+                      <b>{p.name}</b>
+                      {mark && <ImpactBadge tone={mark} compact />}
+                    </span>
                     <small>
                       {ROLE_CHIP[p.role]} · OVR {p.rating}
                     </small>
@@ -773,6 +778,7 @@ function SuperOverStage({
             aria-label='Super Over bowler'>
             {bowlers.map((p) => {
               const selected = bowlerId === p.id;
+              const mark = impactMarkFor(match, userTeam, p.id);
               return (
                 <button
                   key={p.id}
@@ -787,7 +793,10 @@ function SuperOverStage({
                     size={30}
                   />
                   <span className='sn-so-player-info'>
-                    <b>{p.name}</b>
+                    <span className='sn-so-player-name'>
+                      <b>{p.name}</b>
+                      {mark && <ImpactBadge tone={mark} compact />}
+                    </span>
                     <small>
                       {ROLE_CHIP[p.role]} · OVR {p.rating}
                     </small>

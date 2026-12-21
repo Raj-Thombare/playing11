@@ -7739,6 +7739,18 @@
   flex: 1;
 }
 
+.season-room .sn-so-player-name {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.season-room .sn-so-player-name b {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
 .season-room .sn-so-player-info b {
   overflow: hidden;
   text-overflow: ellipsis;

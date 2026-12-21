@@ -84,6 +84,7 @@ function BowlerPickButton({
   const balls = card?.balls ?? 0;
   const oversLeft = MAX_OVERS_PER_BOWLER - balls / 6;
   const bowledLastOver = lastOverBowlerId(match) === player.id;
+  const mark = impactMarkFor(match, inn.bowlingTeam, player.id);
   return (
     <button
       type='button'
@@ -108,7 +109,10 @@ function BowlerPickButton({
         size={30}
       />
       <span className='sn-bowler-info'>
-        <b>{player.name}</b>
+        <span className='sn-bowler-name-row'>
+          <b>{player.name}</b>
+          {mark && <ImpactBadge tone={mark} compact />}
+        </span>
         <small>
           {ROLE_SHORT[player.role]} · OVR {player.rating}
           {card && (card.balls > 0 || card.wickets > 0 || card.runs > 0)

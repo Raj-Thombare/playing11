@@ -24,6 +24,18 @@ import {
 } from "@/lib/season/types";
 import { Chip, PlayerHead, ROLE_CHIP, SectionHead, teamOf } from "./shared";
 
+type LineupSlot = string | null;
+
+function slotsFromOrder(order: string[]): LineupSlot[] {
+  return Array.from({ length: 11 }, (_, i) => order[i] ?? null);
+}
+
+interface LineupDraft {
+  slots: LineupSlot[];
+  impactId: string | null;
+  substituteIds?: string[];
+}
+
 export function SquadView({
   season,
   onSave,
@@ -50,8 +62,8 @@ export function SquadView({
   );
   const signature = `${season.lineup.order.join(",")}|${season.lineup.impactId ?? ""}|${(season.lineup.substituteIds ?? []).join(",")}|${injured.join(",")}`;
 
-  const [draft, setDraft] = useState<UserLineup>({
-    order: [...savedResolved.lineup.order],
+  const [draft, setDraft] = useState<LineupDraft>({
+    slots: slotsFromOrder(savedResolved.lineup.order),
     impactId: savedResolved.lineup.impactId,
     substituteIds: [...(savedResolved.lineup.substituteIds ?? [])],
   });
@@ -67,7 +79,7 @@ export function SquadView({
       injuredIdsForTeam(season, teamId)
     );
     setDraft({
-      order: [...resolved.lineup.order],
+      slots: slotsFromOrder(resolved.lineup.order),
       impactId: resolved.lineup.impactId,
       substituteIds: [...(resolved.lineup.substituteIds ?? [])],
     });
@@ -83,12 +95,13 @@ export function SquadView({
     };
   }, []);
 
-  const players = draft.order
+  const order = draft.slots.filter((id): id is string => !!id);
+  const players = order
     .map((id) => byId.get(id))
     .filter((p): p is Player => !!p);
   const validation = validateLineup(players);
   const dirty =
-    draft.order.join(",") !== season.lineup.order.join(",") ||
+    order.join(",") !== season.lineup.order.join(",") ||
     draft.impactId !== (season.lineup.impactId ?? null) ||
     (draft.substituteIds ?? []).join(",") !==
       (season.lineup.substituteIds ?? savedResolved.lineup.substituteIds ?? []).join(",");
@@ -97,7 +110,7 @@ export function SquadView({
     onDirtyChange?.(dirty);
   }, [dirty, onDirtyChange]);
   const bench = pool
-    .filter((p) => !draft.order.includes(p.id))
+    .filter((p) => !order.includes(p.id))
     .sort(
       (a, b) =>
         playerRating(b) - playerRating(a) ||
@@ -106,12 +119,13 @@ export function SquadView({
     );
 
   function withImpact(action: {
-    order: string[];
+    slots: LineupSlot[];
     impactId: string | null;
     substituteIds?: string[];
-  }): UserLineup {
-    const inXI = new Set(action.order);
-    const xiPlayers = action.order
+  }): LineupDraft {
+    const actionOrder = action.slots.filter((id): id is string => !!id);
+    const inXI = new Set(actionOrder);
+    const xiPlayers = actionOrder
       .map((id) => byId.get(id))
       .filter((p): p is Player => !!p);
     const xiOverseas = overseasCount(xiPlayers);
@@ -143,7 +157,7 @@ export function SquadView({
           const p = byId.get(id);
           return !!p && impactPlayerAllowed(xiPlayers, p);
         }) ??
-        bestImpactPlayer(pool, action.order, xiOverseas)?.id ??
+        bestImpactPlayer(pool, actionOrder, xiOverseas)?.id ??
         null;
     }
     if (impactId && !substituteIds.includes(impactId)) {
@@ -152,18 +166,18 @@ export function SquadView({
         IMPACT_RULES.maxSubstitutes
       );
     }
-    return { order: action.order, impactId, substituteIds };
+    return { slots: action.slots, impactId, substituteIds };
   }
 
   const move = (idx: number, dir: -1 | 1) => {
-    if (locked) return;
+    if (locked || !draft.slots[idx]) return;
     const j = idx + dir;
-    if (j < 0 || j >= draft.order.length) return;
-    const order = [...draft.order];
-    [order[idx], order[j]] = [order[j], order[idx]];
+    if (j < 0 || j >= draft.slots.length) return;
+    const slots = [...draft.slots];
+    [slots[idx], slots[j]] = [slots[j], slots[idx]];
     setDraft(
       withImpact({
-        order,
+        slots,
         impactId: draft.impactId,
         substituteIds: draft.substituteIds,
       })
@@ -171,11 +185,12 @@ export function SquadView({
   };
 
   const removeAt = (idx: number) => {
-    if (locked) return;
-    const order = draft.order.filter((_, i) => i !== idx);
+    if (locked || !draft.slots[idx]) return;
+    const slots = [...draft.slots];
+    slots[idx] = null;
     setDraft(
       withImpact({
-        order,
+        slots,
         impactId: draft.impactId,
         substituteIds: draft.substituteIds,
       })
@@ -185,12 +200,12 @@ export function SquadView({
   };
 
   const swapIn = (benchId: string, xiIdx: number) => {
-    if (locked) return;
-    const order = [...draft.order];
-    order[xiIdx] = benchId;
+    if (locked || !draft.slots[xiIdx]) return;
+    const slots = [...draft.slots];
+    slots[xiIdx] = benchId;
     setDraft(
       withImpact({
-        order,
+        slots,
         impactId: draft.impactId === benchId ? null : draft.impactId,
         substituteIds: (draft.substituteIds ?? []).filter((id) => id !== benchId),
       })
@@ -201,27 +216,24 @@ export function SquadView({
 
   const canSwapImpactWith = (xiIdx: number) => {
     const impact = draft.impactId ? byId.get(draft.impactId) : undefined;
-    const outgoing = byId.get(draft.order[xiIdx]);
+    const outgoingId = draft.slots[xiIdx];
+    const outgoing = outgoingId ? byId.get(outgoingId) : undefined;
     if (!impact || !outgoing) return false;
-    const nextOrder = [...draft.order];
-    nextOrder[xiIdx] = impact.id;
-    const nextXI = nextOrder
-      .map((id) => byId.get(id))
-      .filter((p): p is Player => !!p);
     return impactSwapKeepsOverseasCap(players, outgoing, impact);
   };
 
   const swapImpactWith = (xiIdx: number) => {
     if (locked || !canSwapImpactWith(xiIdx) || !draft.impactId) return;
-    const outgoingId = draft.order[xiIdx];
-    const order = [...draft.order];
-    order[xiIdx] = draft.impactId;
+    const outgoingId = draft.slots[xiIdx];
+    if (!outgoingId) return;
+    const slots = [...draft.slots];
+    slots[xiIdx] = draft.impactId;
     const substituteIds = (draft.substituteIds ?? []).map((id) =>
       id === draft.impactId ? outgoingId : id
     );
     if (!substituteIds.includes(outgoingId)) substituteIds.unshift(outgoingId);
     setDraft({
-      order,
+      slots,
       impactId: outgoingId,
       substituteIds: substituteIds.slice(0, IMPACT_RULES.maxSubstitutes),
     });
@@ -231,10 +243,13 @@ export function SquadView({
 
   const benchAction = (id: string) => {
     if (locked) return;
-    if (draft.order.length < 11) {
+    const emptyIdx = draft.slots.findIndex((slot) => slot === null);
+    if (emptyIdx >= 0) {
+      const slots = [...draft.slots];
+      slots[emptyIdx] = id;
       setDraft(
         withImpact({
-          order: [...draft.order, id],
+          slots,
           impactId: draft.impactId === id ? null : draft.impactId,
           substituteIds: (draft.substituteIds ?? []).filter((sid) => sid !== id),
         })
@@ -250,7 +265,11 @@ export function SquadView({
   const autoPick = () => {
     if (locked) return;
     const next = defaultUserLineup(teamId, injured);
-    setDraft(next);
+    setDraft({
+      slots: slotsFromOrder(next.order),
+      impactId: next.impactId,
+      substituteIds: [...(next.substituteIds ?? [])],
+    });
     setPendingSwap(null);
     setPendingImpactSwap(false);
   };
@@ -258,7 +277,7 @@ export function SquadView({
   const resetDraft = () => {
     if (locked) return;
     setDraft({
-      order: [...savedResolved.lineup.order],
+      slots: slotsFromOrder(savedResolved.lineup.order),
       impactId: savedResolved.lineup.impactId,
       substituteIds: [...(savedResolved.lineup.substituteIds ?? [])],
     });
@@ -267,7 +286,7 @@ export function SquadView({
   };
 
   const nominateImpact = (id: string) => {
-    if (locked || draft.order.includes(id)) return;
+    if (locked || order.includes(id)) return;
     const pick = byId.get(id);
     if (!pick || !impactPlayerAllowed(players, pick)) return;
     const substituteIds = [...(draft.substituteIds ?? [])];
@@ -276,7 +295,7 @@ export function SquadView({
       substituteIds.unshift(id);
     }
     setDraft({
-      order: [...draft.order],
+      slots: [...draft.slots],
       impactId: id,
       substituteIds,
     });
@@ -284,7 +303,7 @@ export function SquadView({
   };
 
   const toggleSubstitute = (id: string) => {
-    if (locked || draft.order.includes(id)) return;
+    if (locked || order.includes(id)) return;
     const current = [...(draft.substituteIds ?? [])];
     let substituteIds: string[];
     if (current.includes(id)) {
@@ -297,7 +316,11 @@ export function SquadView({
       draft.impactId && substituteIds.includes(draft.impactId)
         ? draft.impactId
         : substituteIds[0] ?? null;
-    setDraft({ order: [...draft.order], impactId, substituteIds });
+    setDraft({
+      slots: [...draft.slots],
+      impactId,
+      substituteIds,
+    });
     setPendingImpactSwap(false);
   };
 
@@ -319,7 +342,7 @@ export function SquadView({
     )
       return;
     onSave({
-      order: [...draft.order],
+      order: [...order],
       impactId: draft.impactId,
       substituteIds: [...(draft.substituteIds ?? [])],
     });
@@ -332,7 +355,6 @@ export function SquadView({
     flashTimer.current = window.setTimeout(() => setFlash(null), 3400);
   };
 
-  const emptySlots = Math.max(0, 11 - draft.order.length);
   const pendingPlayer = pendingSwap ? byId.get(pendingSwap) : undefined;
 
   return (
@@ -448,13 +470,25 @@ export function SquadView({
             )}
 
             <ol className='sn-lineup-list'>
-              {draft.order.map((id, idx) => {
-                const p = byId.get(id);
-                if (!p) return null;
+              {draft.slots.map((id, idx) => {
+                const p = id ? byId.get(id) : undefined;
+                if (!p) {
+                  return (
+                    <li
+                      key={`empty-${idx}`}
+                      className='sn-lineup-row is-empty'
+                      aria-label={`Empty batting slot ${idx + 1}`}>
+                      <span className='sn-order-num'>{idx + 1}</span>
+                      <span className='sn-empty-slot-text'>
+                        Empty slot — add a player from the bench
+                      </span>
+                    </li>
+                  );
+                }
                 const isCaptain = team.captain === p.name;
                 return (
                   <li
-                    key={id}
+                    key={p.id}
                     className={`sn-lineup-row ${
                       pendingSwap || pendingImpactSwap ? "is-swap-target" : ""
                     }`}>
@@ -527,7 +561,7 @@ export function SquadView({
                           className='sn-icon-btn'
                           aria-label={`Move ${p.name} down the order`}
                           title='Move down'
-                          disabled={locked || idx === draft.order.length - 1}
+                          disabled={locked || idx === draft.slots.length - 1}
                           onClick={() => move(idx, 1)}>
                           ↓
                         </button>
@@ -545,17 +579,6 @@ export function SquadView({
                   </li>
                 );
               })}
-              {Array.from({ length: emptySlots }, (_, i) => (
-                <li
-                  key={`empty-${i}`}
-                  className='sn-lineup-row is-empty'
-                  aria-label='Empty batting slot'>
-                  <span className='sn-order-num'>{draft.order.length + i + 1}</span>
-                  <span className='sn-empty-slot-text'>
-                    Empty slot — swap in a player from the bench
-                  </span>
-                </li>
-              ))}
             </ol>
 
             {impactPick && (
@@ -609,7 +632,7 @@ export function SquadView({
                   <button
                     type='button'
                     className='sn-btn is-gold is-sm'
-                    disabled={locked || draft.order.length < 11}
+                    disabled={locked || order.length < 11}
                     onClick={() => {
                       setPendingSwap(null);
                       setPendingImpactSwap(true);
@@ -798,7 +821,7 @@ export function SquadView({
                       {p.overseas ? ` · ✈ ${p.country}` : ""}
                     </small>
                   </div>
-                  {draft.order.length < 11 ? (
+                  {order.length < 11 ? (
                     <button
                       type='button'
                       className='sn-btn is-gold is-sm'
