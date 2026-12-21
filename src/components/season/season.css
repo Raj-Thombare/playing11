@@ -2441,13 +2441,21 @@
 
 .season-room .sn-ready-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   align-items: start;
 }
 
 .season-room .sn-ready-edit {
   margin-top: 18px;
+}
+
+.season-room .sn-ready-actions {
+  margin-top: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(246, 204, 27, 0.22);
+  background: rgba(246, 204, 27, 0.05);
 }
 
 .season-room .sn-xi-card {

@@ -119,6 +119,18 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
         commit(finishMatch(cur, next));
         return;
       }
+      // Once the user picks an opener or the next batter, resume batting
+      // automatically instead of making them press Auto-play again.
+      if (
+        live &&
+        next.fixtureId === live.fixtureId &&
+        live.awaitingBatter &&
+        !next.awaitingBatter &&
+        next.stage === "live" &&
+        !next.awaitingBowler
+      ) {
+        setAutoPlay(true);
+      }
       if (next.stage !== "live" || next.awaitingBowler || next.awaitingBatter) {
         setAutoPlay(false);
       }

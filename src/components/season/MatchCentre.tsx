@@ -274,6 +274,7 @@ function ReadyStage({
   const decision = match.toss.decision;
   const user = teamOf(match.userTeam);
   const opp = teamOf(otherSide(match, match.userTeam));
+  const userXI = match.userIsHome ? match.homeXI : match.awayXI;
   const oppXI = match.userIsHome ? match.awayXI : match.homeXI;
   const winnerBatsFirst = decision === "bat";
   const battingFirstId = winnerBatsFirst
@@ -292,6 +293,28 @@ function ReadyStage({
           <div className='sn-stage-sub'>{match.venue}</div>
         </div>
         <Chip tone='gold'>Ready</Chip>
+      </div>
+
+      <div className='sn-stage-actions sn-ready-actions'>
+        <button
+          type='button'
+          className='sn-btn is-primary is-big'
+          disabled={lineupDirty}
+          onClick={() => onApplyMatch(startMatch(match))}>
+          Start match →
+        </button>
+        <button
+          type='button'
+          className='sn-btn is-ghost'
+          disabled={lineupDirty}
+          onClick={onFastSim}>
+          ⏩ Fast-sim match
+        </button>
+        <span className='sn-stage-note'>
+          {lineupDirty
+            ? "Save your XI and Impact Player before starting."
+            : "You can still edit the XI, substitutes and Impact Player below. After the first ball the team sheet locks."}
+        </span>
       </div>
 
       <div className='sn-toss-banner'>
@@ -320,6 +343,13 @@ function ReadyStage({
 
       <div className='sn-ready-grid'>
         <XIList
+          players={userXI}
+          teamId={match.userTeam}
+          you
+          impact={match.impactPlayer}
+          impactUsed={match.impactUsed}
+        />
+        <XIList
           players={oppXI}
           teamId={opp.id}
           impact={match.opponentImpactPlayer}
@@ -333,28 +363,6 @@ function ReadyStage({
           onSave={onSaveLineup}
           onDirtyChange={setLineupDirty}
         />
-      </div>
-
-      <div className='sn-stage-actions'>
-        <button
-          type='button'
-          className='sn-btn is-primary is-big'
-          disabled={lineupDirty}
-          onClick={() => onApplyMatch(startMatch(match))}>
-          Start match →
-        </button>
-        <button
-          type='button'
-          className='sn-btn is-ghost'
-          disabled={lineupDirty}
-          onClick={onFastSim}>
-          ⏩ Fast-sim match
-        </button>
-        <span className='sn-stage-note'>
-          {lineupDirty
-            ? "Save your XI and Impact Player before starting."
-            : "You can still edit the XI, substitutes and Impact Player. After the first ball the team sheet locks."}
-        </span>
       </div>
     </div>
   );
