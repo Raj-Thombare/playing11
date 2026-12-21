@@ -31,6 +31,7 @@ import {
 } from "./ratings";
 import {
   activateImpact,
+  availableBatters,
   bowlNextBall,
   bowlNextBallAuto,
   bowlerPickerPlayers,
@@ -49,6 +50,8 @@ import {
   impactSwapCandidates,
   requestImpact,
   selectBowler,
+  selectNextBatter,
+  selectOpeners,
   setApproach,
   setAutoBowler,
   setBowlingPlan,
@@ -682,6 +685,140 @@ test("engine: fast-sim resolves a tied match through the Super Over", () => {
   );
   assert.equal(finished.result!.winnerTeam, finalRound.winner);
   assert.equal(finished.superOver!.awaitingPicks, false);
+});
+
+test("engine: user picks the openers at the start of the batting innings", () => {
+  let match: MatchState | null = null;
+  for (let seed = 1; seed < 150 && !match; seed++) {
+    const base = buildMatch("MI", "CSK", seed, "MI");
+    const tossed = callToss(base, "heads");
+    if (tossed.stage !== "toss" || !tossed.toss.userWon) continue;
+    const decided = chooseTossDecision(tossed, "bat");
+    match = startMatch(decided);
+  }
+  assert.ok(match, "expected a user toss win");
+  assert.equal(match!.stage, "live");
+  assert.equal(match!.innings[0].battingTeam, "MI");
+  assert.equal(match!.awaitingBatter, true);
+  assert.equal(match!.batterPrompt, "openers");
+  const options = availableBatters(match!);
+  assert.equal(options.length, 11);
+  assert.ok(match!.innings[0].batters.every((b) => !b.batted));
+
+  // Invalid nominations are rejected and keep the prompt open.
+  const same = selectOpeners(
+    match!,
+    options[0].playerId,
+    options[0].playerId
+  );
+  assert.equal(same.awaitingBatter, true);
+  assert.equal(same.batterPrompt, "openers");
+  const unknown = selectOpeners(match!, options[0].playerId, "not-a-player");
+  assert.equal(unknown.awaitingBatter, true);
+
+  const striker = options[5];
+  const nonStriker = options[2];
+  const chosen = selectOpeners(match!, striker.playerId, nonStriker.playerId);
+  assert.equal(chosen.awaitingBatter, false);
+  assert.equal(chosen.batterPrompt, null);
+  assert.equal(chosen.innings[0].strikerIdx, 5);
+  assert.equal(chosen.innings[0].nonStrikerIdx, 2);
+  assert.equal(chosen.innings[0].batters[5].batted, true);
+  assert.equal(chosen.innings[0].batters[2].batted, true);
+  assert.equal(chosen.innings[0].batters[0].batted, false);
+  assert.equal(chosen.innings[0].nextBatterIdx, 0);
+
+  const afterBall = bowlNextBall(chosen);
+  const firstBall = [...afterBall.commentary].reverse().find((e) => e.batter);
+  assert.equal(
+    firstBall?.batter,
+    striker.name,
+    "the nominated striker faces the first ball"
+  );
+
+  // Starting with the prompt open and fast-forwarding auto-picks openers and
+  // completes the innings without getting stuck.
+  const auto = fastSimMatch(match!);
+  assert.equal(auto.stage, "complete");
+  assert.equal(auto.awaitingBatter, false);
+  assert.ok(auto.innings[0].batters.filter((b) => b.batted).length >= 2);
+});
+
+test("engine: user chooses the next batter whenever a wicket falls", () => {
+  let match: MatchState | null = null;
+  for (let seed = 1; seed < 200 && !match; seed++) {
+    const base = buildMatch("MI", "CSK", seed, "MI");
+    const tossed = callToss(base, "heads");
+    if (tossed.stage !== "toss" || !tossed.toss.userWon) continue;
+    let live = startMatch(chooseTossDecision(tossed, "bat"));
+    const openers = availableBatters(live);
+    live = selectOpeners(live, openers[0].playerId, openers[1].playerId);
+    let guard = 0;
+    while (
+      live.stage === "live" &&
+      live.innings[0].wickets === 0 &&
+      guard < 300
+    ) {
+      live = bowlNextBall(live);
+      guard += 1;
+    }
+    if (
+      live.stage === "live" &&
+      live.awaitingBatter &&
+      live.batterPrompt === "next" &&
+      live.innings[0].wickets >= 1 &&
+      availableBatters(live).length >= 1
+    ) {
+      match = live;
+    }
+  }
+  assert.ok(match, "expected a user batting wicket in the first innings");
+  const inn = match!.innings[0];
+  const options = availableBatters(match!);
+  const dismissed = inn.batters.find((b) => b.out);
+  const alreadyBatted = inn.batters.find((b) => b.batted && !b.out);
+  assert.ok(dismissed && alreadyBatted);
+
+  // Out or already-batted players cannot be sent in again.
+  const rejectedOut = selectNextBatter(match!, dismissed!.playerId);
+  assert.equal(rejectedOut.awaitingBatter, true);
+  assert.equal(rejectedOut.batterPrompt, "next");
+  const rejectedBatted = selectNextBatter(match!, alreadyBatted!.playerId);
+  assert.equal(rejectedBatted.awaitingBatter, true);
+
+  const chosen = options[options.length - 1];
+  const after = selectNextBatter(match!, chosen.playerId);
+  assert.equal(after.awaitingBatter, false);
+  assert.equal(after.batterPrompt, null);
+  assert.equal(
+    after.innings[0].batters.find((b) => b.playerId === chosen.playerId)
+      ?.batted,
+    true
+  );
+  const innAfter = after.innings[0];
+  const atCrease = [
+    innAfter.batters[innAfter.strikerIdx],
+    innAfter.batters[innAfter.nonStrikerIdx],
+  ];
+  assert.ok(
+    atCrease.every((b) => b && !b.out),
+    "both batters at the crease should be not out"
+  );
+  assert.ok(
+    atCrease.some((b) => b.playerId === chosen.playerId),
+    "the chosen batter should take his place at the crease"
+  );
+
+  const strikerAfter = innAfter.batters[innAfter.strikerIdx];
+  const next = bowlNextBall(after);
+  const latest = [...next.commentary]
+    .reverse()
+    .find((e) => e.batter && e.inningsIndex === next.currentInnings);
+  assert.equal(latest?.batter, strikerAfter.name);
+
+  const done = fastForwardInnings(next);
+  assert.equal(done.stage, "break");
+  assert.equal(done.awaitingBatter, false);
 });
 
 test("engine: misfields and dropped catches appear in commentary", () => {

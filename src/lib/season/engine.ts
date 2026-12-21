@@ -268,6 +268,8 @@ export function createMatch(opts: CreateMatchOptions): MatchState {
     playerCondition: { ...(opts.playerCondition ?? {}) },
     autoBowler: false,
     awaitingBowler: false,
+    awaitingBatter: false,
+    batterPrompt: null,
     impactPlayer: impact,
     impactUsed: false,
     opponentImpactPlayer: opponentImpact,
@@ -357,6 +359,7 @@ function currentInningsOf(m: MatchState): InningsState | undefined {
 export function bowlNextBall(match: MatchState): MatchState {
   const m = clone(match);
   if (m.stage !== "live") return m;
+  if (m.awaitingBatter) autoResolveBatterPromptDraft(m);
   const inn = currentInningsOf(m);
   if (!inn || inn.closed) return m;
 
@@ -553,6 +556,7 @@ function startInningsDraft(m: MatchState, battingTeam: TeamId): void {
   const bowlingTeam: TeamId =
     battingTeam === m.homeTeam ? m.awayTeam : m.homeTeam;
   const battingXI = teamXI(m, battingTeam);
+  const userPicksOpeners = battingTeam === m.userTeam && userParticipates(m);
   const batters: BatterCard[] = battingXI.map((p) => ({
     playerId: p.id,
     name: p.name,
@@ -565,8 +569,10 @@ function startInningsDraft(m: MatchState, battingTeam: TeamId): void {
     batted: false,
     out: false,
   }));
-  if (batters[0]) batters[0].batted = true;
-  if (batters[1]) batters[1].batted = true;
+  if (!userPicksOpeners) {
+    if (batters[0]) batters[0].batted = true;
+    if (batters[1]) batters[1].batted = true;
+  }
 
   const inningsIndex = m.innings.length;
   const inn: InningsState = {
@@ -598,6 +604,8 @@ function startInningsDraft(m: MatchState, battingTeam: TeamId): void {
   m.currentInnings = (inningsIndex === 1 ? 1 : 0) as 0 | 1;
   m.stage = "live";
   m.awaitingBowler = false;
+  m.awaitingBatter = userPicksOpeners;
+  m.batterPrompt = userPicksOpeners ? "openers" : null;
   ensureMatchTactics(m);
   m.momentum = 0;
   m.timeoutActive = false;
@@ -933,6 +941,171 @@ export function selectBowler(match: MatchState, playerId: string): MatchState {
   const ok = eligibleBowlers(m).some((p) => p.id === playerId);
   if (!ok) return m;
   assignBowler(m, inn, playerId);
+  return m;
+}
+
+/* ------------------------------------------------------------------ */
+/* batting order selection                                             */
+/* ------------------------------------------------------------------ */
+
+/** Batters yet to walk in for the current innings. */
+export function availableBatters(match: MatchState): BatterCard[] {
+  const inn = currentInningsOf(match);
+  if (!inn || inn.closed) return [];
+  return inn.batters.filter((b) => !b.batted && !b.out && !b.didNotBat);
+}
+
+function chooseOpenersDraft(
+  m: MatchState,
+  strikerIdx: number,
+  nonStrikerIdx: number
+): boolean {
+  const inn = currentInningsOf(m);
+  if (!inn || inn.closed) return false;
+  if (strikerIdx === nonStrikerIdx) return false;
+  const striker = inn.batters[strikerIdx];
+  const nonStriker = inn.batters[nonStrikerIdx];
+  if (!striker || !nonStriker) return false;
+  if (
+    striker.batted ||
+    nonStriker.batted ||
+    striker.out ||
+    nonStriker.out ||
+    striker.didNotBat ||
+    nonStriker.didNotBat
+  ) {
+    return false;
+  }
+  striker.batted = true;
+  nonStriker.batted = true;
+  inn.strikerIdx = strikerIdx;
+  inn.nonStrikerIdx = nonStrikerIdx;
+  const next = nextAvailableBatterIdx(inn);
+  inn.nextBatterIdx = next >= 0 ? next : inn.batters.length;
+  m.awaitingBatter = false;
+  m.batterPrompt = null;
+  return true;
+}
+
+/**
+ * Send the selected batter in for the batter who was just dismissed. The
+ * dismissed batter's crease slot is the one still pointing at an out card (the
+ * other slot holds the surviving batter, including after an over-end swap).
+ */
+function installNextBatterDraft(
+  m: MatchState,
+  inn: InningsState,
+  cardIdx: number
+): boolean {
+  const card = inn.batters[cardIdx];
+  if (!card || card.batted || card.out || card.didNotBat) return false;
+  const strikerCard = inn.batters[inn.strikerIdx];
+  const nonStrikerCard = inn.batters[inn.nonStrikerIdx];
+  const slot = strikerCard?.out
+    ? inn.strikerIdx
+    : nonStrikerCard?.out
+      ? inn.nonStrikerIdx
+      : inn.strikerIdx;
+  card.batted = true;
+  if (slot === inn.nonStrikerIdx) inn.nonStrikerIdx = cardIdx;
+  else inn.strikerIdx = cardIdx;
+  const next = nextAvailableBatterIdx(inn);
+  inn.nextBatterIdx = next >= 0 ? next : inn.batters.length;
+  m.awaitingBatter = false;
+  m.batterPrompt = null;
+  return true;
+}
+
+/**
+ * Safety net for simulated/auto-played balls: pick the next batter in the
+ * batting order if the user has not made a choice yet.
+ */
+function autoResolveBatterPromptDraft(m: MatchState): void {
+  if (!m.awaitingBatter) return;
+  const inn = currentInningsOf(m);
+  if (!inn || inn.closed) {
+    m.awaitingBatter = false;
+    m.batterPrompt = null;
+    return;
+  }
+  if (m.batterPrompt === "openers") {
+    const picks: number[] = [];
+    for (let i = 0; i < inn.batters.length && picks.length < 2; i++) {
+      const b = inn.batters[i];
+      if (!b.batted && !b.out && !b.didNotBat) picks.push(i);
+    }
+    if (picks.length === 2 && chooseOpenersDraft(m, picks[0], picks[1])) {
+      return;
+    }
+  } else if (m.batterPrompt === "next") {
+    const idx = nextAvailableBatterIdx(inn);
+    if (idx >= 0 && installNextBatterDraft(m, inn, idx)) return;
+  }
+  m.awaitingBatter = false;
+  m.batterPrompt = null;
+}
+
+/** Choose the two opening batters; the striker faces the first ball. */
+export function selectOpeners(
+  match: MatchState,
+  strikerId: string,
+  nonStrikerId: string
+): MatchState {
+  const m = clone(match);
+  if (
+    m.stage !== "live" ||
+    !m.awaitingBatter ||
+    m.batterPrompt !== "openers"
+  ) {
+    return m;
+  }
+  const inn = currentInningsOf(m);
+  if (
+    !inn ||
+    inn.closed ||
+    !userParticipates(m) ||
+    inn.battingTeam !== m.userTeam ||
+    strikerId === nonStrikerId
+  ) {
+    return m;
+  }
+  const strikerIdx = inn.batters.findIndex((b) => b.playerId === strikerId);
+  const nonStrikerIdx = inn.batters.findIndex(
+    (b) => b.playerId === nonStrikerId
+  );
+  if (strikerIdx < 0 || nonStrikerIdx < 0) return m;
+  chooseOpenersDraft(m, strikerIdx, nonStrikerIdx);
+  return m;
+}
+
+/** Send in the chosen batter after a wicket. */
+export function selectNextBatter(
+  match: MatchState,
+  playerId: string
+): MatchState {
+  const m = clone(match);
+  if (
+    m.stage !== "live" ||
+    !m.awaitingBatter ||
+    m.batterPrompt !== "next"
+  ) {
+    return m;
+  }
+  const inn = currentInningsOf(m);
+  if (
+    !inn ||
+    inn.closed ||
+    !userParticipates(m) ||
+    inn.battingTeam !== m.userTeam
+  ) {
+    return m;
+  }
+  const idx = inn.batters.findIndex(
+    (b) =>
+      b.playerId === playerId && !b.batted && !b.out && !b.didNotBat
+  );
+  if (idx < 0) return m;
+  installNextBatterDraft(m, inn, idx);
   return m;
 }
 
@@ -1791,6 +1964,7 @@ function dismissalFor(
 
 function deliverBall(m: MatchState, inn: InningsState): void {
   if (inn.closed || m.stage !== "live") return;
+  if (m.awaitingBatter) autoResolveBatterPromptDraft(m);
   const battingXI = teamXI(m, inn.battingTeam);
   const bowlingXI = teamXI(m, inn.bowlingTeam);
   const striker = inn.batters[inn.strikerIdx];
@@ -2152,10 +2326,8 @@ function deliverBall(m: MatchState, inn: InningsState): void {
     inn.partnershipBalls = 0;
 
     const incomingIdx = nextAvailableBatterIdx(inn);
-    const incoming =
-      inn.wickets < WICKETS_ALL_OUT && incomingIdx >= 0
-        ? inn.batters[incomingIdx]
-        : null;
+    const hasIncoming =
+      inn.wickets < WICKETS_ALL_OUT && incomingIdx >= 0;
     noteBall(
       "wicket",
       "W",
@@ -2163,6 +2335,18 @@ function deliverBall(m: MatchState, inn: InningsState): void {
       { label: "W", kind: "wicket" },
       { big: true, detail: `${batter.name} ${d.text}` }
     );
+    if (userBatting) {
+      // The user picks who comes in next once the delivery is fully processed.
+      bumpMomentum(m, -6.2);
+      tickTimeout(m);
+      if (wasLegal) checkInningsEndAfterDelivery(m, inn, true);
+      if (m.stage === "live" && !inn.closed && hasIncoming) {
+        m.awaitingBatter = true;
+        m.batterPrompt = "next";
+      }
+      return;
+    }
+    const incoming = hasIncoming ? inn.batters[incomingIdx] : null;
     if (incoming) {
       incoming.batted = true;
       inn.strikerIdx = incomingIdx;
@@ -2416,6 +2600,8 @@ function finishInningsDraft(m: MatchState, reason?: InningsState["closeReason"])
         ? "target"
         : "overs");
   m.awaitingBowler = false;
+  m.awaitingBatter = false;
+  m.batterPrompt = null;
 
   if (m.currentInnings === 0) {
     m.target = inn.runs + 1;
@@ -2752,6 +2938,8 @@ function setupSuperOverDraft(m: MatchState, round?: number): void {
   };
   m.stage = "superOver";
   m.awaitingBowler = false;
+  m.awaitingBatter = false;
+  m.batterPrompt = null;
   pushEvent(m, {
     kind: "innings",
     over: 20,
@@ -3103,6 +3291,7 @@ export function fastForwardInnings(match: MatchState): MatchState {
       finishInningsDraft(m);
       break;
     }
+    if (m.awaitingBatter) autoResolveBatterPromptDraft(m);
     if (m.pendingImpact && impactWindow(m)) applyPendingImpactDraft(m);
     if (m.currentInnings === 1 && canActivateImpact(m)) activateImpactDraft(m);
     if (userParticipates(m)) {
@@ -3174,6 +3363,7 @@ export function fastSimMatch(match: MatchState): MatchState {
       continue;
     }
     if (m.stage !== "live") break;
+    if (m.awaitingBatter) autoResolveBatterPromptDraft(m);
     if (canActivateImpact(m)) {
       activateImpactDraft(m);
     }

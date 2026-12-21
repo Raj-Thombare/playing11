@@ -335,6 +335,10 @@ export interface MatchState {
   playerCondition?: Record<string, PlayerCondition>;
   autoBowler: boolean;
   awaitingBowler: boolean;
+  /** true when the user must choose the openers or the next batter */
+  awaitingBatter: boolean;
+  /** which batting choice is pending while awaitingBatter is true */
+  batterPrompt: "openers" | "next" | null;
   /** optional impact player (user team) — default pick among the five substitutes */
   impactPlayer: MatchPlayer | null;
   impactUsed: boolean;

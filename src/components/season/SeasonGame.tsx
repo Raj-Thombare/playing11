@@ -119,7 +119,9 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
         commit(finishMatch(cur, next));
         return;
       }
-      if (next.stage !== "live" || next.awaitingBowler) setAutoPlay(false);
+      if (next.stage !== "live" || next.awaitingBowler || next.awaitingBatter) {
+        setAutoPlay(false);
+      }
       commit({ ...cur, activeMatch: next, updatedAt: Date.now() });
     },
     [commit]
@@ -127,20 +129,37 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
 
   const liveStage = state?.activeMatch?.stage;
   const awaitingBowler = state?.activeMatch?.awaitingBowler ?? false;
+  const awaitingBatter = state?.activeMatch?.awaitingBatter ?? false;
   const liveInnings = state?.activeMatch?.currentInnings;
   const liveFixtureId = state?.activeMatch?.fixtureId;
 
   useEffect(() => {
     if (!autoPlay) return;
-    if (liveStage !== "live" || awaitingBowler) return;
+    if (liveStage !== "live" || awaitingBowler || awaitingBatter) return;
     const id = window.setInterval(() => {
       const cur = stateRef.current;
       const m = cur?.activeMatch;
-      if (!cur || !m || m.stage !== "live" || m.awaitingBowler) return;
+      if (
+        !cur ||
+        !m ||
+        m.stage !== "live" ||
+        m.awaitingBowler ||
+        m.awaitingBatter
+      ) {
+        return;
+      }
       applyMatch(bowlNextBallAuto(m));
     }, 460);
     return () => window.clearInterval(id);
-  }, [autoPlay, liveStage, awaitingBowler, liveInnings, liveFixtureId, applyMatch]);
+  }, [
+    autoPlay,
+    liveStage,
+    awaitingBowler,
+    awaitingBatter,
+    liveInnings,
+    liveFixtureId,
+    applyMatch,
+  ]);
 
   // Defensive: never keep the auto-play clock running once the match ends.
   useEffect(() => {

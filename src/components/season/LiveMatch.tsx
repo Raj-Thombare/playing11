@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  availableBatters,
   bowlerPickerPlayers,
   impactSwapForTeam,
   lastOverBowlerId,
   selectBowler,
+  selectNextBatter,
+  selectOpeners,
   setApproach,
   setAutoBowler,
   setField,
@@ -235,6 +238,17 @@ export function LiveMatch({
 }) {
   const inn = match.innings[match.currentInnings];
   const [partTimeOpen, setPartTimeOpen] = useState(false);
+  const [openerPicks, setOpenerPicks] = useState<
+    [string | null, string | null]
+  >([null, null]);
+  useEffect(() => {
+    setOpenerPicks([null, null]);
+  }, [
+    match.fixtureId,
+    match.currentInnings,
+    match.batterPrompt,
+    match.awaitingBatter,
+  ]);
   if (!inn) return null;
 
   const battingTeam = teamOf(inn.battingTeam);
@@ -242,8 +256,42 @@ export function LiveMatch({
   const userIsBatting = inn.battingTeam === match.userTeam;
   const userIsBowling = inn.bowlingTeam === match.userTeam;
 
+  const awaitingBatter = userIsBatting && !!match.awaitingBatter;
+  const awaitingOpeners = awaitingBatter && match.batterPrompt === "openers";
+  const awaitingNextBatter = awaitingBatter && !awaitingOpeners;
+  const batterOptions = awaitingBatter ? availableBatters(match) : [];
+  const openerStriker =
+    batterOptions.find((p) => p.playerId === openerPicks[0]) ?? null;
+  const openerNonStriker =
+    batterOptions.find((p) => p.playerId === openerPicks[1]) ?? null;
+  const openerReady = !!openerStriker && !!openerNonStriker;
+  const toggleOpener = (id: string) => {
+    setOpenerPicks(() => {
+      if (openerStriker?.playerId === id) {
+        return [null, openerNonStriker?.playerId ?? null];
+      }
+      if (openerNonStriker?.playerId === id) {
+        return [openerStriker?.playerId ?? null, null];
+      }
+      if (!openerStriker) {
+        return [id, openerNonStriker?.playerId ?? null];
+      }
+      if (!openerNonStriker) {
+        return [openerStriker.playerId, id];
+      }
+      return [openerStriker.playerId, openerNonStriker.playerId];
+    });
+  };
+
   const striker = creaseBatter(inn, inn.strikerIdx);
   const nonStriker = creaseBatter(inn, inn.nonStrikerIdx);
+  const creaseList: Array<BatterCard | undefined> = awaitingOpeners
+    ? []
+    : awaitingNextBatter
+      ? [inn.batters[inn.strikerIdx], inn.batters[inn.nonStrikerIdx]].filter(
+          (b): b is BatterCard => !!b && !b.out
+        )
+      : [striker, nonStriker];
   const bowlerCard = inn.bowlers.find(
     (b) => b.playerId === inn.currentBowlerId
   );
@@ -284,9 +332,18 @@ export function LiveMatch({
       setAutoPlay(false);
       return;
     }
-    if (match.awaitingBowler) return;
+    if (match.awaitingBowler || awaitingBatter) return;
     setAutoPlay(true);
   };
+
+  const actionLocked = match.awaitingBowler || awaitingBatter;
+  const actionLabel = awaitingBatter
+    ? match.batterPrompt === "openers"
+      ? "Pick your openers first"
+      : "Pick the next batter first"
+    : match.awaitingBowler
+      ? "Pick a bowler first"
+      : "Bowl next ball";
 
   return (
     <div className='sn-live'>
@@ -392,6 +449,166 @@ export function LiveMatch({
 
       <div className='sn-live-grid'>
         <div className='sn-live-col'>
+          {awaitingBatter && (
+            <section
+              className='sn-card sn-batter-pick'
+              aria-label={
+                awaitingOpeners
+                  ? "Choose your opening batters"
+                  : "Choose the next batter"
+              }>
+              <div className='sn-card-head'>
+                <span>
+                  {awaitingOpeners ? "Choose your openers" : "Who comes in next?"}
+                </span>
+                <Chip tone='gold'>{battingTeam.short}</Chip>
+              </div>
+              {awaitingOpeners ? (
+                <>
+                  <p className='sn-hint'>
+                    Pick the striker who faces the first ball, then his partner
+                    at the non-striker&apos;s end.
+                  </p>
+                  <div className='sn-opener-slots'>
+                    {[
+                      { label: "Striker", pick: openerStriker, hint: "Faces first ball" },
+                      {
+                        label: "Non-striker",
+                        pick: openerNonStriker,
+                        hint: "Takes the other end",
+                      },
+                    ].map((slot) => (
+                      <div
+                        key={slot.label}
+                        className={`sn-opener-slot ${
+                          slot.pick ? "is-filled" : ""
+                        }`}>
+                        <span className='sn-opener-role'>{slot.label}</span>
+                        {slot.pick ? (
+                          <span className='sn-opener-name'>
+                            <PlayerHead
+                              playerId={slot.pick.playerId}
+                              teamId={inn.battingTeam}
+                              name={slot.pick.name}
+                              size={26}
+                            />
+                            {slot.pick.name}
+                          </span>
+                        ) : (
+                          <span className='sn-opener-empty'>{slot.hint}</span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                  <div className='sn-bowler-group'>
+                    <div className='sn-bowler-group-label'>Available batters</div>
+                    <div className='sn-bowler-grid'>
+                      {batterOptions.map((p) => {
+                        const order =
+                          openerStriker?.playerId === p.playerId
+                            ? 0
+                            : openerNonStriker?.playerId === p.playerId
+                              ? 1
+                              : -1;
+                        const selected = order >= 0;
+                        return (
+                          <button
+                            key={p.playerId}
+                            type='button'
+                            className={`sn-bowler-btn ${
+                              selected ? "is-selected" : ""
+                            }`}
+                            aria-pressed={selected}
+                            disabled={!selected && openerReady}
+                            onClick={() => toggleOpener(p.playerId)}>
+                            <PlayerHead
+                              playerId={p.playerId}
+                              teamId={inn.battingTeam}
+                              name={p.name}
+                              size={30}
+                            />
+                            <span className='sn-bowler-info'>
+                              <b>{p.name}</b>
+                              <small>
+                                {ROLE_CHIP[p.role]} · OVR {p.rating}
+                              </small>
+                            </span>
+                            {selected && (
+                              <span className='sn-bowler-left'>
+                                {order === 0 ? "Striker" : "Non-striker"}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className='sn-action-row'>
+                    <button
+                      type='button'
+                      className='sn-btn is-primary is-big'
+                      disabled={!openerReady}
+                      onClick={() => {
+                        if (openerStriker && openerNonStriker) {
+                          onApplyMatch(
+                            selectOpeners(
+                              match,
+                              openerStriker.playerId,
+                              openerNonStriker.playerId
+                            )
+                          );
+                        }
+                      }}>
+                      Start innings →
+                    </button>
+                    <span className='sn-stage-note'>
+                      {openerReady
+                        ? `${openerStriker.name} faces the first ball; ${openerNonStriker.name} is at the other end.`
+                        : "Choose two batters to open the innings."}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className='sn-hint'>
+                    Wicket down. Choose the next batter to walk out to the
+                    middle.
+                  </p>
+                  {batterOptions.length === 0 ? (
+                    <div className='sn-await-note'>
+                      No batters available.
+                    </div>
+                  ) : (
+                    <div className='sn-bowler-grid'>
+                      {batterOptions.map((p) => (
+                        <button
+                          key={p.playerId}
+                          type='button'
+                          className='sn-bowler-btn'
+                          onClick={() =>
+                            onApplyMatch(selectNextBatter(match, p.playerId))
+                          }>
+                          <PlayerHead
+                            playerId={p.playerId}
+                            teamId={inn.battingTeam}
+                            name={p.name}
+                            size={30}
+                          />
+                          <span className='sn-bowler-info'>
+                            <b>{p.name}</b>
+                            <small>
+                              {ROLE_CHIP[p.role]} · OVR {p.rating}
+                            </small>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
+          )}
+
           {/* --------------------------- at the crease --------------------------- */}
           <section className='sn-card sn-crease-card'>
             <div className='sn-card-head'>
@@ -401,15 +618,20 @@ export function LiveMatch({
               </span>
             </div>
             <div className='sn-batters'>
-              {[striker, nonStriker].map((b, i) => {
-                if (!b) return null;
-                const onStrike =
-                  i === 0 &&
-                  inn.batters[inn.strikerIdx]?.playerId === b.playerId;
-                return (
-                  <div
-                    key={`${b.playerId}-${i}`}
-                    className={`sn-batter ${onStrike ? "is-striker" : ""}`}>
+              {awaitingOpeners ? (
+                <div className='sn-await-note'>
+                  Openers yet to be chosen — pick them above.
+                </div>
+              ) : (
+                creaseList.map((b, i) => {
+                  if (!b) return null;
+                  const onStrike =
+                    inn.batters[inn.strikerIdx]?.playerId === b.playerId &&
+                    !inn.batters[inn.strikerIdx]?.out;
+                  return (
+                    <div
+                      key={`${b.playerId}-${i}`}
+                      className={`sn-batter ${onStrike ? "is-striker" : ""}`}>
                     <PlayerHead
                       playerId={b.playerId}
                       teamId={inn.battingTeam}
@@ -440,7 +662,15 @@ export function LiveMatch({
                     </div>
                   </div>
                 );
-              })}
+                })
+              )}
+              {awaitingNextBatter && (
+                <div className='sn-batter sn-batter-placeholder'>
+                  <span className='sn-await-note'>
+                    Next batter incoming — choose above.
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className='sn-crease-meta'>
@@ -708,20 +938,24 @@ export function LiveMatch({
               <button
                 type='button'
                 className='sn-btn is-primary is-big'
-                disabled={match.awaitingBowler}
+                disabled={actionLocked}
                 onClick={onAdvanceBall}>
-                {match.awaitingBowler ? "Pick a bowler first" : "Bowl next ball"}
+                {actionLabel}
               </button>
               <div className='sn-action-sub'>
                 <button
                   type='button'
                   className={`sn-btn is-ghost ${autoPlay ? "is-active" : ""}`}
-                  disabled={match.awaitingBowler}
+                  disabled={actionLocked}
                   aria-pressed={autoPlay}
                   title={
-                    match.awaitingBowler
-                      ? "Pick a bowler to start auto-play"
-                      : "Bowl one ball every half second"
+                    awaitingBatter
+                      ? match.batterPrompt === "openers"
+                        ? "Pick your openers to start auto-play"
+                        : "Pick the next batter to start auto-play"
+                      : match.awaitingBowler
+                        ? "Pick a bowler to start auto-play"
+                        : "Bowl one ball every half second"
                   }
                   onClick={toggleAutoPlay}>
                   {autoPlay ? "❚❚ Pause auto-play" : "▶ Auto-play"}
