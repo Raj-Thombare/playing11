@@ -1,4 +1,9 @@
 import type { Role, TeamId } from "@/data/teams";
+import type {
+  RatingConfidence,
+  RatingSource,
+  RatingTrajectory,
+} from "@/lib/ratings/types";
 
 /* ====================================================================
  * IPL 2027 Season — Manager Mode
@@ -74,11 +79,27 @@ export interface MatchPlayer {
   id: string;
   name: string;
   role: Role;
-  /** 1–100 game rating derived from the player's price (auction bid / retention fee). */
+  /** 1–100 current-ability rating from cricket records only (see PlayerRatingProfile). */
   rating: number;
+  /** Contract / display data only — never feeds rating, selection or simulation. */
   price: number;
   overseas: boolean;
   country: string;
+  /** Optional rating-model breakdown (present for roster players via toMatchPlayer). */
+  batting?: number;
+  bowling?: number;
+  fielding?: number;
+  potential?: number;
+  xFactor?: number;
+  consistency?: number;
+  bigMatch?: number;
+  adaptability?: number;
+  experience?: number;
+  age?: number | null;
+  ageKnown?: boolean;
+  trajectory?: RatingTrajectory;
+  confidence?: RatingConfidence;
+  source?: RatingSource;
 }
 
 export interface BatterCard {

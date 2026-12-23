@@ -108,7 +108,7 @@ function XIList({
                   {ROLE_CHIP[p.role]} · {p.overseas ? `${p.country} ✈` : "India"}
                 </span>
               </span>
-              <span className='sn-ovr' title='Game rating (derived from auction price)'>
+              <span className='sn-ovr' title='OVR — current ability from career cricket records'>
                 {p.rating}
               </span>
             </li>

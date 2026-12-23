@@ -11,12 +11,12 @@ import { validateXI } from "./xi";
  *   - at least 1 wicketkeeper
  *   - at least 5 bowling options (specialists + all-rounders), at least 5 batting options
  *
- * Scoring per player is driven by past records:
+ * Scoring per player is driven by past on-field records only:
  *   batters    -> runs/match, career average, strike rate
  *   bowlers    -> wickets/match, economy (lower is better)
  *   all-rounders -> blend of both, plus a dual-threat bonus
- * plus a small "asset" term from the contract (proxy for franchise trust)
- * and a captain boost when "build around captain" is on.
+ * plus a captain boost when "build around captain" is on. Auction price is
+ * never an input.
  */
 
 export interface PickReason {
@@ -56,7 +56,6 @@ export function playerScore(p: Player): { bat: number; bowl: number; total: numb
       total = bowl * 1.0 + bat * 0.15;
       break;
   }
-  total += Math.min(6, p.price * 0.16); // asset quality
   return { bat, bowl, total: Math.round(total * 100) / 100 };
 }
 

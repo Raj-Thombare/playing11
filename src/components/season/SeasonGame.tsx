@@ -502,9 +502,8 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
             <b>IPL 2027 Season Mode</b> — an unofficial fan game. Not affiliated
             with the Indian Premier League, BCCI or any franchise. Squads come
             from this site&apos;s IPL 2027 dataset; player ratings are derived
-            from this game&apos;s auction and retention prices, and every
-            fixture, score, injury and table is game-generated and saved in your
-            browser.
+            from career cricket records only, and every fixture, score, injury
+            and table is game-generated and saved in your browser.
           </p>
         </footer>
       </div>

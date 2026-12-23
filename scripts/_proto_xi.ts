@@ -16,7 +16,7 @@ const OPENERS: Record<TeamId, string[]> = {
 };
 
 const ROLE_ORDER: Role[] = ["BAT", "WK", "AR", "PACE", "SPIN"];
-const byRatingDesc = (a: Player, b: Player) => playerRating(b) - playerRating(a) || b.price - a.price || a.name.localeCompare(b.name);
+const byRatingDesc = (a: Player, b: Player) => playerRating(b) - playerRating(a) || a.name.localeCompare(b.name);
 
 function choose(pool: Player[], forced: Player[]) {
   const players = pool.filter((p) => !p.retired);
@@ -36,7 +36,7 @@ function choose(pool: Player[], forced: Player[]) {
     const picks = [...rp.indian.slice(0, inNeed), ...rp.overseas.slice(0, ov)];
     return { sum: picks.reduce((n,p)=>n+playerRating(p),0), picks };
   }
-  let best: { sum:number; picks:Player[]; tie:number } | null = null;
+  let best: { sum:number; picks:Player[] } | null = null;
   const counts: Record<Role, number> = { BAT:0, WK:0, AR:0, PACE:0, SPIN:0 };
   function evaluate() {
     if (counts.WK < 1 || counts.WK > 2) return;
@@ -98,8 +98,7 @@ function choose(pool: Player[], forced: Player[]) {
     // Wait dp starts with forced players already; role loop adds all others; next array should reset each role but keep forced pre-loaded only before first role. Yes works because first iteration reads dp[forcedOv].
     const finals = dp.filter((x): x is {sum:number;picks:Player[]} => !!x);
     for (const f of finals) {
-      const tie = f.picks.reduce((n,p)=>n+p.price,0);
-      if (!best || f.sum > best.sum || (f.sum === best.sum && tie > best.tie)) best = { sum: f.sum, picks: f.picks, tie };
+      if (!best || f.sum > best.sum) best = { sum: f.sum, picks: f.picks };
     }
   }
   function search(idx: number, remaining: number) {

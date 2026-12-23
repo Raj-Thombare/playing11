@@ -146,9 +146,20 @@ function PlayerScreen({
                   </div>
                   <div className="ar-stat">
                     <dt>Rating</dt>
-                    <dd title={lot.ratingSource === "placeholder" ? "Placeholder estimate" : "Rating from auction data"}>
+                    <dd
+                      title={
+                        lot.ratingSource === "career-record"
+                          ? "OVR from IPL career stats plus international/domestic records"
+                          : lot.ratingSource === "ipl-only"
+                            ? "OVR from IPL career stats only (no other career records available)"
+                            : lot.ratingSource === "role-baseline"
+                              ? "Low-confidence role baseline — no career records available"
+                              : "Manually supplied rating"
+                      }>
                       ★ {lot.rating}
-                      {lot.ratingSource === "placeholder" && <span className="ar-est">EST</span>}
+                      {lot.ratingSource === "role-baseline" && (
+                        <span className="ar-est">EST</span>
+                      )}
                     </dd>
                   </div>
                   <div className="ar-stat">

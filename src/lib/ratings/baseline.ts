@@ -1,0 +1,111 @@
+import type { Role } from "@/data/teams";
+import type { PlayerRatingProfile } from "./types";
+
+/**
+ * Explicit low-confidence role baselines used when no usable career record
+ * exists. They are deliberately not tied to price, contract or draft order:
+ * a player with no evidence gets the same neutral baseline for his role.
+ */
+const ROLE_BASELINES: Record<Role, PlayerRatingProfile> = {
+  BAT: {
+    ovr: 48,
+    batting: 47,
+    bowling: 19,
+    fielding: 56,
+    potential: 48,
+    xFactor: 30,
+    consistency: 32,
+    bigMatch: 30,
+    adaptability: 31,
+    experience: 0,
+    age: null,
+    ageKnown: false,
+    trajectory: "unknown",
+    confidence: "low",
+    source: "role-baseline",
+    formats: [],
+    sampleMatches: 0,
+  },
+  WK: {
+    ovr: 48,
+    batting: 47,
+    bowling: 19,
+    fielding: 59,
+    potential: 48,
+    xFactor: 30,
+    consistency: 32,
+    bigMatch: 30,
+    adaptability: 31,
+    experience: 0,
+    age: null,
+    ageKnown: false,
+    trajectory: "unknown",
+    confidence: "low",
+    source: "role-baseline",
+    formats: [],
+    sampleMatches: 0,
+  },
+  AR: {
+    ovr: 47,
+    batting: 45,
+    bowling: 45,
+    fielding: 56,
+    potential: 47,
+    xFactor: 30,
+    consistency: 32,
+    bigMatch: 30,
+    adaptability: 37,
+    experience: 0,
+    age: null,
+    ageKnown: false,
+    trajectory: "unknown",
+    confidence: "low",
+    source: "role-baseline",
+    formats: [],
+    sampleMatches: 0,
+  },
+  PACE: {
+    ovr: 47,
+    batting: 23,
+    bowling: 47,
+    fielding: 56,
+    potential: 47,
+    xFactor: 30,
+    consistency: 32,
+    bigMatch: 30,
+    adaptability: 31,
+    experience: 0,
+    age: null,
+    ageKnown: false,
+    trajectory: "unknown",
+    confidence: "low",
+    source: "role-baseline",
+    formats: [],
+    sampleMatches: 0,
+  },
+  SPIN: {
+    ovr: 47,
+    batting: 21,
+    bowling: 47,
+    fielding: 56,
+    potential: 47,
+    xFactor: 30,
+    consistency: 32,
+    bigMatch: 30,
+    adaptability: 31,
+    experience: 0,
+    age: null,
+    ageKnown: false,
+    trajectory: "unknown",
+    confidence: "low",
+    source: "role-baseline",
+    formats: [],
+    sampleMatches: 0,
+  },
+};
+
+/** Fresh copy of the low-confidence baseline for a role. */
+export function roleBaselineProfile(role: Role): PlayerRatingProfile {
+  const base = ROLE_BASELINES[role] ?? ROLE_BASELINES.BAT;
+  return { ...base, formats: [] };
+}

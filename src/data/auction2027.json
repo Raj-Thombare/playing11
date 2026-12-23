@@ -7,15 +7,17 @@
     "totalLots": 215,
     "totalSets": 39,
     "moneyUnit": "lakhs (integer; 100 = ₹1 crore)",
-    "ratingScale": "1–100",
-    "ratingMethod": "Ratings estimated from career IPL stats through 2026 where career stats exist. Players without stats use a placeholder derived from base price and role scarcity.",
-    "ratingStatsCount": 21,
-    "ratingPlaceholderCount": 194,
-    "lotOrder": "Official set order; within a set, base price descending then name. Official list order inside a set is not in the source data, so this part is game-defined.",
-    "placeholderFields": [
-      "rating"
-    ],
-    "howToReplacePlaceholders": "Edit the `rating` value and set `ratingSource` to \"manual\" in src/data/auction2027.json, or fill in the player's career stats in src/data/players.ts and re-run npm run build:auction."
+    "ratingScale": "1–100 OVR current ability",
+    "ratingMethod": "Stats-based model using IPL career records plus international/domestic career records where available; missing records use a flagged low-confidence role baseline. Auction/base price is never an input.",
+    "ratingModelVersion": "stats-v1",
+    "ratingCounts": {
+      "career-record": 96,
+      "ipl-only": 3,
+      "role-baseline": 116,
+      "manual": 0
+    },
+    "lotOrder": "Official set order; within a set, base price descending then name. Official list order inside a set is not in the source data, so this part is game-defined. Base price is not used in ratings.",
+    "ratingOverrideNote": "To override a rating manually, edit the `rating` value and set `ratingSource` to \"manual\" in src/data/auction2027.json, or update career records and re-run npm run build:ratings && npm run build:auction."
   },
   "lots": [
     {
@@ -29,9 +31,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 200,
-      "rating": 63,
+      "rating": 58,
       "playerId": "fa-bevon-jacobs",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 2,
@@ -44,9 +46,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 200,
-      "rating": 63,
+      "rating": 71,
       "playerId": "fa-daryl-mitchell",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 3,
@@ -59,9 +61,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 200,
-      "rating": 63,
+      "rating": 53,
       "playerId": "fa-jake-fraser-mcgurk",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 4,
@@ -74,9 +76,9 @@
       "overseas": false,
       "capped": true,
       "basePrice": 75,
-      "rating": 71,
+      "rating": 59,
       "playerId": "DC-karun-nair",
-      "ratingSource": "stats"
+      "ratingSource": "career-record"
     },
     {
       "lot": 5,
@@ -89,9 +91,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 75,
-      "rating": 53,
+      "rating": 76,
       "playerId": "DC-pathum-nissanka",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 6,
@@ -104,9 +106,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 75,
-      "rating": 53,
+      "rating": 51,
       "playerId": "fa-sineth-jayawardena",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 7,
@@ -119,9 +121,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 200,
-      "rating": 76,
+      "rating": 91,
       "playerId": "LSG-wanindu-hasaranga",
-      "ratingSource": "stats"
+      "ratingSource": "career-record"
     },
     {
       "lot": 8,
@@ -134,9 +136,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 100,
-      "rating": 56,
+      "rating": 57,
       "playerId": "fa-duan-jansen",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 9,
@@ -149,9 +151,9 @@
       "overseas": false,
       "capped": true,
       "basePrice": 75,
-      "rating": 53,
+      "rating": 71,
       "playerId": "fa-deepak-hooda",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 10,
@@ -164,9 +166,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 75,
-      "rating": 53,
+      "rating": 55,
       "playerId": "CSK-dian-forrester",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 11,
@@ -179,9 +181,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 75,
-      "rating": 53,
+      "rating": 48,
       "playerId": "fa-shamar-springer",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 12,
@@ -194,9 +196,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 100,
-      "rating": 59,
+      "rating": 68,
       "playerId": "fa-kusal-mendis",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 13,
@@ -209,9 +211,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 75,
-      "rating": 56,
+      "rating": 69,
       "playerId": "GT-connor-esterhuizen",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 14,
@@ -224,9 +226,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 200,
-      "rating": 65,
+      "rating": 75,
       "playerId": "fa-mujeeb-ur-rahman",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 15,
@@ -239,9 +241,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 150,
-      "rating": 83,
+      "rating": 63,
       "playerId": "MI-allah-ghazanfar",
-      "ratingSource": "stats"
+      "ratingSource": "career-record"
     },
     {
       "lot": 16,
@@ -254,9 +256,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 100,
-      "rating": 58,
+      "rating": 62,
       "playerId": "fa-maheesh-theekshana",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 17,
@@ -269,9 +271,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 75,
-      "rating": 55,
+      "rating": 47,
       "playerId": "fa-arab-gul",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 18,
@@ -284,9 +286,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 40,
-      "rating": 64,
+      "rating": 54,
       "playerId": "MI-mahipal-lomror",
-      "ratingSource": "stats"
+      "ratingSource": "career-record"
     },
     {
       "lot": 19,
@@ -301,7 +303,7 @@
       "basePrice": 30,
       "rating": 55,
       "playerId": "LSG-himmat-singh",
-      "ratingSource": "stats"
+      "ratingSource": "career-record"
     },
     {
       "lot": 20,
@@ -314,9 +316,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 55,
       "playerId": "fa-yash-dhull",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 21,
@@ -329,9 +331,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-khilan-patel",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 22,
@@ -344,9 +346,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-m-hemanth-reddy",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 23,
@@ -359,9 +361,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 47,
+      "rating": 48,
       "playerId": "fa-bipin-saurabh",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 24,
@@ -374,9 +376,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 47,
+      "rating": 48,
       "playerId": "fa-mohammed-azharuddeen",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 25,
@@ -389,9 +391,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 47,
+      "rating": 48,
       "playerId": "fa-yash-dalal",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 26,
@@ -404,9 +406,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "MI-mohammad-izhar",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 27,
@@ -419,9 +421,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-money-grewal",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 28,
@@ -434,9 +436,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "LSG-naman-tiwari",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 29,
@@ -449,9 +451,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 49,
       "playerId": "fa-satyanarayana-raju",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 30,
@@ -464,9 +466,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 46,
+      "rating": 47,
       "playerId": "fa-gurdeep-singh-sodhi",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 31,
@@ -479,9 +481,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 46,
+      "rating": 53,
       "playerId": "fa-kumar-kartikeya",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 32,
@@ -494,9 +496,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 75,
+      "rating": 47,
       "playerId": "MI-mayank-markande",
-      "ratingSource": "stats"
+      "ratingSource": "career-record"
     },
     {
       "lot": 33,
@@ -509,9 +511,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 46,
+      "rating": 47,
       "playerId": "RCB-satvik-deswal",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 34,
@@ -524,9 +526,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 46,
+      "rating": 47,
       "playerId": "fa-shivam-shukla",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 35,
@@ -539,9 +541,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 200,
-      "rating": 63,
+      "rating": 72,
       "playerId": "fa-michael-bracewell",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 36,
@@ -554,9 +556,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 200,
-      "rating": 63,
+      "rating": 68,
       "playerId": "fa-wiaan-mulder",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 37,
@@ -569,9 +571,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 150,
-      "rating": 60,
+      "rating": 65,
       "playerId": "fa-keemo-paul",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 38,
@@ -584,9 +586,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 75,
-      "rating": 53,
+      "rating": 47,
       "playerId": "fa-will-sutherland",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 39,
@@ -599,9 +601,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 150,
-      "rating": 61,
+      "rating": 60,
       "playerId": "fa-riley-meredith",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 40,
@@ -614,9 +616,9 @@
       "overseas": false,
       "capped": true,
       "basePrice": 75,
-      "rating": 71,
+      "rating": 52,
       "playerId": "RR-kuldeep-sen",
-      "ratingSource": "stats"
+      "ratingSource": "career-record"
     },
     {
       "lot": 41,
@@ -629,9 +631,9 @@
       "overseas": false,
       "capped": true,
       "basePrice": 75,
-      "rating": 54,
+      "rating": 57,
       "playerId": "SRH-shivam-mavi",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 42,
@@ -644,9 +646,9 @@
       "overseas": false,
       "capped": true,
       "basePrice": 75,
-      "rating": 94,
+      "rating": 69,
       "playerId": "KKR-umran-malik",
-      "ratingSource": "stats"
+      "ratingSource": "career-record"
     },
     {
       "lot": 43,
@@ -659,9 +661,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 48,
       "playerId": "fa-aaryavir-sehwag",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 44,
@@ -674,9 +676,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 49,
       "playerId": "fa-abhinav-manohar",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 45,
@@ -689,9 +691,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 51,
       "playerId": "fa-atharva-taide",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 46,
@@ -704,9 +706,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 48,
       "playerId": "fa-balasubramaniam-sachin",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 47,
@@ -719,9 +721,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 50,
       "playerId": "fa-shikhar-mohan",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 48,
@@ -734,9 +736,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 48,
       "playerId": "RCB-vihaan-malhotra",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 49,
@@ -749,9 +751,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-karan-lal",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 50,
@@ -764,9 +766,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 79,
+      "rating": 60,
       "playerId": "RCB-mangesh-yadav",
-      "ratingSource": "stats"
+      "ratingSource": "ipl-only"
     },
     {
       "lot": 51,
@@ -779,9 +781,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-nachiket-bhute",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 52,
@@ -794,9 +796,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 49,
       "playerId": "fa-sanvir-singh",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 53,
@@ -809,9 +811,9 @@
       "overseas": true,
       "capped": false,
       "basePrice": 50,
-      "rating": 52,
+      "rating": 66,
       "playerId": "fa-andries-gous",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 54,
@@ -824,9 +826,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 47,
+      "rating": 55,
       "playerId": "fa-aryan-juyal",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 55,
@@ -839,9 +841,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 47,
+      "rating": 48,
       "playerId": "fa-harvansh-pangalia",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 56,
@@ -854,9 +856,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 47,
+      "rating": 50,
       "playerId": "fa-harvik-desai",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 57,
@@ -869,9 +871,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 47,
+      "rating": 48,
       "playerId": "fa-kunal-chandela",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 58,
@@ -884,9 +886,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 47,
+      "rating": 50,
       "playerId": "fa-kunal-singh-rathore",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 59,
@@ -899,9 +901,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 53,
+      "rating": 52,
       "playerId": "MI-robin-minz",
-      "ratingSource": "stats"
+      "ratingSource": "career-record"
     },
     {
       "lot": 60,
@@ -914,9 +916,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 47,
+      "rating": 48,
       "playerId": "MI-ruchit-ahir",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 61,
@@ -929,9 +931,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 50,
-      "rating": 86,
+      "rating": 57,
       "playerId": "GT-ishant-sharma",
-      "ratingSource": "stats"
+      "ratingSource": "career-record"
     },
     {
       "lot": 62,
@@ -944,9 +946,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-chetan-sakariya",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 63,
@@ -959,9 +961,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-harsh-raj",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 64,
@@ -974,9 +976,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 51,
       "playerId": "fa-m-nidheesh",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 65,
@@ -989,9 +991,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-rishabh-rajput",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 66,
@@ -1004,9 +1006,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-safvan-patel",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 67,
@@ -1019,9 +1021,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 51,
       "playerId": "fa-simarjeet-singh",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 68,
@@ -1034,9 +1036,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 46,
+      "rating": 47,
       "playerId": "SRH-amit-kumar",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 69,
@@ -1049,9 +1051,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 46,
+      "rating": 47,
       "playerId": "fa-karthik-b-nair",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 70,
@@ -1064,9 +1066,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 46,
+      "rating": 47,
       "playerId": "fa-mohit-rathee",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 71,
@@ -1079,9 +1081,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 46,
+      "rating": 47,
       "playerId": "fa-rahul-bhutra",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 72,
@@ -1094,9 +1096,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 46,
+      "rating": 47,
       "playerId": "fa-rohan-bhutra",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 73,
@@ -1109,9 +1111,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 91,
+      "rating": 58,
       "playerId": "RR-vignesh-puthur",
-      "ratingSource": "stats"
+      "ratingSource": "ipl-only"
     },
     {
       "lot": 74,
@@ -1124,9 +1126,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 46,
+      "rating": 47,
       "playerId": "PBKS-vishal-nishad",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 75,
@@ -1139,9 +1141,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 150,
-      "rating": 60,
+      "rating": 55,
       "playerId": "fa-daniel-sams",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 76,
@@ -1154,9 +1156,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 150,
-      "rating": 60,
+      "rating": 73,
       "playerId": "fa-david-wiese",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 77,
@@ -1169,9 +1171,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 125,
-      "rating": 58,
+      "rating": 63,
       "playerId": "fa-matthew-forde",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 78,
@@ -1184,9 +1186,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 100,
-      "rating": 56,
+      "rating": 73,
       "playerId": "fa-mohammad-nabi",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 79,
@@ -1199,9 +1201,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 75,
-      "rating": 53,
+      "rating": 47,
       "playerId": "fa-nqobani-mokoena",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 80,
@@ -1214,9 +1216,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 75,
-      "rating": 53,
+      "rating": 69,
       "playerId": "fa-roston-chase",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 81,
@@ -1229,9 +1231,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 200,
-      "rating": 73,
+      "rating": 60,
       "playerId": "RR-adam-milne",
-      "ratingSource": "stats"
+      "ratingSource": "career-record"
     },
     {
       "lot": 82,
@@ -1244,9 +1246,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 200,
-      "rating": 64,
+      "rating": 72,
       "playerId": "fa-fazalhaq-farooqi",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 83,
@@ -1259,9 +1261,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 200,
-      "rating": 78,
+      "rating": 66,
       "playerId": "SRH-gerald-coetzee",
-      "ratingSource": "stats"
+      "ratingSource": "career-record"
     },
     {
       "lot": 84,
@@ -1274,9 +1276,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 200,
-      "rating": 64,
+      "rating": 62,
       "playerId": "fa-will-o-rourke",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 85,
@@ -1289,9 +1291,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 100,
-      "rating": 57,
+      "rating": 47,
       "playerId": "fa-ottneil-baartman",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 86,
@@ -1304,9 +1306,9 @@
       "overseas": false,
       "capped": true,
       "basePrice": 100,
-      "rating": 57,
+      "rating": 61,
       "playerId": "fa-umesh-yadav",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 87,
@@ -1319,9 +1321,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 75,
-      "rating": 76,
+      "rating": 72,
       "playerId": "KKR-blessing-muzarabani",
-      "ratingSource": "stats"
+      "ratingSource": "career-record"
     },
     {
       "lot": 88,
@@ -1336,7 +1338,7 @@
       "basePrice": 75,
       "rating": 60,
       "playerId": "SRH-dilshan-madushanka",
-      "ratingSource": "stats"
+      "ratingSource": "career-record"
     },
     {
       "lot": 89,
@@ -1349,9 +1351,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 46,
       "playerId": "DC-ajay-mandal",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 90,
@@ -1364,9 +1366,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 52,
       "playerId": "fa-aman-mokhade",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 91,
@@ -1379,9 +1381,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 48,
       "playerId": "fa-ankit-kumar",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 92,
@@ -1394,9 +1396,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 52,
       "playerId": "fa-anmolpreet-singh",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 93,
@@ -1409,9 +1411,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 48,
       "playerId": "fa-jay-jain",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 94,
@@ -1424,9 +1426,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 51,
       "playerId": "fa-manan-vohra",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 95,
@@ -1439,9 +1441,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-arjun-rajput",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 96,
@@ -1454,9 +1456,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-ayush-vartak",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 97,
@@ -1469,9 +1471,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-deepesh-devendran",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 98,
@@ -1486,7 +1488,7 @@
       "basePrice": 30,
       "rating": 44,
       "playerId": "fa-mohit-ulva",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 99,
@@ -1499,9 +1501,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-r-s-ambrish",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 100,
@@ -1514,9 +1516,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-tripuresh-singh",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 101,
@@ -1529,9 +1531,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-varun-bisht",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 102,
@@ -1544,9 +1546,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 47,
+      "rating": 48,
       "playerId": "fa-abhishek-pathak",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 103,
@@ -1559,9 +1561,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 47,
+      "rating": 48,
       "playerId": "fa-aditya-raval",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 104,
@@ -1574,9 +1576,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 47,
+      "rating": 48,
       "playerId": "fa-ashish-siwach",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 105,
@@ -1589,9 +1591,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 47,
+      "rating": 48,
       "playerId": "fa-athish-sr",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 106,
@@ -1604,9 +1606,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 47,
+      "rating": 48,
       "playerId": "fa-dinesh-bana",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 107,
@@ -1619,9 +1621,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 47,
+      "rating": 48,
       "playerId": "fa-hardik-tamore",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 108,
@@ -1634,9 +1636,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 47,
+      "rating": 48,
       "playerId": "fa-rituraj-sharma",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 109,
@@ -1649,9 +1651,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 47,
+      "rating": 48,
       "playerId": "fa-tushar-raheja",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 110,
@@ -1664,9 +1666,9 @@
       "overseas": true,
       "capped": false,
       "basePrice": 40,
-      "rating": 48,
+      "rating": 47,
       "playerId": "fa-jakeem-pollard",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 111,
@@ -1679,9 +1681,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 50,
       "playerId": "fa-km-asif",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 112,
@@ -1694,9 +1696,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 62,
+      "rating": 48,
       "playerId": "CSK-kuldip-yadav",
-      "ratingSource": "stats"
+      "ratingSource": "ipl-only"
     },
     {
       "lot": 113,
@@ -1709,9 +1711,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-pranav-ragavendra",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 114,
@@ -1724,9 +1726,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-sahil-bhaskar",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 115,
@@ -1739,9 +1741,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-sayan-ghosh",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 116,
@@ -1754,9 +1756,9 @@
       "overseas": true,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-tom-balkin",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 117,
@@ -1769,9 +1771,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 46,
+      "rating": 47,
       "playerId": "fa-aniket-rahal",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 118,
@@ -1784,9 +1786,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 46,
+      "rating": 47,
       "playerId": "fa-jassinder-singh",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 119,
@@ -1799,9 +1801,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 46,
+      "rating": 47,
       "playerId": "fa-jikku-bright",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 120,
@@ -1814,9 +1816,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 46,
+      "rating": 47,
       "playerId": "fa-jishan-adil",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 121,
@@ -1829,9 +1831,9 @@
       "overseas": true,
       "capped": false,
       "basePrice": 30,
-      "rating": 46,
+      "rating": 47,
       "playerId": "fa-khairullah-nikmal",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 122,
@@ -1844,9 +1846,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 46,
+      "rating": 47,
       "playerId": "fa-mayur-patel",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 123,
@@ -1859,9 +1861,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 46,
+      "rating": 47,
       "playerId": "fa-ramesh-kumar",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 124,
@@ -1874,9 +1876,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 46,
+      "rating": 47,
       "playerId": "fa-tejpreet-singh",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 125,
@@ -1889,9 +1891,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 100,
-      "rating": 56,
+      "rating": 68,
       "playerId": "fa-dunith-wellalage",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 126,
@@ -1904,9 +1906,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 100,
-      "rating": 94,
+      "rating": 64,
       "playerId": "CSK-zak-foulkes",
-      "ratingSource": "stats"
+      "ratingSource": "career-record"
     },
     {
       "lot": 127,
@@ -1919,9 +1921,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 75,
-      "rating": 53,
+      "rating": 48,
       "playerId": "fa-chris-green",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 128,
@@ -1936,7 +1938,7 @@
       "basePrice": 75,
       "rating": 53,
       "playerId": "fa-eathan-bosch",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 129,
@@ -1949,9 +1951,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 75,
-      "rating": 53,
+      "rating": 56,
       "playerId": "fa-jason-smith",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 130,
@@ -1964,9 +1966,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 125,
-      "rating": 59,
+      "rating": 67,
       "playerId": "fa-billy-stanlake",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 131,
@@ -1979,9 +1981,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 100,
-      "rating": 57,
+      "rating": 53,
       "playerId": "fa-matthew-fisher",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 132,
@@ -1994,9 +1996,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 75,
-      "rating": 60,
+      "rating": 56,
       "playerId": "RR-kwena-maphaka",
-      "ratingSource": "stats"
+      "ratingSource": "career-record"
     },
     {
       "lot": 133,
@@ -2009,9 +2011,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 75,
-      "rating": 54,
+      "rating": 63,
       "playerId": "fa-lizaad-williams",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 134,
@@ -2024,9 +2026,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 48,
       "playerId": "fa-aarya-desai",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 135,
@@ -2039,9 +2041,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 49,
       "playerId": "fa-adarsh-singh",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 136,
@@ -2054,9 +2056,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 50,
       "playerId": "MI-danish-malewar",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 137,
@@ -2069,9 +2071,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 48,
       "playerId": "fa-parth-choudhary",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 138,
@@ -2084,9 +2086,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 53,
       "playerId": "fa-rohan-kunnummal",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 139,
@@ -2099,9 +2101,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 49,
       "playerId": "fa-sachin-yadav",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 140,
@@ -2114,9 +2116,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 52,
       "playerId": "fa-salman-nizar",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 141,
@@ -2129,9 +2131,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 48,
       "playerId": "fa-yajas-sharma",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 142,
@@ -2144,9 +2146,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-aman-bhadoriya",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 143,
@@ -2159,9 +2161,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-arjun-azad",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 144,
@@ -2174,9 +2176,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-maxwell-swaminathan",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 145,
@@ -2189,9 +2191,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-pugazhendi-akash",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 146,
@@ -2204,9 +2206,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-ritik-tada",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 147,
@@ -2219,9 +2221,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-sunny-sandhu",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 148,
@@ -2234,9 +2236,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-yash-kadam",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 149,
@@ -2249,9 +2251,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-anshuman-hooda",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 150,
@@ -2264,9 +2266,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-arbind-rai",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 151,
@@ -2279,9 +2281,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-atif-mushtaq",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 152,
@@ -2294,9 +2296,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-ishant-bhardwaj",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 153,
@@ -2309,9 +2311,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-rakshan-readdi",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 154,
@@ -2324,9 +2326,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 53,
       "playerId": "fa-vidwath-kaverappa",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 155,
@@ -2339,9 +2341,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-vijay-kumar",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 156,
@@ -2354,9 +2356,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 150,
-      "rating": 61,
+      "rating": 62,
       "playerId": "fa-jayden-seales",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 157,
@@ -2369,9 +2371,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 100,
-      "rating": 57,
+      "rating": 61,
       "playerId": "fa-blair-tickner",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 158,
@@ -2386,7 +2388,7 @@
       "basePrice": 75,
       "rating": 54,
       "playerId": "fa-matthew-potts",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 159,
@@ -2399,9 +2401,9 @@
       "overseas": true,
       "capped": true,
       "basePrice": 75,
-      "rating": 54,
+      "rating": 61,
       "playerId": "fa-reece-topley",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 160,
@@ -2414,9 +2416,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 45,
       "playerId": "fa-anirudh-singh",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 161,
@@ -2429,9 +2431,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 48,
       "playerId": "fa-anmol-sharma",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 162,
@@ -2444,9 +2446,9 @@
       "overseas": true,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 51,
       "playerId": "fa-matthew-de-villiers",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 163,
@@ -2459,9 +2461,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 48,
       "playerId": "fa-musaif-ajaz",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 164,
@@ -2474,9 +2476,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 48,
       "playerId": "fa-rahul-raj-namala",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 165,
@@ -2489,9 +2491,9 @@
       "overseas": true,
       "capped": false,
       "basePrice": 50,
-      "rating": 49,
+      "rating": 47,
       "playerId": "fa-jordan-thompson",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 166,
@@ -2504,9 +2506,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "MI-atharva-ankolekar",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 167,
@@ -2519,9 +2521,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-dev-lakra",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 168,
@@ -2534,9 +2536,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-eden-apple-tom",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 169,
@@ -2549,9 +2551,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-madhav-singh-pathania",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 170,
@@ -2564,9 +2566,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 76,
+      "rating": 64,
       "playerId": "RCB-swapnil-singh",
-      "ratingSource": "stats"
+      "ratingSource": "career-record"
     },
     {
       "lot": 171,
@@ -2579,9 +2581,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 50,
-      "rating": 50,
+      "rating": 47,
       "playerId": "fa-divansh-rawat",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 172,
@@ -2594,9 +2596,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-ganesh-suthar",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 173,
@@ -2609,9 +2611,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-jitender-rana",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 174,
@@ -2624,9 +2626,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-lalit-yadav",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 175,
@@ -2639,9 +2641,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-manit-jasrotia",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 176,
@@ -2654,9 +2656,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-parush-mandal",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 177,
@@ -2669,9 +2671,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 48,
       "playerId": "fa-dheeraj-kumar",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 178,
@@ -2684,9 +2686,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 48,
       "playerId": "fa-s-sooraj-varma",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 179,
@@ -2699,9 +2701,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 49,
       "playerId": "fa-shubham-khajuria",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 180,
@@ -2714,9 +2716,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 48,
       "playerId": "fa-sumeir-zaveri",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 181,
@@ -2729,9 +2731,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 48,
       "playerId": "fa-yash-bhatia",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 182,
@@ -2744,9 +2746,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-atit-sheth",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 183,
@@ -2759,9 +2761,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-chiragvir-dhindsa",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 184,
@@ -2774,9 +2776,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 46,
       "playerId": "fa-hrithik-shokeen",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 185,
@@ -2789,9 +2791,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "MI-mayank-rawat",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 186,
@@ -2804,9 +2806,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 62,
+      "rating": 64,
       "playerId": "PBKS-praveen-dubey",
-      "ratingSource": "stats"
+      "ratingSource": "career-record"
     },
     {
       "lot": 187,
@@ -2819,9 +2821,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 50,
       "playerId": "fa-tanush-kotian",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 188,
@@ -2834,9 +2836,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 49,
       "playerId": "fa-yuvraj-chaudhary",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 189,
@@ -2849,9 +2851,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 48,
       "playerId": "fa-ajay-yadav",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 190,
@@ -2864,9 +2866,9 @@
       "overseas": true,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 52,
       "playerId": "fa-gideon-peters",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 191,
@@ -2879,9 +2881,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-harsh-tanna",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 192,
@@ -2894,9 +2896,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-irfan-umair",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 193,
@@ -2909,9 +2911,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-sayed-irfan-aftab",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 194,
@@ -2924,9 +2926,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 45,
+      "rating": 47,
       "playerId": "fa-sunil-kumar",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 195,
@@ -2939,9 +2941,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-kartik-siddhu",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 196,
@@ -2954,9 +2956,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-r-rajkumar",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 197,
@@ -2969,9 +2971,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-rajandeep-singh",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 198,
@@ -2984,9 +2986,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-sammar-gajjar",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 199,
@@ -2999,9 +3001,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-shubhang-hegde",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 200,
@@ -3014,9 +3016,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-vanshaj-sharma",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 201,
@@ -3029,9 +3031,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-yash-dabas",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 202,
@@ -3046,7 +3048,7 @@
       "basePrice": 40,
       "rating": 47,
       "playerId": "fa-amshi-de-silva",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 203,
@@ -3059,9 +3061,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-aryan-pandey",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 204,
@@ -3074,9 +3076,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 46,
       "playerId": "fa-ashwanth-valthapa",
-      "ratingSource": "placeholder"
+      "ratingSource": "career-record"
     },
     {
       "lot": 205,
@@ -3089,9 +3091,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-harsh-tyagi",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 206,
@@ -3104,9 +3106,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-luckyraj-vaghela",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 207,
@@ -3119,9 +3121,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-mopada-ravikiran",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 208,
@@ -3134,9 +3136,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-rohit-kumar",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 209,
@@ -3149,9 +3151,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-ankit-dabas",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 210,
@@ -3164,9 +3166,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-irfan-ul-haq",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 211,
@@ -3179,9 +3181,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-jitender-pal",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 212,
@@ -3194,9 +3196,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-jonty-sidhu",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 213,
@@ -3209,9 +3211,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-pavan-shankar",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 214,
@@ -3224,9 +3226,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-siddhant-bansal",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     },
     {
       "lot": 215,
@@ -3239,9 +3241,9 @@
       "overseas": false,
       "capped": false,
       "basePrice": 30,
-      "rating": 44,
+      "rating": 47,
       "playerId": "fa-sumit-sharma",
-      "ratingSource": "placeholder"
+      "ratingSource": "role-baseline"
     }
   ]
 }

@@ -1,32 +1,55 @@
 import type { Player, Role } from "@/data/teams";
+import playerRatings from "@/data/playerRatings.json";
+import { roleBaselineProfile } from "@/lib/ratings/baseline";
+import type {
+  PlayerRatingProfile,
+  PlayerRatingsFile,
+} from "@/lib/ratings/types";
 import type { ImpactScenario, MatchPlayer } from "./types";
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
+const RATING_DATA = playerRatings as PlayerRatingsFile;
 
 /**
- * The game's player rating — deliberately transparent and derived only from
- * the player's price in this game's auction / retention sheet. A ₹18 Cr
- * signing rates around 89, a ₹5 Cr player around 68, a ₹30 L squad player
- * around 50. Every match outcome is simulated from these ratings.
+ * The game's player rating — derived only from on-field cricket records
+ * (IPL career stats plus international/domestic records), never from auction
+ * price, bid, reserve or retention fee. Unknown players receive the
+ * low-confidence role baseline.
  */
-export function ratingFromPrice(price: number): number {
-  const p = Math.max(0.2, price);
-  return clamp(Math.round(48 + 45 * (1 - Math.exp(-p / 7.5))), 46, 97);
+export function ratingProfileOf(
+  player: Pick<Player, "id" | "role">
+): PlayerRatingProfile {
+  return RATING_DATA.players[player.id] ?? roleBaselineProfile(player.role);
 }
 
-export function playerRating(player: Pick<Player, "price">): number {
-  return ratingFromPrice(player.price);
+export function playerRating(player: Pick<Player, "id" | "role">): number {
+  return ratingProfileOf(player).ovr;
 }
 
 export function toMatchPlayer(p: Player): MatchPlayer {
+  const profile = ratingProfileOf(p);
   return {
     id: p.id,
     name: p.name,
     role: p.role,
-    rating: playerRating(p),
+    rating: profile.ovr,
     price: p.price,
     overseas: p.overseas,
     country: p.country,
+    batting: profile.batting,
+    bowling: profile.bowling,
+    fielding: profile.fielding,
+    potential: profile.potential,
+    xFactor: profile.xFactor,
+    consistency: profile.consistency,
+    bigMatch: profile.bigMatch,
+    adaptability: profile.adaptability,
+    experience: profile.experience,
+    age: profile.age,
+    ageKnown: profile.ageKnown,
+    trajectory: profile.trajectory,
+    confidence: profile.confidence,
+    source: profile.source,
   };
 }
 
@@ -192,18 +215,54 @@ export function bowlerPlan(role: Role, over: number): string {
   return "the part-time plan";
 }
 
-/** rough bowling aptitude 0–100 used only for part-timer sorting */
-export function bowlingAptitude(role: Role, rating: number): number {
-  if (role === "PACE" || role === "SPIN") return rating;
-  if (role === "AR") return Math.round(rating * 0.88);
-  return Math.round(rating * 0.42);
+export type RatingSkillPlayer = {
+  role: Role;
+  rating: number;
+  batting?: number;
+  bowling?: number;
+};
+
+/**
+ * Batting aptitude 1–100. Uses the model's batting skill when available,
+ * otherwise falls back to the historical role multiplier of OVR (keeps
+ * handcrafted test MatchPlayers working). Form/fatigue applies the same
+ * OVR delta to the component skill.
+ */
+export function battingAptitude(
+  player: RatingSkillPlayer,
+  liveRating: number = player.rating
+): number {
+  const fallback =
+    player.role === "BAT" || player.role === "WK"
+      ? player.rating
+      : player.role === "AR"
+        ? Math.round(player.rating * 0.9)
+        : Math.round(player.rating * 0.56);
+  const base = player.batting ?? fallback;
+  return clamp(Math.round(base + (liveRating - player.rating)), 1, 100);
 }
 
-/** rough batting aptitude 0–100 */
-export function battingAptitude(role: Role, rating: number): number {
-  if (role === "BAT" || role === "WK") return rating;
-  if (role === "AR") return Math.round(rating * 0.9);
-  return Math.round(rating * 0.56);
+/** Bowling aptitude 1–100 (same fallback rule as battingAptitude). */
+export function bowlingAptitude(
+  player: RatingSkillPlayer,
+  liveRating: number = player.rating
+): number {
+  const fallback =
+    player.role === "PACE" || player.role === "SPIN"
+      ? player.rating
+      : player.role === "AR"
+        ? Math.round(player.rating * 0.88)
+        : Math.round(player.rating * 0.42);
+  const base = player.bowling ?? fallback;
+  return clamp(Math.round(base + (liveRating - player.rating)), 1, 100);
+}
+
+/** Fielding aptitude 1–100, using the model's fielding component when present. */
+export function fieldingAptitude(player: {
+  rating: number;
+  fielding?: number;
+}): number {
+  return clamp(Math.round(player.fielding ?? player.rating), 1, 100);
 }
 
 export function fmtOvers(balls: number): string {

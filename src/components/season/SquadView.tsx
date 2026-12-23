@@ -113,9 +113,7 @@ export function SquadView({
     .filter((p) => !order.includes(p.id))
     .sort(
       (a, b) =>
-        playerRating(b) - playerRating(a) ||
-        b.price - a.price ||
-        a.name.localeCompare(b.name)
+        playerRating(b) - playerRating(a) || a.name.localeCompare(b.name)
     );
 
   function withImpact(action: {
@@ -520,7 +518,7 @@ export function SquadView({
                         </span>
                       </div>
                     </div>
-                    <span className='sn-ovr' title='Game rating (derived from auction price)'>
+                    <span className='sn-ovr' title='OVR — current ability from career cricket records'>
                       {playerRating(p)}
                       <small>OVR</small>
                     </span>
@@ -617,7 +615,7 @@ export function SquadView({
                     </span>
                   </div>
                 </div>
-                <span className='sn-ovr' title='Game rating (derived from auction price)'>
+                <span className='sn-ovr' title='OVR — current ability from career cricket records'>
                   {playerRating(impactPick)}
                   <small>OVR</small>
                 </span>

@@ -69,7 +69,9 @@ const GROUPS: { key: string; title: string; tone: string; facts: Fact[] }[] = [
       },
       {
         label: "Ratings",
-        value: `1–100 game estimate · ${AUCTION_DATA.meta.ratingStatsCount} from career stats · ${AUCTION_DATA.meta.ratingPlaceholderCount} placeholders`,
+        value:
+          `1–100 OVR from cricket records only · ${AUCTION_DATA.meta.ratingCounts["career-record"]} career records · ` +
+          `${AUCTION_DATA.meta.ratingCounts["ipl-only"]} IPL-only · ${AUCTION_DATA.meta.ratingCounts["role-baseline"]} role baselines`,
       },
       {
         label: "Minimum-squad reserve",

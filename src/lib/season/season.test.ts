@@ -389,8 +389,12 @@ test("lineups: an injured opener is replaced by a standby opener at the top", ()
   assert.ok(salt);
   const resolved = resolveUserLineup("RCB", lineup, [salt.id]);
   assert.equal(resolved.changed, true);
-  assert.equal(resolved.players[0].name, "Devdutt Padikkal");
-  assert.equal(resolved.players[1].name, "Virat Kohli");
+  // With Salt out, the first two available designated openers are Kohli and
+  // the standby opener Padikkal.
+  assert.deepEqual(
+    resolved.players.slice(0, 2).map((p) => p.name),
+    ["Virat Kohli", "Devdutt Padikkal"]
+  );
   assert.ok(validateXI(resolved.players).valid);
   assert.equal(resolved.lineup.order.length, 11);
   for (const id of resolved.lineup.order) assert.notEqual(id, salt.id);
@@ -427,8 +431,14 @@ test("lineups: Impact plans cover both toss outcomes and honour a fitting nomina
   const pool = activeSquad("MI");
   const overseas = overseasCount(xi);
   const plan = buildSquadImpactPlan(pool, xiIds, overseas);
-  assert.equal(plan.chase?.role, "BAT");
-  assert.equal(plan.defend?.role, "PACE");
+  assert.ok(
+    plan.chase?.role === "BAT" || plan.chase?.role === "WK",
+    "MI chase Impact Player should be a specialist batter or wicket-keeper"
+  );
+  assert.ok(
+    plan.defend?.role === "PACE" || plan.defend?.role === "SPIN",
+    "MI defend Impact Player should be a specialist bowler"
+  );
   // A preferred specialist is kept for the scenario he fits, while the other
   // toss outcome falls back to the best role match.
   const preferred = buildSquadImpactPlan(pool, xiIds, overseas, plan.defend!.id);
@@ -584,7 +594,7 @@ test("engine: fast-simmed matches complete with coherent scorecards", () => {
 });
 
 test("engine: tied match enters Super Over and uses the user's three batters and bowler", () => {
-  let match = buildMatch("CSK", "DC", 29, "DC");
+  let match = buildMatch("CSK", "DC", 93, "DC");
   match = callToss(match, "heads");
   if (match.stage === "toss" && match.toss.userWon && !match.toss.decision) {
     match = chooseTossDecision(match, "bat");
@@ -658,7 +668,7 @@ test("engine: tied match enters Super Over and uses the user's three batters and
 });
 
 test("engine: fast-sim resolves a tied match through the Super Over", () => {
-  const finished = fastSimMatch(buildMatch("CSK", "DC", 88, "DC"));
+  const finished = fastSimMatch(buildMatch("CSK", "DC", 370, "DC"));
   assert.equal(finished.stage, "complete");
   assert.ok(finished.result);
   assert.equal(finished.result!.superOver, true);
@@ -1543,12 +1553,21 @@ test("engine: chasing Impact batter does not inherit No. 11 after a bowler is sw
 
 test("engine: Impact batter replacing No. 11 does not stay at No. 11 after batting first", () => {
   const userXI = pickCpuXI("MI");
-  const tailBowler = userXI[userXI.length - 1];
+  const tailBowler = [...userXI]
+    .reverse()
+    .find((p) => p.role === "PACE" || p.role === "SPIN");
+  assert.ok(tailBowler);
   const impactBatter =
     activeSquad("MI")
       .filter((p) => !userXI.some((x) => x.id === p.id))
       .map(toMatchPlayer)
-      .find((p) => p.role === "BAT" || p.role === "WK") ?? null;
+      .find(
+        (p) =>
+          (p.role === "BAT" || p.role === "WK") &&
+          // The best XI can already carry four overseas players; pick an
+          // Indian bench batter so the Impact swap is legal.
+          !p.overseas
+      ) ?? null;
   assert.ok(impactBatter);
   assert.ok(tailBowler.role === "PACE" || tailBowler.role === "SPIN");
 
@@ -1685,11 +1704,29 @@ test("engine: user chase Impact batter listed after the tail takes a batting slo
 });
 
 test("engine: Impact opener bats at 3 when two openers are already in", () => {
-  const userXI = pickCpuXI("MI");
+  const fullXI = pickCpuXI("MI");
   const rickelton = toMatchPlayer(
     activeSquad("MI").find((p) => p.name === "Ryan Rickelton")!
   );
+  const filler = activeSquad("MI")
+    .map(toMatchPlayer)
+    .find(
+      (p) =>
+        p.id !== rickelton.id &&
+        !p.overseas &&
+        !fullXI.some((x) => x.id === p.id) &&
+        battingBandFor("MI", p) !== "opener" &&
+        (p.role === "PACE" || p.role === "SPIN")
+    );
+  assert.ok(filler);
+  const userXI = [
+    ...fullXI.filter((p) => p.id !== rickelton.id),
+    filler!,
+  ];
   const tailBowler = userXI[userXI.length - 1];
+  assert.equal(userXI.length, 11);
+  assert.equal(tailBowler.id, filler!.id);
+  assert.ok(!userXI.some((p) => p.id === rickelton.id));
   assert.equal(battingBandFor("MI", rickelton), "opener");
   assert.equal(battingBandFor("MI", userXI[0]), "opener");
   assert.equal(battingBandFor("MI", userXI[1]), "opener");
@@ -1724,7 +1761,9 @@ test("engine: Impact opener bats at 3 when two openers are already in", () => {
 test("engine: middle-order and lower-middle Impact Players keep those bands", () => {
   const fullXI = pickCpuXI("MI");
   const tilak = fullXI.find((p) => p.name === "Tilak Varma");
-  const rutherford = fullXI.find((p) => p.name === "Sherfane Rutherford");
+  const rutherford = toMatchPlayer(
+    activeSquad("MI").find((p) => p.name === "Sherfane Rutherford")!
+  );
   assert.ok(tilak && rutherford);
   assert.equal(battingBandFor("MI", tilak!), "middle");
   assert.equal(battingBandFor("MI", rutherford!), "lowerMiddle");
@@ -1764,10 +1803,19 @@ test("engine: middle-order and lower-middle Impact Players keep those bands", ()
   assert.equal(battingBandFor("MI", swapped.homeXI[1]), "opener");
 
   const xiWithoutRutherford = fullXI.filter((p) => p.id !== rutherford!.id);
-  const lowerXI = [...xiWithoutRutherford, benchFiller];
+  const lowerXI =
+    xiWithoutRutherford.length === fullXI.length
+      ? fullXI
+      : [...xiWithoutRutherford, benchFiller];
+  // Rutherford is overseas; if the XI already fields four overseas players,
+  // the Impact swap has to replace an overseas bowler.
   const lowerTail = [...lowerXI]
     .reverse()
-    .find((p) => p.role === "PACE" || p.role === "SPIN")!;
+    .find(
+      (p) =>
+        (p.role === "PACE" || p.role === "SPIN") &&
+        (!rutherford!.overseas || p.overseas)
+    )!;
   let lowerMatch: MatchState | null = null;
   for (let seed = 1; seed < 100 && !lowerMatch; seed++) {
     const base = createMatch({

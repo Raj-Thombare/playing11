@@ -24,7 +24,11 @@ export const OVERSEAS_PAY_CAP = 1_800;
 export const MAIN_ROUND_LAST_LOT = 87;
 export const FINAL_ROUND_FIRST_LOT = 88;
 
-export type RatingSource = "stats" | "placeholder" | "manual";
+export type RatingSource =
+  | "career-record"
+  | "ipl-only"
+  | "role-baseline"
+  | "manual";
 
 export interface AuctionLot {
   lot: number;
@@ -56,11 +60,10 @@ export interface AuctionData {
     moneyUnit: string;
     ratingScale: string;
     ratingMethod: string;
-    ratingStatsCount: number;
-    ratingPlaceholderCount: number;
+    ratingModelVersion: string;
+    ratingCounts: Record<RatingSource, number>;
     lotOrder: string;
-    placeholderFields: string[];
-    howToReplacePlaceholders: string;
+    ratingOverrideNote: string;
   };
   lots: AuctionLot[];
 }

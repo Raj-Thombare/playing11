@@ -234,8 +234,8 @@ export function SeasonHome() {
             <h2 className='sn-h2'>Manage one of ten IPL teams</h2>
           </div>
           <span className='sn-pick-note'>
-            Squads from the final 2027 rosters · player ratings derived from
-            auction &amp; retention prices
+            Squads from the final 2027 rosters · OVR ratings from career
+            cricket records (MI active squad: T20-only data)
           </span>
         </div>
 
@@ -373,11 +373,12 @@ export function SeasonHome() {
               progress.
             </p>
             <p className='sn-hint'>
-              Player ratings are derived from this game&apos;s IPL 2027 auction
-              and retention prices. Match results are weighted by those
-              ratings, player roles, match phase and your tactics — chasing
-              sides and favourites win more often, but every match is played
-              out, not predicted.
+              Player ratings are derived from cricket records only — IPL career
+              stats plus international and domestic records for other squads,
+              and T20-only IPL, T20I and league records for MI&apos;s active
+              squad. Match results are weighted by those ratings, player roles,
+              match phase and your tactics — chasing sides and favourites win
+              more often, but every match is played out, not predicted.
             </p>
             <div className='sn-about-disclaimer'>
               <span className='sn-chip is-gold'>Unofficial fan game</span>
@@ -395,8 +396,8 @@ export function SeasonHome() {
             <b>IPL 2027 Season Mode</b> — an unofficial fan game. Not affiliated
             with the Indian Premier League, BCCI or any franchise. Squads come
             from this site&apos;s IPL 2027 dataset; player ratings are derived
-            from this game&apos;s auction and retention prices, and every
-            fixture, score, injury and table is game-generated.
+            from career cricket records only, and every fixture, score, injury
+            and table is game-generated.
           </p>
         </footer>
       </div>

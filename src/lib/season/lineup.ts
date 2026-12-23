@@ -42,11 +42,7 @@ export function fullSquad(teamId: TeamId): Player[] {
 const ROLE_ORDER: Role[] = ["BAT", "WK", "AR", "PACE", "SPIN"];
 
 function byRatingDesc(a: Player, b: Player): number {
-  return (
-    playerRating(b) - playerRating(a) ||
-    b.price - a.price ||
-    a.name.localeCompare(b.name)
-  );
+  return playerRating(b) - playerRating(a) || a.name.localeCompare(b.name);
 }
 
 interface TeamLineupPlan {
@@ -334,14 +330,12 @@ function genericBattingRank(a: Player, b: Player): number {
   return (
     rank(a) - rank(b) ||
     playerRating(b) - playerRating(a) ||
-    b.price - a.price ||
     a.name.localeCompare(b.name)
   );
 }
 
 interface SelectionState {
   sum: number;
-  price: number;
   picks: Player[];
 }
 
@@ -397,12 +391,10 @@ function solveBestXI(
   };
   let forcedOverseas = 0;
   let forcedSum = 0;
-  let forcedPrice = 0;
   for (const p of forced) {
     forcedCount[p.role] += 1;
     if (p.overseas) forcedOverseas += 1;
     forcedSum += playerRating(p);
-    forcedPrice += p.price;
   }
   if (forcedOverseas > 4) return null;
 
@@ -438,7 +430,7 @@ function solveBestXI(
     role: Role,
     quota: number,
     ov: number
-  ): { sum: number; price: number; picks: Player[] } | null {
+  ): { sum: number; picks: Player[] } | null {
     const rp = rolePools[role];
     const indianNeed = quota - ov;
     if (indianNeed < 0 || ov < 0) return null;
@@ -449,7 +441,6 @@ function solveBestXI(
     ];
     return {
       sum: picks.reduce((n, p) => n + playerRating(p), 0),
-      price: picks.reduce((n, p) => n + p.price, 0),
       picks,
     };
   }
@@ -470,7 +461,6 @@ function solveBestXI(
     let dp: Array<SelectionState | null> = [null, null, null, null, null];
     dp[forcedOverseas] = {
       sum: forcedSum,
-      price: forcedPrice,
       picks: [...forced],
     };
     for (const role of ROLE_ORDER) {
@@ -485,15 +475,10 @@ function solveBestXI(
           const idx = used + ov;
           const cand: SelectionState = {
             sum: state.sum + pick.sum,
-            price: state.price + pick.price,
             picks: [...state.picks, ...pick.picks],
           };
           const existing = next[idx];
-          if (
-            !existing ||
-            cand.sum > existing.sum ||
-            (cand.sum === existing.sum && cand.price > existing.price)
-          ) {
+          if (!existing || cand.sum > existing.sum) {
             next[idx] = cand;
           }
         }
@@ -546,16 +531,14 @@ function solveBestXI(
   if (results.length === 0) return null;
   let best = results[0];
   for (const cand of results) {
-    // On equal rating sum and spend, prefer batting depth over an extra
-    // specialist tailender (and a specialist batter over an all-rounder).
+    // On equal rating sum, prefer batting depth over an extra specialist
+    // tailender (and a specialist batter over an all-rounder).
     const better =
       cand.sum > best.sum ||
       (cand.sum === best.sum &&
-        (cand.price > best.price ||
-          (cand.price === best.price &&
-            (cand.battingOptions > best.battingOptions ||
-              (cand.battingOptions === best.battingOptions &&
-                cand.batters > best.batters)))));
+        (cand.battingOptions > best.battingOptions ||
+          (cand.battingOptions === best.battingOptions &&
+            cand.batters > best.batters)));
     if (better) best = cand;
   }
   return best.picks;
@@ -680,9 +663,7 @@ export function bestImpactPlayer(
     playerRating(p) + (p.role === "AR" ? 3 : p.role === "PACE" || p.role === "SPIN" ? 2 : 0);
   candidates.sort(
     (a, b) =>
-      impactScore(b) - impactScore(a) ||
-      b.price - a.price ||
-      a.name.localeCompare(b.name)
+      impactScore(b) - impactScore(a) || a.name.localeCompare(b.name)
   );
   return candidates[0];
 }
@@ -711,7 +692,6 @@ export function bestScenarioImpactPlayer(
       impactRolePreference(b.role, scenario) -
         impactRolePreference(a.role, scenario) ||
       playerRating(b) - playerRating(a) ||
-      b.price - a.price ||
       a.name.localeCompare(b.name)
   );
   return candidates[0];
@@ -842,7 +822,6 @@ function legacyAutoOrder(players: Player[]): Player[] {
     (a, b) =>
       bucket(a) - bucket(b) ||
       playerRating(b) - playerRating(a) ||
-      b.price - a.price ||
       a.name.localeCompare(b.name)
   );
 }

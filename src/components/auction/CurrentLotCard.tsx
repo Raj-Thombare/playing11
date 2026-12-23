@@ -110,20 +110,22 @@ export function CurrentLotCard({
             <span
               className="chip"
               title={
-                lot.ratingSource === "stats"
-                  ? "Rating estimated from career IPL stats in the app data"
-                  : lot.ratingSource === "manual"
-                    ? "Manually supplied rating"
-                    : "Placeholder rating — no IPL career stats in the source data"
+                lot.ratingSource === "career-record"
+                  ? "OVR from IPL career stats plus international/domestic records"
+                  : lot.ratingSource === "ipl-only"
+                    ? "OVR from IPL career stats only (no other career records available)"
+                    : lot.ratingSource === "manual"
+                      ? "Manually supplied rating"
+                      : "Low-confidence role baseline — no career records available"
               }
               style={{
-                color: lot.ratingSource === "placeholder" ? "#ffb84d" : "#8fd694",
+                color: lot.ratingSource === "role-baseline" ? "#ffb84d" : "#8fd694",
                 borderColor:
-                  lot.ratingSource === "placeholder"
+                  lot.ratingSource === "role-baseline"
                     ? "rgba(255,184,77,.35)"
                     : "rgba(143,214,148,.35)",
               }}>
-              ★ {lot.rating}/100{lot.ratingSource === "placeholder" ? " est." : ""}
+              ★ {lot.rating}/100{lot.ratingSource === "role-baseline" ? " est." : ""}
             </span>
           </div>
           <div className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-2">

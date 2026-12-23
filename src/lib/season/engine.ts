@@ -6,6 +6,7 @@ import {
   bowlerPlan,
   bowlingAptitude,
   bowlingStyleOf,
+  fieldingAptitude,
   fmtOvers,
   impactRoleFitsScenario,
   isBowlerRole,
@@ -710,7 +711,7 @@ function assignBowler(m: MatchState, inn: InningsState, playerId: string): void 
 function sortBowlerChoices(players: MatchPlayer[]): MatchPlayer[] {
   return [...players].sort(
     (a, b) =>
-      bowlingAptitude(b.role, b.rating) - bowlingAptitude(a.role, a.rating) ||
+      bowlingAptitude(b) - bowlingAptitude(a) ||
       b.rating - a.rating ||
       a.name.localeCompare(b.name)
   );
@@ -777,7 +778,7 @@ function chooseAiBowler(m: MatchState, inn: InningsState): string | null {
       const closerScore = (p: MatchPlayer) => {
         const style = styleOf(p);
         return (
-          bowlingAptitude(p.role, p.rating) +
+          bowlingAptitude(p) +
           (style === "pace"
             ? 18
             : style === "off-spin" || style === "left-arm-spin"
@@ -863,7 +864,7 @@ function chooseAiBowler(m: MatchState, inn: InningsState): string | null {
     const style = styleOf(p);
     const bail = ballsOf(p);
     const ppOvers = ppOversOf(p);
-    let score = bowlingAptitude(p.role, liveRating(m, p)) * 1.15;
+    let score = bowlingAptitude(p, liveRating(m, p)) * 1.15;
     const striker = inn.batters[inn.strikerIdx];
     if (striker) {
       const note = matchupNote(striker, p);
@@ -2020,11 +2021,14 @@ function deliverBall(m: MatchState, inn: InningsState): void {
     ? m.fieldMap ?? makeFieldMap(field, inn.balls)
     : makeFieldMap(field, inn.balls);
 
-  const batApt = battingAptitude(
-    batter.role,
-    liveRating(m, { id: batter.playerId, rating: batter.rating })
+  const batterMP = teamXI(m, inn.battingTeam).find(
+    (p) => p.id === batter.playerId
   );
-  const bowlApt = bowlingAptitude(bowlerMP.role, liveRating(m, bowlerMP));
+  const batApt = battingAptitude(
+    batterMP ?? { role: batter.role, rating: batter.rating },
+    batterMP ? liveRating(m, batterMP) : batter.rating
+  );
+  const bowlApt = bowlingAptitude(bowlerMP, liveRating(m, bowlerMP));
   const z = (batApt - bowlApt) / 22;
 
   const scoreAfter = () => `${inn.runs}/${inn.wickets}`;
@@ -2053,7 +2057,7 @@ function deliverBall(m: MatchState, inn: InningsState): void {
 
   /* ----------------------- extras ----------------------- */
   const specialist = bowlerMP.role === "PACE" || bowlerMP.role === "SPIN";
-  const bowlerAccuracy = (bowlerMP.rating - 60) / 40;
+  const bowlerAccuracy = (bowlApt - 60) / 40;
   const planWide = planWeights(userPlan, bowlerMP, inn.balls).wide;
   const wideProb =
     (specialist ? 0.038 : bowlerMP.role === "AR" ? 0.048 : 0.07) *
@@ -2261,7 +2265,7 @@ function deliverBall(m: MatchState, inn: InningsState): void {
           : d.type === "caught-bowled"
             ? 0.05
             : 0.1;
-      const skill = (d.fielder?.rating ?? 70) - 70;
+      const skill = d.fielder ? fieldingAptitude(d.fielder) - 70 : 0;
       const fieldFactor =
         field === "attack" || field === "powerplay"
           ? 1.15
@@ -2904,8 +2908,8 @@ function autoSuperOverPick(m: MatchState, teamId: TeamId): SuperOverPick {
   const batters = [...xi]
     .sort(
       (a, b) =>
-        battingAptitude(b.role, liveRating(m, b)) -
-          battingAptitude(a.role, liveRating(m, a)) ||
+        battingAptitude(b, liveRating(m, b)) -
+          battingAptitude(a, liveRating(m, a)) ||
         b.rating - a.rating ||
         a.name.localeCompare(b.name)
     )
@@ -3022,9 +3026,14 @@ function simulateSuperOverInnings(
     if (target != null && side.runs >= target) break;
     const batter = side.batters[striker];
     if (!batter) break;
+    const batterMP = teamXI(m, side.team).find(
+      (p) => p.id === batter.playerId
+    );
     const z =
-      (battingAptitude(batter.role, batter.rating) -
-        bowlingAptitude(bowler.role, bowler.rating)) /
+      (battingAptitude(batterMP ?? { role: batter.role, rating: batter.rating }) -
+        bowlingAptitude(
+          bowlerMP ?? { role: bowler.role, rating: bowler.rating }
+        )) /
       22;
     const w = [27, 35, 8, 0.5, 14, 8, 4.4];
     w[4] *= Math.exp(0.42 * z);

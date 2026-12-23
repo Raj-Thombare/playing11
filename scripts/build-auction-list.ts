@@ -1,23 +1,25 @@
 /**
- * Build `src/data/auction2027.json` from the app's existing player data.
+ * Build `src/data/auction2027.json` from the app's existing player data and
+ * the checked-in stats-based ratings.
  *
  * The official BCCI list gave 282 names across 39 official sets. The 16 Dec
  * 2026 auction is complete: 68 players were sold (official TATA IPL results)
  * and already sit on squads with onAuctionList cleared, leaving 215 unsold
  * lots in the pool. The list gives us names, set numbers/codes, countries,
  * roles, capped flags and reserve prices. It does not give us a lot number,
- * an official order *inside* a set, or a 1-100 rating. Those are
- * game-defined fields:
+ * an official order *inside* a set, or a 1-100 rating. Those are game-defined:
  *   - lot order: official set order, then base price descending, then name
- *   - rating: estimated from IPL career stats where available; otherwise a
- *     clearly flagged placeholder derived from base price + role scarcity
+ *   - rating: OVR from the stats-based rating model (`npm run build:ratings`)
+ *     using IPL career stats plus international/domestic records only — never
+ *     auction/base price. Missing records use a flagged role baseline.
  *
- * Run with: npm run build:auction
+ * Run with: npm run build:ratings && npm run build:auction
  */
 import fs from "node:fs";
 import path from "node:path";
 import { PLAYERS } from "../src/data/players";
-import type { Player, Role } from "../src/data/teams";
+import type { RatingSource } from "../src/lib/auctionGame/types";
+import type { PlayerRatingsFile } from "../src/lib/ratings/types";
 
 const SET_NAMES: Record<string, string> = {
   BA: "Capped Batters",
@@ -32,44 +34,20 @@ const SET_NAMES: Record<string, string> = {
   USP: "Uncapped Spinners",
 };
 
-const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
-
 function setNameFor(code: string): string {
   const key = code.match(/^(U?)(BA|AL|WK|FA|SP)/)?.[0] ?? "BA";
   return SET_NAMES[key] ?? "Auction Set";
 }
 
-/** Estimate a 1-100 rating from career IPL stats where available. */
-function ratingFromStats(p: Player): number {
-  const s = p.stats;
-  const m = Math.max(0, s.m);
-  const experience = Math.min(m, 120) * 0.12;
-
-  if (p.role === "BAT" || p.role === "WK") {
-    const average = clamp(s.avg, 0, 55) * 0.75;
-    const strike = (clamp(s.sr, 80, 190) - 120) * 0.18;
-    return clamp(Math.round(40 + average + strike + experience), 35, 94);
-  }
-
-  if (p.role === "AR") {
-    const batting = clamp(s.avg, 0, 40) * 0.55 + (clamp(s.sr, 80, 190) - 120) * 0.12;
-    const wicketsPerMatch = m > 0 ? s.wkts / m : 0;
-    const bowling = wicketsPerMatch * 35 + (8.5 - clamp(s.econ, 5, 12)) * 3;
-    return clamp(Math.round(38 + batting + bowling + experience), 35, 94);
-  }
-
-  // PACE / SPIN
-  const wicketsPerMatch = m > 0 ? s.wkts / m : 0;
-  const economy = (8.8 - clamp(s.econ, 5, 12)) * 3.5;
-  return clamp(Math.round(34 + wicketsPerMatch * 45 + economy + experience), 35, 94);
+const ratingsPath = path.join(process.cwd(), "src", "data", "playerRatings.json");
+if (!fs.existsSync(ratingsPath)) {
+  throw new Error(
+    "src/data/playerRatings.json is missing — run npm run build:ratings first"
+  );
 }
-
-/** Transparent placeholder for players with no IPL career stats in the source data. */
-function placeholderRating(baseLakhs: number, role: Role): number {
-  const pricePart = 42 + Math.log2(Math.max(25, baseLakhs) / 25) * 7;
-  const scarcity = role === "WK" ? 3 : role === "SPIN" ? 2 : role === "PACE" ? 1 : 0;
-  return clamp(Math.round(pricePart + scarcity), 40, 68);
-}
+const ratings = JSON.parse(
+  fs.readFileSync(ratingsPath, "utf8")
+) as PlayerRatingsFile;
 
 const list = PLAYERS.filter((p) => p.onAuctionList);
 if (list.length !== 215) {
@@ -79,8 +57,8 @@ if (list.length !== 215) {
 }
 
 /* Stable, deterministic lot order: official set order, then base price
-   descending, then name. This is game-defined (the source data has no
-   official order inside a set). */
+   descending, then name. Base price is source presentation data here only —
+   it is never an input to a player's rating. */
 const ordered = [...list].sort(
   (a, b) =>
     (a.set ?? 0) - (b.set ?? 0) ||
@@ -88,15 +66,22 @@ const ordered = [...list].sort(
     a.name.localeCompare(b.name)
 );
 
-let placeholderCount = 0;
-let statsCount = 0;
+const ratingCounts: Record<RatingSource, number> = {
+  "career-record": 0,
+  "ipl-only": 0,
+  "role-baseline": 0,
+  manual: 0,
+};
 
 const lots = ordered.map((p, i) => {
-  const basePrice = Math.round(p.price * 100);
-  const hasStats = p.stats.m > 0;
-  const rating = hasStats ? ratingFromStats(p) : placeholderRating(basePrice, p.role);
-  if (hasStats) statsCount += 1;
-  else placeholderCount += 1;
+  const profile = ratings.players[p.id];
+  if (!profile) {
+    throw new Error(
+      `No rating profile for ${p.id} (${p.name}) — run npm run build:ratings`
+    );
+  }
+  const ratingSource: RatingSource = profile.source;
+  ratingCounts[ratingSource] += 1;
 
   return {
     lot: i + 1,
@@ -108,32 +93,32 @@ const lots = ordered.map((p, i) => {
     country: p.country,
     overseas: p.overseas,
     capped: p.capped === true,
-    basePrice,
-    rating,
+    basePrice: Math.round(p.price * 100),
+    rating: profile.ovr,
     playerId: p.id,
-    ratingSource: hasStats ? ("stats" as const) : ("placeholder" as const),
+    ratingSource,
   };
 });
 
 const payload = {
   meta: {
     title: "TATA IPL 2027 Auction List — game data",
-    source: "src/data/players.ts (onAuctionList records; 68 players sold at the 16 Dec 2026 auction removed)",
+    source:
+      "src/data/players.ts (onAuctionList records; 68 players sold at the 16 Dec 2026 auction removed)",
     officialListDate: "2026-12-03",
     auctionDate: "2026-12-16",
     totalLots: lots.length,
     totalSets: 39,
     moneyUnit: "lakhs (integer; 100 = ₹1 crore)",
-    ratingScale: "1–100",
+    ratingScale: "1–100 OVR current ability",
     ratingMethod:
-      "Ratings estimated from career IPL stats through 2026 where career stats exist. Players without stats use a placeholder derived from base price and role scarcity.",
-    ratingStatsCount: statsCount,
-    ratingPlaceholderCount: placeholderCount,
+      "Stats-based model using IPL career records plus international/domestic career records where available; missing records use a flagged low-confidence role baseline. Auction/base price is never an input.",
+    ratingModelVersion: ratings.meta.modelVersion,
+    ratingCounts,
     lotOrder:
-      "Official set order; within a set, base price descending then name. Official list order inside a set is not in the source data, so this part is game-defined.",
-    placeholderFields: ["rating"],
-    howToReplacePlaceholders:
-      "Edit the `rating` value and set `ratingSource` to \"manual\" in src/data/auction2027.json, or fill in the player's career stats in src/data/players.ts and re-run npm run build:auction.",
+      "Official set order; within a set, base price descending then name. Official list order inside a set is not in the source data, so this part is game-defined. Base price is not used in ratings.",
+    ratingOverrideNote:
+      'To override a rating manually, edit the `rating` value and set `ratingSource` to "manual" in src/data/auction2027.json, or update career records and re-run npm run build:ratings && npm run build:auction.',
   },
   lots,
 };
@@ -143,5 +128,5 @@ fs.writeFileSync(out, JSON.stringify(payload, null, 2) + "\n", "utf8");
 console.log(
   `Wrote ${lots.length} lots across ${new Set(lots.map((l) => l.set)).size} open sets ` +
     `(39 official) to ${out} ` +
-    `(ratings: ${statsCount} from stats, ${placeholderCount} placeholders).`
+    `(ratings: ${JSON.stringify(ratingCounts)}).`
 );

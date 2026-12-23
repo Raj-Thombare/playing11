@@ -234,8 +234,8 @@ export function LeadersPanel({ season }: { season: SeasonState }) {
       </section>
 
       <p className='sn-hint sn-leader-note'>
-        Player ratings are derived from this game&apos;s auction and retention
-        prices; every run and wicket above is simulated by the match engine.
+        Player ratings are derived from career cricket records only; every run
+        and wicket above is simulated by the match engine.
       </p>
     </div>
   );

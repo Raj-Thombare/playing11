@@ -3,6 +3,8 @@ import test from "node:test";
 import type { Role, TeamId } from "@/data/teams";
 import { PLAYERS } from "@/data/players";
 import auctionJson from "@/data/auction2027.json";
+import playerRatings from "@/data/playerRatings.json";
+import type { PlayerRatingsFile } from "@/lib/ratings/types";
 import {
   AuctionError,
   bidCharge,
@@ -40,6 +42,9 @@ import {
 } from "./types";
 
 const DATA = auctionJson as AuctionData;
+const RATINGS = playerRatings as PlayerRatingsFile;
+const ratingsSource = (playerId?: string) =>
+  playerId ? RATINGS.players[playerId] : undefined;
 const TEAM_IDS: TeamId[] = ["MI", "CSK", "RCB", "KKR", "DC", "PBKS", "RR", "SRH", "GT", "LSG"];
 const ROLES: Role[] = ["BAT", "WK", "AR", "PACE", "SPIN"];
 
@@ -504,8 +509,27 @@ test("the real data file has 215 unsold lots across 39 official sets with marked
   assert.equal(DATA.meta.totalSets, 39);
   assert.equal(new Set(DATA.lots.map((l) => l.set)).size, 38);
   assert.equal(DATA.lots.filter((l) => l.set === 4).length, 0);
-  assert.equal(DATA.lots.filter((l) => l.ratingSource === "placeholder").length, 194);
-  assert.equal(DATA.lots.filter((l) => l.ratingSource === "stats").length, 21);
+  assert.equal(DATA.lots.filter((l) => l.ratingSource === "career-record").length, 96);
+  assert.equal(DATA.lots.filter((l) => l.ratingSource === "ipl-only").length, 3);
+  assert.equal(DATA.lots.filter((l) => l.ratingSource === "role-baseline").length, 116);
+  assert.equal(
+    DATA.lots.filter(
+      (l) => l.ratingSource === "career-record" || l.ratingSource === "ipl-only" || l.ratingSource === "role-baseline"
+    ).length,
+    DATA.lots.length
+  );
+  assert.deepEqual(DATA.meta.ratingCounts, {
+    "career-record": 96,
+    "ipl-only": 3,
+    "role-baseline": 116,
+    manual: 0,
+  });
+  for (const lot of DATA.lots) {
+    const profile = ratingsSource(lot.playerId);
+    assert.ok(profile, `${lot.name} should have a checked-in rating profile`);
+    assert.equal(lot.rating, profile.ovr, `${lot.name} rating must come from the stats model`);
+    assert.equal(lot.ratingSource, profile.source, `${lot.name} ratingSource must match the stats model`);
+  }
   assert.equal(Math.max(...DATA.lots.map((l) => l.basePrice)), 200);
   assert.equal(DATA.lots[0].lot, 1);
   assert.equal(DATA.lots[214].lot, 215);

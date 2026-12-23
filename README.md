@@ -1,6 +1,6 @@
 # IPL Team & XI Builder — 2027 Season Console
 
-A Next.js app for building every IPL franchise's **Playing XI** under official playing conditions, with an **AI auto-pick engine** driven by career IPL records, a **broadcast-TV XI reveal**, and squad/trade/retention/captaincy data updated through the completed **16 Dec 2026 TATA IPL 2027 auction**.
+A Next.js app for building every IPL franchise's **Playing XI** under official playing conditions, with an **AI auto-pick engine** driven by a stats-based player rating model (career cricket records only, never auction price), a **broadcast-TV XI reveal**, and squad/trade/retention/captaincy data updated through the completed **16 Dec 2026 TATA IPL 2027 auction**.
 
 ## Quick start
 
@@ -25,8 +25,7 @@ npx next start -p 3100   # port 3000 is often taken by another app
   and drop him into **any slot 1–11** (even as the only pick), drop on a filled slot to swap, drop on the squad list to
   remove; arrows swap/move too. Captain ★, live rule chips: exactly 11 players · max 4 overseas · ≥1 wicketkeeper ·
   ≥4 specialist bowlers · ≥5 batting options, plus a balance score.
-- **AI Auto-Pick** — scores every player from past IPL records (runs/match, average, strike rate, wickets/match, economy,
-  contract weight), builds a legal XI around the captain, and explains each pick.
+- **AI Auto-Pick** — scores every player from past cricket records (runs/match, average, strike rate, wickets/match, economy; no contract/auction price weight), builds a legal XI around the captain, and explains each pick.
 - **Reveal on Air** — full-screen IPL-broadcast graphic: glowing masthead with the club crest and Devanagari team name,
   the captain featured large on the left, all 11 players as numbered headshot cards (gold **AT** batting-position badge,
   ✈ overseas, role glyphs, cream name plaques), a gold **SUBSTITUTES** rail (top contracts off the XI) and the trade-desk ticker.
@@ -47,6 +46,31 @@ npx next start -p 3100   # port 3000 is often taken by another app
   coloured name bar). The three SVGs per team live in the Neon `team_assets` table, served by `/api/team-card`; refresh
   them with `npm run seed:cards`.
 
+## Player ratings
+
+Ratings live in `src/data/playerRatings.json` (checked in) and are generated from cricket records
+only — auction price, winning bids, reserve prices and retention fees are never inputs.
+
+- **MI active squad (24 players) — T20-only model** (`src/lib/ratings/t20Model.ts`, model `t20-stats-v2`):
+  Cricsheet ball-by-ball records from `src/data/t20Records.json` covering IPL (60% starting weight),
+  men's T20Is (25%) and other men's T20 leagues (15%). Missing formats have their weights redistributed
+  across formats present. Seasons are recency-weighted from 2026 (×0.75 per year back); rates are shrunk
+  toward role/format benchmarks for sample size, and the blend is shrunk toward a low-confidence role
+  prior. Test, ODI, first-class and List A records never enter these profiles. A format needs 30
+  recency-weighted balls in a discipline to count; profiles with no usable T20 sample return the role
+  baseline (OVR 47–48). Usable profiles store `phases` (powerplay overs 1–6, middle 7–15, death 16–20
+  strike rate/economy) and `formatScores` for manager mode.
+- **All other players — general stats model** (`src/lib/ratings/model.ts`, `stats-v1`): IPL career stats
+  (`src/data/players.ts`) blended with international and domestic career records
+  (`src/data/careerRecords.json`), with the same role-baseline fallback.
+
+```bash
+npm run build:t20       # refresh MI T20 records from Cricsheet (cached/downloaded)
+npm run build:ratings   # rebuild src/data/playerRatings.json from cricket records
+npm run build:auction   # rebuild src/data/auction2027.json from PLAYERS + ratings
+npm run test:ratings    # rating-model regression tests
+```
+
 ## IPL 2027 Auction Room
 
 A pure, testable auction engine (`src/lib/auctionGame/engine.ts`) drives a client-side game with no server writes.
@@ -54,7 +78,8 @@ All money is stored as **integer lakhs** (₹1 crore = 100) and every transition
 
 ```bash
 npm run test:auction   # engine + badge tests on Node's built-in runner
-npm run build:auction  # rebuild src/data/auction2027.json from PLAYERS
+npm run test:season    # season, lineup, match engine and rating-model tests
+npm run test:ratings   # rating-model tests only
 ```
 
 - **Routes** — `/auction` chooses a franchise; `/auction/[teamId]` is the room. Progress saves under
@@ -81,11 +106,13 @@ npm run build:auction  # rebuild src/data/auction2027.json from PLAYERS
 - **Data provenance** — `src/data/auction2027.json` is generated from `PLAYERS.filter(p => p.onAuctionList)`: official
   set order, base prices, roles, countries and capped flags for the 215 unsold lots (the 68 players sold at the
   16 Dec 2026 auction are off the auction list and on their new squads). Within a set the order is base price
-  descending then name (official intra-set order is not in the source). Ratings are 1–100 estimates: 21 come from
-  IPL career stats; 194 are flagged `ratingSource: "placeholder"` and derived from base price and role scarcity.
-  Replace a placeholder
-  by editing `rating` and setting `ratingSource: "manual"` in the JSON, or by adding the player's career stats to
-  `src/data/players.ts` and re-running `npm run build:auction`.
+  descending then name (official intra-set order is not in the source). Ratings are 1–100 current-ability OVRs from
+  the stats-based models (`src/lib/ratings/model.ts` and, for the MI active squad, `src/lib/ratings/t20Model.ts`;
+  checked-in output `src/data/playerRatings.json`): 96 lots use IPL plus international/domestic career records, 3 use
+  IPL-only records, and 116 get a flagged low-confidence role baseline where no career records exist. Auction/base
+  price is never an input to any rating. To override a rating manually, edit `rating` and set `ratingSource: "manual"`
+  in the JSON, or update `src/data/players.ts` / `src/data/careerRecords.json` / `src/data/t20Records.json` and
+  re-run `npm run build:ratings && npm run build:auction`.
 - **Labels** — the in-game About panel groups facts as **Official** (purse, squad/overseas limits, player list, sets,
   base prices, auction date 16 Dec 2026), **Reported — not official** (accelerated round after player 87, overseas
   ₹18 Cr pay limit), **From earlier auctions** (18-player minimum squad, bid steps) and **This game only** (Fast mode,
