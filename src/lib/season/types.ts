@@ -537,6 +537,8 @@ export const LEAGUE_MATCHES = 70;
 export const MAX_BALLS = 120;
 export const MAX_OVERS_PER_BOWLER = 4;
 export const WICKETS_ALL_OUT = 10;
+/** Seconds the user has to pick openers or the next batter before auto-selection. */
+export const BATTER_PICK_SECONDS = 5;
 
 /**
  * IPL Impact Player playing conditions, kept as config rather than magic numbers.

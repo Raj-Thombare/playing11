@@ -7897,6 +7897,28 @@
   margin: 0;
 }
 
+.season-room .sn-batter-head-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.season-room .sn-batter-timer {
+  min-width: 5.6em;
+  font-variant-numeric: tabular-nums;
+}
+
+.season-room .sn-batter-timer.is-urgent {
+  color: #ffd7a8;
+  border-color: rgba(255, 170, 90, 0.5);
+  background: rgba(255, 170, 90, 0.14);
+}
+
+.season-room .sn-batter-pick .sn-auto-pick-note {
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.58);
+}
+
 .season-room .sn-dismissed {
   display: flex;
   align-items: center;

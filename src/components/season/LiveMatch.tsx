@@ -21,6 +21,7 @@ import {
   splitBowlerChoices,
 } from "@/lib/season/ratings";
 import {
+  BATTER_PICK_SECONDS,
   MAX_OVERS_PER_BOWLER,
   type Approach,
   type BatterCard,
@@ -216,6 +217,7 @@ export function LiveMatch({
   match,
   autoPlay,
   setAutoPlay,
+  batterSecondsLeft,
   onApplyMatch,
   onAdvanceBall,
   onFastSim,
@@ -231,6 +233,7 @@ export function LiveMatch({
   match: MatchState;
   autoPlay: boolean;
   setAutoPlay: (value: boolean) => void;
+  batterSecondsLeft: number | null;
   onApplyMatch: (next: MatchState) => void;
   onAdvanceBall: () => void;
   onFastSim: () => void;
@@ -266,6 +269,13 @@ export function LiveMatch({
   const awaitingOpeners = awaitingBatter && match.batterPrompt === "openers";
   const awaitingNextBatter = awaitingBatter && !awaitingOpeners;
   const batterOptions = awaitingBatter ? availableBatters(match) : [];
+  const batterTimerSeconds = Math.max(
+    0,
+    batterSecondsLeft ?? BATTER_PICK_SECONDS
+  );
+  const autoOpeners = batterOptions.slice(0, 2);
+  const autoOpenersLabel = autoOpeners.map((p) => p.name).join(" & ");
+  const autoNextBatter = batterOptions[0] ?? null;
   const openerStriker =
     batterOptions.find((p) => p.playerId === openerPicks[0]) ?? null;
   const openerNonStriker =
@@ -486,13 +496,31 @@ export function LiveMatch({
                 <span>
                   {awaitingOpeners ? "Choose your openers" : "Who comes in next?"}
                 </span>
-                <Chip tone='gold'>{battingTeam.short}</Chip>
+                <span className='sn-batter-head-chips'>
+                  <Chip
+                    tone='blue'
+                    className={`sn-batter-timer ${
+                      batterTimerSeconds <= 2 ? "is-urgent" : ""
+                    }`}
+                    title='If you do not choose in time, the batting order decides.'>
+                    {batterTimerSeconds > 0
+                      ? `Auto in ${batterTimerSeconds}s`
+                      : "Auto-picking…"}
+                  </Chip>
+                  <Chip tone='gold'>{battingTeam.short}</Chip>
+                </span>
               </div>
               {awaitingOpeners ? (
                 <>
                   <p className='sn-hint'>
                     Pick the striker who faces the first ball, then his partner
                     at the non-striker&apos;s end.
+                  </p>
+                  <p className='sn-hint sn-auto-pick-note'>
+                    If not picked in {BATTER_PICK_SECONDS}s,{" "}
+                    {autoOpeners.length === 2
+                      ? `${autoOpenersLabel} will open in batting order.`
+                      : "the first two in the batting order will open."}
                   </p>
                   <div className='sn-opener-slots'>
                     {[
@@ -602,6 +630,12 @@ export function LiveMatch({
                   <p className='sn-hint'>
                     Wicket down. Choose the next batter to walk out to the
                     middle.
+                  </p>
+                  <p className='sn-hint sn-auto-pick-note'>
+                    If not picked in {BATTER_PICK_SECONDS}s,{" "}
+                    {autoNextBatter
+                      ? `${autoNextBatter.name} will bat next in batting order.`
+                      : "the next batter in the batting order will walk out."}
                   </p>
                   {dismissed && (
                     <div className='sn-dismissed'>

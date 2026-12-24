@@ -1099,6 +1099,26 @@ export function selectOpeners(
   return m;
 }
 
+/**
+ * Auto-select the openers or next batter following the batting order when the
+ * user has not chosen in time.
+ */
+export function autoSelectBatter(match: MatchState): MatchState {
+  const m = clone(match);
+  if (m.stage !== "live" || !m.awaitingBatter) return m;
+  const inn = currentInningsOf(m);
+  if (
+    !inn ||
+    inn.closed ||
+    !userParticipates(m) ||
+    inn.battingTeam !== m.userTeam
+  ) {
+    return m;
+  }
+  autoResolveBatterPromptDraft(m);
+  return m;
+}
+
 /** Send in the chosen batter after a wicket. */
 export function selectNextBatter(
   match: MatchState,

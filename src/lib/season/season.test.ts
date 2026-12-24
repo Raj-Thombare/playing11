@@ -31,6 +31,7 @@ import {
 } from "./ratings";
 import {
   activateImpact,
+  autoSelectBatter,
   availableBatters,
   bowlNextBall,
   bowlNextBallAuto,
@@ -104,6 +105,7 @@ import {
   writeSeason,
 } from "./storage";
 import {
+  BATTER_PICK_SECONDS,
   IMPACT_RULES,
   LEAGUE_MATCHES,
   LEAGUE_ROUNDS,
@@ -910,6 +912,74 @@ test("engine: user chooses the next batter whenever a wicket falls", () => {
   const done = fastForwardInnings(next);
   assert.equal(done.stage, "break");
   assert.equal(done.awaitingBatter, false);
+});
+
+test("engine: auto-select follows batting order for openers and next batter", () => {
+  assert.equal(BATTER_PICK_SECONDS, 5);
+  const ready = userWonTossMatch(
+    (seed) => buildMatch("MI", "CSK", seed, "MI"),
+    "bat"
+  );
+  const start = startMatch(ready);
+  assert.equal(start.stage, "live");
+  assert.equal(start.awaitingBatter, true);
+  assert.equal(start.batterPrompt, "openers");
+  const options = availableBatters(start);
+  const before = JSON.stringify(start);
+  const autoOpeners = autoSelectBatter(start);
+  assert.equal(
+    JSON.stringify(start),
+    before,
+    "autoSelectBatter must not mutate its input"
+  );
+  assert.equal(autoOpeners.awaitingBatter, false);
+  assert.equal(autoOpeners.batterPrompt, null);
+  assert.equal(autoOpeners.innings[0].strikerIdx, 0);
+  assert.equal(autoOpeners.innings[0].nonStrikerIdx, 1);
+  assert.equal(autoOpeners.innings[0].batters[0].playerId, options[0].playerId);
+  assert.equal(autoOpeners.innings[0].batters[1].playerId, options[1].playerId);
+  assert.equal(autoOpeners.innings[0].batters[0].batted, true);
+  assert.equal(autoOpeners.innings[0].batters[1].batted, true);
+
+  // No-op when no batting prompt is pending.
+  const settled = autoSelectBatter(autoOpeners);
+  assert.equal(settled.awaitingBatter, false);
+  assert.equal(settled.innings[0].strikerIdx, 0);
+
+  // Next batter after a wicket: first available batter in batting order.
+  let live = autoOpeners;
+  let guard = 0;
+  while (
+    live.stage === "live" &&
+    !live.awaitingBatter &&
+    !live.innings[0].closed &&
+    guard < 400
+  ) {
+    live = bowlNextBall(live);
+    guard += 1;
+  }
+  assert.equal(live.stage, "live");
+  assert.equal(live.awaitingBatter, true);
+  assert.equal(live.batterPrompt, "next");
+  const nextOptions = availableBatters(live);
+  assert.ok(nextOptions.length > 0);
+  const afterWicket = JSON.stringify(live);
+  const autoNext = autoSelectBatter(live);
+  assert.equal(JSON.stringify(live), afterWicket);
+  assert.equal(autoNext.awaitingBatter, false);
+  assert.equal(autoNext.batterPrompt, null);
+  assert.equal(
+    autoNext.innings[0].batters.find(
+      (b) => b.playerId === nextOptions[0].playerId
+    )?.batted,
+    true
+  );
+  const crease = [
+    autoNext.innings[0].strikerIdx,
+    autoNext.innings[0].nonStrikerIdx,
+  ].map((i) => autoNext.innings[0].batters[i]);
+  assert.ok(crease.some((b) => b?.playerId === nextOptions[0].playerId));
+  assert.ok(crease.every((b) => b && !b.out));
 });
 
 test("engine: misfields and dropped catches appear in commentary", () => {

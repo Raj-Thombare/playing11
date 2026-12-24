@@ -879,6 +879,7 @@ export function MatchCentre({
   onSaveLineup,
   autoPlay,
   setAutoPlay,
+  batterSecondsLeft,
 }: {
   season: SeasonState;
   match: MatchState;
@@ -888,6 +889,7 @@ export function MatchCentre({
   onSaveLineup: (lineup: UserLineup) => void;
   autoPlay: boolean;
   setAutoPlay: (value: boolean) => void;
+  batterSecondsLeft: number | null;
 }) {
   const [view, setView] = useState<"commentary" | "scorecard">("commentary");
   const [feedFilter, setFeedFilter] = useState<"all" | "key">("all");
@@ -931,6 +933,7 @@ export function MatchCentre({
         match={match}
         autoPlay={autoPlay}
         setAutoPlay={setAutoPlay}
+        batterSecondsLeft={batterSecondsLeft}
         onApplyMatch={onApplyMatch}
         onAdvanceBall={() => onApplyMatch(bowlNextBall(match))}
         onFastSim={onFastSim}

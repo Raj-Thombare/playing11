@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { TeamId } from "@/data/teams";
-import { bowlNextBallAuto } from "@/lib/season/engine";
+import { autoSelectBatter, bowlNextBallAuto } from "@/lib/season/engine";
 import {
   acknowledgeUserResult,
   computeTable,
@@ -23,7 +23,12 @@ import {
   seasonProgress,
   writeSeason,
 } from "@/lib/season/storage";
-import type { MatchState, SeasonState, UserLineup } from "@/lib/season/types";
+import {
+  BATTER_PICK_SECONDS,
+  type MatchState,
+  type SeasonState,
+  type UserLineup,
+} from "@/lib/season/types";
 import { SiteHeader } from "../SiteHeader";
 import { FixturesPanel } from "./FixturesPanel";
 import { LeadersPanel } from "./LeadersPanel";
@@ -56,6 +61,7 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
   const [hydrated, setHydrated] = useState(false);
   const [tab, setTab] = useState<Tab>("match");
   const [autoPlay, setAutoPlay] = useState(false);
+  const [batterSecondsLeft, setBatterSecondsLeft] = useState<number | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
 
   /* ---------------------------------------------------------------- */
@@ -144,6 +150,12 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
   const awaitingBatter = state?.activeMatch?.awaitingBatter ?? false;
   const liveInnings = state?.activeMatch?.currentInnings;
   const liveFixtureId = state?.activeMatch?.fixtureId;
+  const batterPromptKey =
+    state?.activeMatch &&
+    state.activeMatch.stage === "live" &&
+    state.activeMatch.awaitingBatter
+      ? `${state.activeMatch.fixtureId}:${state.activeMatch.currentInnings}:${state.activeMatch.batterPrompt}`
+      : null;
 
   useEffect(() => {
     if (!autoPlay) return;
@@ -177,6 +189,35 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
   useEffect(() => {
     if (autoPlay && liveStage && liveStage !== "live") setAutoPlay(false);
   }, [autoPlay, liveStage]);
+
+  // Five-second countdown on batting choices. If the user does not pick the
+  // openers or next batter in time, follow the innings batting order.
+  useEffect(() => {
+    if (!batterPromptKey) {
+      setBatterSecondsLeft(null);
+      return;
+    }
+    setBatterSecondsLeft(BATTER_PICK_SECONDS);
+    const startedAt = Date.now();
+    const tick = window.setInterval(() => {
+      const elapsed = (Date.now() - startedAt) / 1000;
+      setBatterSecondsLeft(
+        Math.max(0, Math.ceil(BATTER_PICK_SECONDS - elapsed))
+      );
+    }, 200);
+    const auto = window.setTimeout(() => {
+      const cur = stateRef.current;
+      const m = cur?.activeMatch;
+      if (!cur || !m || m.stage !== "live" || !m.awaitingBatter) return;
+      const key = `${m.fixtureId}:${m.currentInnings}:${m.batterPrompt}`;
+      if (key !== batterPromptKey) return;
+      applyMatch(autoSelectBatter(m));
+    }, BATTER_PICK_SECONDS * 1000);
+    return () => {
+      window.clearInterval(tick);
+      window.clearTimeout(auto);
+    };
+  }, [batterPromptKey, applyMatch]);
 
   const startMatchday = () => {
     const cur = stateRef.current;
@@ -464,6 +505,7 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
               onSaveLineup={handleSaveLineup}
               autoPlay={autoPlay}
               setAutoPlay={setAutoPlay}
+              batterSecondsLeft={batterSecondsLeft}
             />
           ) : tab === "match" ? (
             state.lastUserFixtureId && state.lastUserMatch ? (
