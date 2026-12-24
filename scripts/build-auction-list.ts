@@ -18,8 +18,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { PLAYERS } from "../src/data/players";
-import type { RatingSource } from "../src/lib/auctionGame/types";
 import type { PlayerRatingsFile } from "../src/lib/ratings/types";
+
+type RatingSource = "career-record" | "ipl-only" | "role-baseline" | "manual";
 
 const SET_NAMES: Record<string, string> = {
   BA: "Capped Batters",

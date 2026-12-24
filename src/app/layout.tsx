@@ -9,7 +9,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "IPL XI Builder — Playing XI Broadcast Console (2027 Season Data)",
   description:
-    "Build every IPL team's Playing XI with broadcast-TV graphics and run the 215-player unsold IPL 2027 auction pool against nine CPU teams. AI auto-picks XIs from career IPL records. Full squads, trades, retentions, auction results and captains updated to 16 Dec 2026.",
+    "Build every IPL team's Playing XI with broadcast-TV graphics and manage a full IPL 2027 season in Manager Mode IPL. AI auto-picks XIs from career IPL records. Full squads, trades, retentions and captains updated to 16 Dec 2026.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

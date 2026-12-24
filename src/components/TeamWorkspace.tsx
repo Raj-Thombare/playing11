@@ -3,7 +3,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Player, Team, Trade } from "@/data/teams";
 import { OVERSEAS_CAP, PURSE } from "@/data/teams";
-import { auctionPlayer, readAuction } from "@/lib/auction";
 import { PlayerPhoto, getPhotoMode, setPhotoMode, PREF_EVENT, type PhotoMode } from "./PlayerPhoto";
 import { OverseasChip, RoleBadge, StatusBadge } from "./Badges";
 import { TeamLogo } from "./TeamLogo";
@@ -601,39 +600,12 @@ export function TeamWorkspace({
   team,
   squad,
   trades,
-  players,
 }: {
   team: Team;
   squad: Player[]; // full roster incl. retired records
   trades: Trade[];
-  /** every player in the DB — used to rehydrate saved auction picks by id */
-  players: Player[];
 }) {
-  /* released players "bought" at the local auction join this franchise's
-     pool — they are real Player records with status "auction" */
-  const [auctionPicks, setAuctionPicks] = useState<Player[]>([]);
-  useEffect(() => {
-    const picks = readAuction();
-    setAuctionPicks(
-      Object.entries(picks)
-        .filter(([, pick]) => pick?.team === team.id)
-        .map(([id, pick]) => {
-          const p = players.find((x) => x.id === id);
-          // Real 16 Dec 2026 auction signings are already on their final squad;
-          // ignore any stale what-if pick from before the auction completed.
-          if (!p || p.status === "auction") return null;
-          return auctionPlayer(p, pick);
-        })
-        .filter((p): p is Player => !!p)
-    );
-  }, [team.id, players]);
-
-  const allSquad = useMemo(() => {
-    // Real 16 Dec 2026 auction buys are already in `squad`; skip stale local
-    // what-if picks for the same player so nobody is counted twice.
-    const ids = new Set(squad.map((p) => p.id));
-    return [...squad, ...auctionPicks.filter((p) => !ids.has(p.id))];
-  }, [squad, auctionPicks]);
+  const allSquad = squad;
   const byId = useMemo(() => new Map(allSquad.map((p) => [p.id, p])), [allSquad]);
 
   /* roster splits — all data-derived */
@@ -675,8 +647,7 @@ export function TeamWorkspace({
      the page opens straight into the broadcast overlay — the friend sees
      only the on-air reveal until they close it. */
   useEffect(() => {
-    /* auction picks may arrive after mount and change `byId` — never reload
-       the XI (or a shared link) a second time for the same team */
+    /* never reload the XI (or a shared link) a second time for the same team */
     if (loadedTeamRef.current === team.id) return;
     loadedTeamRef.current = team.id;
     try {

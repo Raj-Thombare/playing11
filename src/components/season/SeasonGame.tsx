@@ -325,7 +325,7 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
               </div>
             </div>
             <p className='sn-conflict-copy'>
-              Season mode keeps one active save at a time. Resume your{" "}
+              Manager Mode IPL keeps one active save at a time. Resume your{" "}
               {savedTeam.short} career, or discard it to start fresh as{" "}
               {team.name}. Discarding wipes results, the table, leaderboards
               and any match in progress.
@@ -388,7 +388,7 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
             <TeamTag id={teamId} size={62} label='none' />
             <div className='sn-dash-team-text'>
               <div className='sn-kicker'>
-                Manager Mode · IPL 2027 · {phaseLabel}
+                Manager Mode IPL · {phaseLabel}
               </div>
               <h1 className='sn-dash-name'>{team.name}</h1>
               <div className='sn-dash-sub'>
@@ -541,7 +541,7 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
 
         <footer className='sn-foot'>
           <p>
-            <b>IPL 2027 Season Mode</b> — an unofficial fan game. Not affiliated
+            <b>Manager Mode IPL</b> — an unofficial fan game. Not affiliated
             with the Indian Premier League, BCCI or any franchise. Squads come
             from this site&apos;s IPL 2027 dataset; player ratings are derived
             from career cricket records only, and every fixture, score, injury

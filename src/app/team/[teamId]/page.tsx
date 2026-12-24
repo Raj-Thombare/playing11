@@ -24,14 +24,14 @@ export default async function TeamPage({ params }: { params: Promise<{ teamId: s
       <div className="pointer-events-none absolute inset-0 grain" />
 
       <div className="relative mx-auto max-w-[1400px] px-4 pb-16 pt-4 sm:px-6">
-        <SiteHeader auctionCount={players.filter((p) => p.onAuctionList).length} />
+        <SiteHeader />
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="chip" style={{ color: "#ffc75a" }}>
-            Squads: 16 Dec 2026 auction complete · Unsold list: 3 Dec 2026
+            Squads updated 16 Dec 2026
           </span>
         </div>
         <div className="mt-4">
-          <TeamWorkspace team={team} squad={squad} trades={trades} players={players} />
+          <TeamWorkspace team={team} squad={squad} trades={trades} />
         </div>
       </div>
     </main>

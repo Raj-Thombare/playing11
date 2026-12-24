@@ -11,7 +11,6 @@
     "build:auction": "tsx scripts/build-auction-list.ts",
     "build:ratings": "tsx scripts/build-ratings.ts",
     "build:t20": "tsx scripts/build-t20-records.ts",
-    "test:auction": "node --import tsx --test src/lib/auctionGame/engine.test.ts src/lib/auctionGame/badges.test.ts",
     "test:ratings": "node --import tsx --test src/lib/ratings/ratings.test.ts",
     "test:season": "node --import tsx --test src/lib/season/season.test.ts src/lib/ratings/ratings.test.ts",
     "seed:cards": "tsx scripts/seed-team-cards.ts",

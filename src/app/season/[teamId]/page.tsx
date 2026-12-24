@@ -16,8 +16,8 @@ export async function generateMetadata({
   const team = TEAMS.find((t) => t.id === teamId.toUpperCase());
   return {
     title: team
-      ? `Manage ${team.name} — IPL 2027 Season Mode | IPL XI Builder`
-      : "IPL 2027 Season Mode | IPL XI Builder",
+      ? `Manage ${team.name} — Manager Mode IPL | IPL XI Builder`
+      : "Manager Mode IPL | IPL XI Builder",
     description: team
       ? `Manage ${team.name} through the IPL 2027 season: pick your XI, win the toss, play every ball and chase the title.`
       : "Manage an IPL 2027 franchise through a full simulated season.",

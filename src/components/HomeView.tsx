@@ -62,7 +62,6 @@ export function HomeView({
   trades: Trade[];
   seasonContext: SeasonContext;
 }) {
-  const auctionCount = players.filter((p) => p.onAuctionList).length;
   const teamById = new Map(teams.map((t) => [t.id, t]));
   const playerByName = new Map(players.map((p) => [p.name, p]));
   const confirmedTrades = [...trades]
@@ -171,7 +170,7 @@ export function HomeView({
       <div className='pointer-events-none absolute inset-0 grain' />
 
       <div className='relative mx-auto max-w-[1400px] px-4 pb-20 pt-4 sm:px-6'>
-        <SiteHeader auctionCount={auctionCount} />
+        <SiteHeader />
 
         {/* season meta */}
         <div className='mt-5 flex flex-wrap items-center gap-2.5'>
@@ -270,12 +269,12 @@ export function HomeView({
               <span
                 className='rounded-full border border-[#8fd694]/35 bg-[#8fd694]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-[#a9e6ad]'
                 style={{ fontFamily: "var(--font-cond)" }}>
-                New · Manager mode
+                New · Manager Mode IPL
               </span>
               <span
                 className='text-[10px] font-bold uppercase tracking-[0.3em] text-[#ffe28a]'
                 style={{ fontFamily: "var(--font-cond)" }}>
-                IPL 2027 Season
+                IPL 2027
               </span>
             </div>
             <h2
@@ -298,7 +297,7 @@ export function HomeView({
             <span
               className='inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-[#ffe268] to-[#f6cc1b] px-5 py-3 text-sm font-bold uppercase tracking-[0.08em] text-[#171204] shadow-[0_14px_34px_-16px_rgba(246,204,27,.85)] transition-transform group-hover:-translate-y-0.5'
               style={{ fontFamily: "var(--font-cond)" }}>
-              Play season mode
+              Play Manager Mode IPL
               <ArrowRight className='h-4 w-4' />
             </span>
             <span
@@ -748,22 +747,6 @@ export function HomeView({
               </div>
             </div>
 
-            <Link
-              href='/released'
-              className='plate group flex items-center gap-3 p-4 transition-colors hover:border-white/20'>
-              <span className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#f6cc1b]/20 bg-[#f6cc1b]/10 text-lg'>
-                🔨
-              </span>
-              <div className='min-w-0 flex-1'>
-                <div className='text-sm font-semibold text-white/85'>
-                  Unsold pool
-                </div>
-                <div className='text-[10px] uppercase tracking-[0.14em] text-white/35'>
-                  {auctionCount} players unsold at auction
-                </div>
-              </div>
-              <ArrowRight className='h-4 w-4 text-[#f6cc1b] transition-transform group-hover:translate-x-0.5' />
-            </Link>
           </div>
         </div>
 

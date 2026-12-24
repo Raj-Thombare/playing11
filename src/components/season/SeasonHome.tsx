@@ -102,7 +102,7 @@ export function SeasonHome() {
         <div className='sn-home-meta'>
           <MetaChip tone='accent'>
             <span className='sn-home-dot' aria-hidden='true' />
-            Manager Mode · IPL 2027 season
+            Manager Mode IPL · 2027 season
           </MetaChip>
           <MetaChip>70 league matches · 14 per franchise</MetaChip>
           <MetaChip>Ball-by-ball or instant fast-sim</MetaChip>
@@ -112,7 +112,7 @@ export function SeasonHome() {
         {/* ----------------------------------------------------- hero */}
         <section className='sn-home-hero anim-up'>
           <div className='sn-home-hero-copy'>
-            <div className='sn-kicker'>IPL 2027 · Season mode</div>
+            <div className='sn-kicker'>Manager Mode IPL · 2027</div>
             <h1 className='sn-home-title'>Take charge of your franchise</h1>
             <p className='sn-home-lede'>
               Pick a squad from the final 2027 rosters, set your XI and batting
@@ -344,7 +344,7 @@ export function SeasonHome() {
         {/* ---------------------------------------------- how / about */}
         <section className='sn-home-info'>
           <div className='sn-card'>
-            <div className='sn-kicker'>Season mode</div>
+            <div className='sn-kicker'>Manager Mode IPL</div>
             <h3 className='sn-h3'>How it works</h3>
             <ol className='sn-how-list'>
               {HOW_IT_WORKS.map((step, i) => (
@@ -365,7 +365,7 @@ export function SeasonHome() {
             <div className='sn-kicker'>Before you start</div>
             <h3 className='sn-h3'>Saved locally in your browser</h3>
             <p className='sn-hint'>
-              Season mode runs entirely in this browser — no account and no
+              Manager Mode IPL runs entirely in this browser — no account and no
               server writes. One active season is kept at a time, so if you
               start a new career with another franchise you&apos;ll be asked
               before replacing your current save. Refreshing the page resumes
@@ -394,7 +394,7 @@ export function SeasonHome() {
 
         <footer className='sn-foot'>
           <p>
-            <b>IPL 2027 Season Mode</b> — an unofficial fan game. Not affiliated
+            <b>Manager Mode IPL</b> — an unofficial fan game. Not affiliated
             with the Indian Premier League, BCCI or any franchise. Squads come
             from this site&apos;s IPL 2027 dataset; player ratings are derived
             from career cricket records only, and every fixture, score, injury
