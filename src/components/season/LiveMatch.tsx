@@ -11,7 +11,9 @@ import {
   selectOpeners,
   setApproach,
   setAutoBowler,
+  setBowlingPlan,
   setField,
+  callTimeout,
 } from "@/lib/season/engine";
 import {
   fmtEcon,
@@ -24,12 +26,16 @@ import {
   MAX_OVERS_PER_BOWLER,
   type Approach,
   type BatterCard,
+  type BowlingPlan,
   type FieldSetting,
   type InningsState,
   type MatchPlayer,
   type MatchState,
   type SeasonState,
 } from "@/lib/season/types";
+import { BOWLING_PLANS } from "@/lib/season/tactics";
+import { conditionLabel } from "@/lib/season/season";
+import { FieldMapCard } from "./FieldMapCard";
 import { MomentumBar, PitchReportCard } from "./Captaincy";
 import { ImpactPanel, OpponentImpactPanel } from "./ImpactPanel";
 import { FullScorecard } from "./Scorecard";
@@ -55,7 +61,25 @@ const FIELD_OPTIONS: Array<{ value: FieldSetting; label: string; hint: string }>
   { value: "defend", label: "Defend", hint: "Spread the field, cut boundaries and concede singles." },
   { value: "normal", label: "Normal", hint: "Balanced ring and outfield — standard T20 plan." },
   { value: "attack", label: "Attack", hint: "Catchers in — hunt wickets, but boundaries are available." },
+  { value: "powerplay", label: "Powerplay", hint: "Catchers up and only two men out — hunt early wickets." },
+  { value: "ring", label: "Ring", hint: "Save the single and make them hit over the infield." },
+  { value: "spin", label: "Spin", hint: "Catchers in the ring for a spinner, with sweepers out." },
+  { value: "death", label: "Death", hint: "Boundary riders out, yorker length, protect the rope." },
 ];
+
+export type AutoPlaySpeed = "slow" | "normal" | "fast";
+export const AUTO_PLAY_MS: Record<AutoPlaySpeed, number> = {
+  slow: 900,
+  normal: 460,
+  fast: 220,
+};
+
+function conditionChip(
+  season: SeasonState,
+  playerId: string
+): string {
+  return conditionLabel(season.playerCondition?.[playerId]);
+}
 
 const KEY_KINDS = new Set([
   "wicket",
@@ -116,6 +140,7 @@ function BowlerPickButton({
         </span>
         <small>
           {seasonPlayerTypeLabel(player)} · OVR {player.rating}
+          {` · ${conditionLabel(match.playerCondition?.[player.id])}`}
           {card && (card.balls > 0 || card.wickets > 0 || card.runs > 0)
             ? ` · ${fmtOvers(card.balls)} ov · ${card.wickets}/${card.runs}`
             : " · yet to bowl"}
@@ -217,6 +242,8 @@ export function LiveMatch({
   match,
   autoPlay,
   setAutoPlay,
+  autoPlaySpeed,
+  setAutoPlaySpeed,
   batterSecondsLeft,
   onApplyMatch,
   onAdvanceBall,
@@ -233,6 +260,8 @@ export function LiveMatch({
   match: MatchState;
   autoPlay: boolean;
   setAutoPlay: (value: boolean) => void;
+  autoPlaySpeed: AutoPlaySpeed;
+  setAutoPlaySpeed: (value: AutoPlaySpeed) => void;
   batterSecondsLeft: number | null;
   onApplyMatch: (next: MatchState) => void;
   onAdvanceBall: () => void;
@@ -352,8 +381,6 @@ export function LiveMatch({
     : mainBowlers;
   const activeApproach =
     APPROACH_OPTIONS.find((o) => o.value === match.approach) ?? APPROACH_OPTIONS[1];
-  const activeField =
-    FIELD_OPTIONS.find((o) => o.value === match.field) ?? FIELD_OPTIONS[1];
   const firstInn = match.innings[0];
 
   const events = match.commentary
@@ -611,7 +638,8 @@ export function LiveMatch({
                                 {mark && <ImpactBadge tone={mark} compact />}
                               </span>
                               <small>
-                                {ROLE_CHIP[p.role]} · OVR {p.rating}
+                                {ROLE_CHIP[p.role]} · OVR {p.rating} ·{" "}
+                                {conditionChip(season, p.playerId)}
                               </small>
                             </span>
                             {selected && (
@@ -708,7 +736,8 @@ export function LiveMatch({
                                 {mark && <ImpactBadge tone={mark} compact />}
                               </span>
                               <small>
-                                {ROLE_CHIP[p.role]} · OVR {p.rating}
+                                {ROLE_CHIP[p.role]} · OVR {p.rating} ·{" "}
+                                {conditionChip(season, p.playerId)}
                               </small>
                             </span>
                           </button>
@@ -1025,13 +1054,42 @@ export function LiveMatch({
             ) : (
               <>
                 <div className='sn-control-label'>Field setting</div>
-                <Segmented
-                  value={match.field}
-                  options={FIELD_OPTIONS.map(({ value, label }) => ({ value, label }))}
-                  onChange={(f) => onApplyMatch(setField(match, f))}
-                  ariaLabel='Field setting'
-                />
-                <p className='sn-hint'>{activeField.hint}</p>
+                <div className='sn-plan-grid' role='group' aria-label='Field presets'>
+                  {FIELD_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type='button'
+                      className={`sn-plan-btn ${
+                        match.field === opt.value && !match.fieldMap?.custom
+                          ? "is-active"
+                          : ""
+                      }`}
+                      onClick={() => onApplyMatch(setField(match, opt.value))}>
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                <div className='sn-control-label'>Bowling plan</div>
+                <div className='sn-plan-grid' role='group' aria-label='Bowling plan'>
+                  {BOWLING_PLANS.map((plan) => (
+                    <button
+                      key={plan.id}
+                      type='button'
+                      className={`sn-plan-btn ${
+                        (match.bowlingPlan ?? "stock") === plan.id ? "is-active" : ""
+                      }`}
+                      title={plan.hint}
+                      onClick={() =>
+                        onApplyMatch(setBowlingPlan(match, plan.id as BowlingPlan))
+                      }>
+                      {plan.label}
+                    </button>
+                  ))}
+                </div>
+                <p className='sn-hint'>
+                  {BOWLING_PLANS.find((p) => p.id === (match.bowlingPlan ?? "stock"))
+                    ?.hint}
+                </p>
                 <div className='sn-control-toggle'>
                   <div>
                     <b>
@@ -1059,6 +1117,43 @@ export function LiveMatch({
                 </div>
               </>
             )}
+
+            <div className='sn-timeout-row'>
+              <div>
+                <b>Strategic timeout</b>
+                <span>
+                  {match.timeoutsUsed?.[match.currentInnings]
+                    ? match.timeoutActive
+                      ? `Active · ${match.timeoutBallsLeft ?? 0} balls left`
+                      : "Already used this innings"
+                    : "One timeout per innings. Next six balls play under a reset."}
+                </span>
+              </div>
+              <button
+                type='button'
+                className='sn-btn is-gold is-sm'
+                disabled={
+                  !!match.timeoutsUsed?.[match.currentInnings] ||
+                  !!match.timeoutActive ||
+                  match.stage !== "live"
+                }
+                onClick={() => onApplyMatch(callTimeout(match))}>
+                Take timeout
+              </button>
+            </div>
+
+            <div className='sn-control-label'>Auto-play speed</div>
+            <Segmented
+              size='sm'
+              value={autoPlaySpeed}
+              options={[
+                { value: "slow", label: "Slow" },
+                { value: "normal", label: "Normal" },
+                { value: "fast", label: "Fast" },
+              ]}
+              onChange={setAutoPlaySpeed}
+              ariaLabel='Auto-play speed'
+            />
 
             <div className='sn-action-row'>
               <button
@@ -1103,6 +1198,10 @@ export function LiveMatch({
               </div>
             </div>
           </section>
+
+          {userIsBowling && (
+            <FieldMapCard match={match} onApplyMatch={onApplyMatch} />
+          )}
 
           <ImpactPanel match={match} onApplyMatch={onApplyMatch} />
           <OpponentImpactPanel match={match} />
@@ -1163,6 +1262,30 @@ export function LiveMatch({
             </div>
           </section>
         </aside>
+      </div>
+
+      <div className='sn-live-dock' role='toolbar' aria-label='Live match controls'>
+        <div className='sn-live-dock-score'>
+          <b>
+            {inn.runs}/{inn.wickets}
+          </b>
+          <span>{fmtOvers(inn.balls)} ov</span>
+        </div>
+        <button
+          type='button'
+          className='sn-btn is-primary'
+          disabled={actionLocked}
+          onClick={onAdvanceBall}>
+          {actionLocked ? "Pick first" : "Next ball"}
+        </button>
+        <button
+          type='button'
+          className={`sn-btn is-ghost ${autoPlay ? "is-active" : ""}`}
+          disabled={actionLocked}
+          aria-pressed={autoPlay}
+          onClick={toggleAutoPlay}>
+          {autoPlay ? "Pause" : "Auto"}
+        </button>
       </div>
     </div>
   );

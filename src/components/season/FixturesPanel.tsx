@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { TeamId } from "@/data/teams";
 import { fmtOvers } from "@/lib/season/ratings";
 import {
+  archivedUserMatch,
   computeTable,
   currentLeagueRound,
   getPlayoffFixture,
@@ -13,6 +14,7 @@ import {
   roundFixtures,
   userFixtures,
 } from "@/lib/season/season";
+import { FullScorecard } from "./Scorecard";
 import {
   LEAGUE_ROUNDS,
   type MatchResultRecord,
@@ -33,9 +35,13 @@ function scoreLine(rec: MatchResultRecord, teamId: TeamId): string {
 function FixtureRow({
   fixture,
   season,
+  focused,
+  onOpenScorecard,
 }: {
   fixture: SeasonFixture;
   season: SeasonState;
+  focused?: boolean;
+  onOpenScorecard?: (fixtureId: string) => void;
 }) {
   const rec = season.results[fixture.id];
   const userTeam = season.userTeam;
@@ -45,9 +51,10 @@ function FixtureRow({
 
   return (
     <article
+      id={`fixture-${fixture.id}`}
       className={`sn-fixture ${isUser ? "is-user" : ""} ${
         rec ? "is-played" : ""
-      } ${isNext ? "is-next" : ""}`}>
+      } ${isNext ? "is-next" : ""} ${focused ? "is-focus" : ""}`}>
       <div className='sn-fixture-meta'>
         <span className='sn-fixture-tag'>
           {fixture.stage === "league"
@@ -108,6 +115,14 @@ function FixtureRow({
           <span className='sn-muted'>
             PoM: {rec.playerOfMatch.name} ({rec.playerOfMatch.line})
           </span>
+          {onOpenScorecard && (
+            <button
+              type='button'
+              className='sn-text-btn'
+              onClick={() => onOpenScorecard(fixture.id)}>
+              View scorecard →
+            </button>
+          )}
         </div>
       )}
     </article>
@@ -185,11 +200,46 @@ function BracketNode({
   );
 }
 
-export function FixturesPanel({ season }: { season: SeasonState }) {
+export function FixturesPanel({
+  season,
+  focusFixtureId,
+}: {
+  season: SeasonState;
+  focusFixtureId?: string | null;
+}) {
   const [subTab, setSubTab] = useState<SubTab>("mine");
   const currentRound = currentLeagueRound(season);
   const [selectedRound, setSelectedRound] = useState(currentRound);
+  const [scorecardId, setScorecardId] = useState<string | null>(null);
   const userTeam = season.userTeam;
+
+  useEffect(() => {
+    if (!focusFixtureId) return;
+    const fixture = season.fixtures.find((f) => f.id === focusFixtureId);
+    if (!fixture) return;
+    if (fixture.stage !== "league") setSubTab("playoffs");
+    else if (fixture.homeTeam === userTeam || fixture.awayTeam === userTeam) {
+      setSubTab("mine");
+    } else {
+      setSubTab("rounds");
+      setSelectedRound(fixture.round);
+    }
+    if (season.results[fixture.id]) setScorecardId(fixture.id);
+    window.setTimeout(() => {
+      document.getElementById(`fixture-${fixture.id}`)?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }, 50);
+  }, [focusFixtureId, season.fixtures, season.results, userTeam]);
+
+  const scorecardMatch = scorecardId
+    ? archivedUserMatch(season, scorecardId)
+    : null;
+  const scorecardRec = scorecardId ? season.results[scorecardId] : undefined;
+  const scorecardFixture = scorecardId
+    ? season.fixtures.find((f) => f.id === scorecardId)
+    : undefined;
 
   const myFixtures = useMemo(() => userFixtures(season), [season]);
   const minePlayed = myFixtures.filter((f) => !!season.results[f.id]).length;
@@ -253,7 +303,13 @@ export function FixturesPanel({ season }: { season: SeasonState }) {
         <div className='sn-fixture-section'>
           <div className='sn-fixture-list'>
             {myFixtures.map((f) => (
-              <FixtureRow key={f.id} fixture={f} season={season} />
+              <FixtureRow
+                key={f.id}
+                fixture={f}
+                season={season}
+                focused={focusFixtureId === f.id}
+                onOpenScorecard={setScorecardId}
+              />
             ))}
           </div>
           {myFixtures.length === 0 && (
@@ -312,7 +368,13 @@ export function FixturesPanel({ season }: { season: SeasonState }) {
           </div>
           <div className='sn-fixture-list'>
             {roundList.map((f) => (
-              <FixtureRow key={f.id} fixture={f} season={season} />
+              <FixtureRow
+                key={f.id}
+                fixture={f}
+                season={season}
+                focused={focusFixtureId === f.id}
+                onOpenScorecard={setScorecardId}
+              />
             ))}
           </div>
         </div>
@@ -407,6 +469,57 @@ export function FixturesPanel({ season }: { season: SeasonState }) {
                   <span className='sn-champion-tbd'>To be crowned</span>
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {scorecardId && scorecardRec && (
+        <div
+          className='sn-modal-backdrop'
+          role='dialog'
+          aria-modal='true'
+          aria-labelledby='sn-scorecard-title'
+          onClick={() => setScorecardId(null)}>
+          <div
+            className='sn-modal sn-scorecard-modal'
+            onClick={(e) => e.stopPropagation()}>
+            <div className='sn-kicker'>
+              {scorecardFixture
+                ? scorecardFixture.stage === "league"
+                  ? `Match ${scorecardFixture.matchNo}`
+                  : scorecardFixture.label
+                : "Scorecard"}
+            </div>
+            <h2 id='sn-scorecard-title' className='sn-modal-title'>
+              {scorecardRec.summary}
+            </h2>
+            {scorecardMatch ? (
+              <FullScorecard match={scorecardMatch} />
+            ) : (
+              <div className='sn-modal-copy'>
+                <p>
+                  {scorecardRec.innings
+                    .map(
+                      (inn) =>
+                        `${teamOf(inn.team).short} ${inn.runs}/${inn.wickets} (${fmtOvers(inn.balls)})`
+                    )
+                    .join(" · ")}
+                </p>
+                <p>
+                  Player of the Match: {scorecardRec.playerOfMatch.name} (
+                  {scorecardRec.playerOfMatch.line}). Full ball-by-ball cards
+                  are kept for your own matches.
+                </p>
+              </div>
+            )}
+            <div className='sn-modal-actions'>
+              <button
+                type='button'
+                className='sn-btn is-ghost'
+                onClick={() => setScorecardId(null)}>
+                Close
+              </button>
             </div>
           </div>
         </div>

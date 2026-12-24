@@ -95,6 +95,29 @@ export function ImpactPanel({
     : -1;
 
   const selecting = !match.impactUsed && incomingPool.length > 0 && (canImpact || canQueue);
+  const inn = match.innings[match.currentInnings];
+  const currentOver = inn
+    ? inn.balls <= 0
+      ? 0
+      : inn.balls % 6 === 0
+        ? inn.balls / 6
+        : Math.floor(inn.balls / 6) + 1
+    : 0;
+  const windowLabel = match.impactUsed
+    ? "Used"
+    : pending
+      ? "Queued for the end of the over"
+      : canImpact
+        ? atBreak
+          ? "Legal now · innings break"
+          : "Legal now · start, over end or wicket"
+        : canQueue
+          ? "Queue now · applies at the end of the over"
+          : match.currentInnings === 0
+            ? "Closed in the first innings"
+            : currentOver > IMPACT_RULES.impactCutoffOver
+              ? `Closed after over ${IMPACT_RULES.impactCutoffOver}`
+              : "Waiting for a legal window";
   const hint = match.impactUsed
     ? usedSwap?.outgoingName
       ? `${usedSwap.incoming.name} came on as Impact Player for ${usedSwap.outgoingName}${
@@ -131,6 +154,26 @@ export function ImpactPanel({
           <Chip tone='gold'>Ready</Chip>
         ) : (
           <Chip tone='muted'>Waiting</Chip>
+        )}
+      </div>
+      <div className='sn-impact-window'>
+        <b>{windowLabel}</b>
+        <span>
+          {match.stage === "live" && match.currentInnings === 1
+            ? `Over ${currentOver} of ${IMPACT_RULES.impactCutoffOver} cutoff`
+            : match.stage === "break"
+              ? "Innings break window is open"
+              : "Impact Player is a second-innings substitution"}
+        </span>
+        {incomingPool.length > 0 && !match.impactUsed && (
+          <span>
+            Can come on: {incomingPool.map((p) => p.name).join(", ")}
+          </span>
+        )}
+        {selecting && candidates.length > 0 && (
+          <span>
+            Must go off: one of {candidates.map((p) => p.name).join(", ")}
+          </span>
         )}
       </div>
       {selecting && incoming && selected ? (

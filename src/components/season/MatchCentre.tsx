@@ -509,16 +509,27 @@ function BreakStage({
             <div className='sn-control-label'>Innings-break call</div>
             {userBowlingNext ? (
               <>
-                <Segmented
-                  value={match.field}
-                  options={[
-                    { value: "defend", label: "Defend" },
-                    { value: "normal", label: "Normal" },
-                    { value: "attack", label: "Attack" },
-                  ]}
-                  onChange={(f) => onApplyMatch(setField(match, f))}
-                  ariaLabel='Second innings field'
-                />
+                <div className='sn-plan-grid' role='group' aria-label='Second innings field'>
+                  {(
+                    [
+                      ["defend", "Defend"],
+                      ["normal", "Normal"],
+                      ["attack", "Attack"],
+                      ["powerplay", "Powerplay"],
+                      ["ring", "Ring"],
+                      ["spin", "Spin"],
+                      ["death", "Death"],
+                    ] as const
+                  ).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type='button'
+                      className={`sn-plan-btn ${match.field === value ? "is-active" : ""}`}
+                      onClick={() => onApplyMatch(setField(match, value))}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </>
             ) : (
               <>
@@ -879,6 +890,8 @@ export function MatchCentre({
   onSaveLineup,
   autoPlay,
   setAutoPlay,
+  autoPlaySpeed,
+  setAutoPlaySpeed,
   batterSecondsLeft,
 }: {
   season: SeasonState;
@@ -889,6 +902,8 @@ export function MatchCentre({
   onSaveLineup: (lineup: UserLineup) => void;
   autoPlay: boolean;
   setAutoPlay: (value: boolean) => void;
+  autoPlaySpeed: "slow" | "normal" | "fast";
+  setAutoPlaySpeed: (value: "slow" | "normal" | "fast") => void;
   batterSecondsLeft: number | null;
 }) {
   const [view, setView] = useState<"commentary" | "scorecard">("commentary");
@@ -933,6 +948,8 @@ export function MatchCentre({
         match={match}
         autoPlay={autoPlay}
         setAutoPlay={setAutoPlay}
+        autoPlaySpeed={autoPlaySpeed}
+        setAutoPlaySpeed={setAutoPlaySpeed}
         batterSecondsLeft={batterSecondsLeft}
         onApplyMatch={onApplyMatch}
         onAdvanceBall={() => onApplyMatch(bowlNextBall(match))}

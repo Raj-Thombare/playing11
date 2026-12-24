@@ -116,6 +116,8 @@ function pushNews(
     text: item.text,
     teamId: item.teamId,
     at: item.at ?? Date.now(),
+    fixtureId: item.fixtureId,
+    playerId: item.playerId,
   });
   if (state.news.length > 180) state.news.splice(0, state.news.length - 180);
 }
@@ -308,6 +310,203 @@ export function computeTable(state: SeasonState): TableRow[] {
 
 export function userTableRow(state: SeasonState): TableRow {
   return computeTable(state).find((r) => r.teamId === state.userTeam)!;
+}
+
+function archiveUserMatch(match: MatchState): MatchState {
+  const copy = clone(match);
+  copy.commentary = [];
+  return copy;
+}
+
+export function archivedUserMatch(
+  state: SeasonState,
+  fixtureId: string
+): MatchState | null {
+  if (state.lastUserMatch?.fixtureId === fixtureId) return state.lastUserMatch;
+  return state.userMatchArchive?.[fixtureId] ?? null;
+}
+
+export interface QualificationOutlook {
+  phase: SeasonState["phase"];
+  position: number;
+  points: number;
+  played: number;
+  remaining: number;
+  inTop4: boolean;
+  locked: boolean;
+  eliminated: boolean;
+  winsNeeded: number | null;
+  headline: string;
+  detail: string;
+  playoffPath: string | null;
+}
+
+/** League qualification picture for the user's franchise. */
+export function qualificationOutlook(state: SeasonState): QualificationOutlook {
+  const table = computeTable(state);
+  const user = table.find((r) => r.teamId === state.userTeam) ?? table[0];
+  const remaining = Math.max(0, 14 - user.played);
+  const fourth = table[3];
+  const fifth = table[4];
+  const inTop4 = user.position <= 4;
+  const maxPts = user.points + remaining * 2;
+
+  if (state.phase !== "league") {
+    const next = nextUserFixture(state);
+    const playoffPath = next
+      ? next.stage === "final"
+        ? "You are in the IPL 2027 Final."
+        : `Next up: ${next.label}.`
+      : state.champion === state.userTeam
+        ? "You won the IPL 2027 title."
+        : state.userEliminated
+          ? "Your playoff run is over."
+          : "Playoffs are underway.";
+    return {
+      phase: state.phase,
+      position: user.position,
+      points: user.points,
+      played: user.played,
+      remaining: 0,
+      inTop4: true,
+      locked: true,
+      eliminated: !!state.userEliminated && state.champion !== state.userTeam,
+      winsNeeded: null,
+      headline:
+        state.phase === "complete"
+          ? state.champion === state.userTeam
+            ? "Champions"
+            : "Season complete"
+          : "Playoffs",
+      detail: playoffPath,
+      playoffPath,
+    };
+  }
+
+  if (user.played === 0) {
+    return {
+      phase: "league",
+      position: user.position,
+      points: 0,
+      played: 0,
+      remaining: 14,
+      inTop4: false,
+      locked: false,
+      eliminated: false,
+      winsNeeded: null,
+      headline: "14 league matches to play",
+      detail: "Win matches and protect net run rate. The top four qualify for the playoffs.",
+      playoffPath: null,
+    };
+  }
+
+  const fifthMax = fifth ? fifth.points + Math.max(0, 14 - fifth.played) * 2 : 0;
+  const locked = inTop4 && !!fifth && user.points > fifthMax;
+  const fourthFloor = fourth?.points ?? 0;
+  const pointsGap = Math.max(0, fourthFloor - user.points);
+  const winsNeeded = inTop4
+    ? 0
+    : Math.min(remaining, Math.ceil((pointsGap + (user.nrr <= (fourth?.nrr ?? 0) ? 1 : 0)) / 2) || (pointsGap === 0 ? 1 : 0));
+  const eliminated = !inTop4 && maxPts < fourthFloor;
+
+  let headline: string;
+  let detail: string;
+  if (locked) {
+    headline = "Qualified — cannot be caught";
+    detail = `${teamShort(state.userTeam)} have ${user.points} pts with ${remaining} left. Fifth place can reach at most ${fifthMax}.`;
+  } else if (eliminated) {
+    headline = "Cannot reach the top four";
+    detail = `Even ${remaining} wins would leave you on ${maxPts} pts, short of ${teamShort(fourth.teamId)} on ${fourthFloor}.`;
+  } else if (inTop4) {
+    headline = `Currently ${user.position}${user.position === 1 ? "st" : user.position === 2 ? "nd" : user.position === 3 ? "rd" : "th"} — in the top four`;
+    detail = `${remaining} league match${remaining === 1 ? "" : "es"} left. Stay ahead of ${fifth ? teamName(fifth.teamId) : "fifth place"} and watch net run rate.`;
+  } else if (winsNeeded != null && winsNeeded > remaining) {
+    headline = "Need help from other results";
+    detail = `You need more than ${remaining} wins to catch ${teamName(fourth.teamId)} on current points. Other results can still open a door.`;
+  } else {
+    headline = `Need ${winsNeeded} win${winsNeeded === 1 ? "" : "s"} from ${remaining}`;
+    detail = `That would take you to at least ${user.points + (winsNeeded ?? 0) * 2} pts, around ${teamName(fourth.teamId)} on ${fourthFloor}. Net run rate still decides ties.`;
+  }
+
+  return {
+    phase: "league",
+    position: user.position,
+    points: user.points,
+    played: user.played,
+    remaining,
+    inTop4,
+    locked,
+    eliminated,
+    winsNeeded: inTop4 ? 0 : winsNeeded,
+    headline,
+    detail,
+    playoffPath: inTop4
+      ? user.position <= 2
+        ? "Top two go into Qualifier 1."
+        : "Third and fourth play the Eliminator."
+      : "Finish in the top four to reach the playoffs.",
+  };
+}
+
+export interface SeasonRecap {
+  keyWins: Array<{
+    fixtureId: string;
+    label: string;
+    opponent: TeamId;
+    summary: string;
+    marginText: string;
+  }>;
+  injuries: InjuryRecord[];
+  orangeRace: LeaderRow[];
+  purpleRace: LeaderRow[];
+  userTopScorer: LeaderRow | null;
+  userTopWickets: LeaderRow | null;
+}
+
+export function seasonRecap(state: SeasonState): SeasonRecap {
+  const user = state.userTeam;
+  const keyWins = userFixtures(state)
+    .map((fixture) => {
+      const rec = state.results[fixture.id];
+      if (!rec || rec.winner !== user) return null;
+      const opponent = fixture.homeTeam === user ? fixture.awayTeam : fixture.homeTeam;
+      return {
+        fixtureId: fixture.id,
+        label:
+          fixture.stage === "league"
+            ? `Matchday ${fixture.userMatchNo ?? "—"}`
+            : fixture.label,
+        opponent,
+        summary: rec.summary,
+        marginText: rec.marginText,
+        stage: fixture.stage,
+      };
+    })
+    .filter((row): row is NonNullable<typeof row> => !!row)
+    .sort((a, b) => {
+      const rank = (stage: string) =>
+        stage === "final" ? 0 : stage === "league" ? 2 : 1;
+      return rank(a.stage) - rank(b.stage);
+    })
+    .slice(0, 5)
+    .map(({ stage: _stage, ...row }) => row);
+
+  const injuries = Object.values(state.injuries).filter((i) => i.teamId === user);
+  const orangeRace = leadersFor(state, "runs").slice(0, 3);
+  const purpleRace = leadersFor(state, "wickets").slice(0, 3);
+  const userTopScorer =
+    leadersFor(state, "runs").find((r) => r.teamId === user) ?? null;
+  const userTopWickets =
+    leadersFor(state, "wickets").find((r) => r.teamId === user) ?? null;
+
+  return {
+    keyWins,
+    injuries,
+    orangeRace,
+    purpleRace,
+    userTopScorer,
+    userTopWickets,
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -561,6 +760,8 @@ function applyInjuriesForTeam(
   pushNews(state, {
     kind: "injury",
     teamId: team,
+    playerId: player.id,
+    fixtureId: fixture.id,
     text: `${player.name} (${teamShort(team)}) picks up a ${description} and is ruled out for ${matchesOut} match${matchesOut === 1 ? "" : "es"}.`,
   });
 }
@@ -604,6 +805,8 @@ function recordMatchCompletionDraft(
   pushNews(state, {
     kind: "result",
     teamId: result.winnerTeam,
+    fixtureId: fixture.id,
+    playerId: result.playerOfMatch.playerId,
     text: `${result.summary}. Player of the Match: ${result.playerOfMatch.name} (${teamShort(result.playerOfMatch.team)}) ${result.playerOfMatch.line}.`,
   });
   if (userMatch) {
@@ -688,6 +891,7 @@ function enterPlayoffsDraft(state: SeasonState): void {
   pushNews(state, {
     kind: "playoff",
     teamId: top4[0],
+    fixtureId: "po-q1",
     text: `League stage complete. ${teamName(top4[0])} top the table on ${table[0].points} pts (NRR ${table[0].nrr >= 0 ? "+" : ""}${table[0].nrr.toFixed(3)}). Playoffs: ${top4.map((t) => teamShort(t)).join(", ")}.`,
   });
   if (!top4.includes(state.userTeam)) {
@@ -753,6 +957,7 @@ function ensurePlayoffFixturesDraft(state: SeasonState): void {
     pushNews(state, {
       kind: "season",
       teamId: state.champion,
+      fixtureId: final?.id,
       text: `CHAMPIONS! ${teamName(state.champion)} lift the IPL 2027 trophy after ${finalRes.marginText === "Super Over" ? "a Super Over" : `a ${finalRes.marginText} win`} over ${teamName(state.runnerUp)} in the final.`,
     });
     if (state.champion === state.userTeam) {
@@ -892,6 +1097,8 @@ export function finishMatch(state: SeasonState, match: MatchState): SeasonState 
   s.activeMatch = null;
   recordMatchCompletionDraft(s, fixture, match);
   s.lastUserMatch = clone(match);
+  if (!s.userMatchArchive) s.userMatchArchive = {};
+  s.userMatchArchive[fixture.id] = archiveUserMatch(match);
 
   if (fixture.stage === "league") {
     const round = fixture.round;

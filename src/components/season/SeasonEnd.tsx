@@ -1,9 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { fmtOvers } from "@/lib/season/ratings";
-import { computeTable, seasonAwards } from "@/lib/season/season";
+import { computeTable, seasonAwards, seasonRecap } from "@/lib/season/season";
+import {
+  downloadSeasonFinishCard,
+  shareSeasonFinishCard,
+} from "@/lib/season/finishCard";
 import type { LeaderRow, LeagueStage, SeasonState } from "@/lib/season/types";
 import { TablePanel } from "./TablePanel";
 import { Chip, PlayerHead, TeamTag, teamOf } from "./shared";
@@ -81,6 +85,8 @@ export function SeasonEnd({
 }) {
   const table = useMemo(() => computeTable(season), [season]);
   const awards = useMemo(() => seasonAwards(season), [season]);
+  const recap = useMemo(() => seasonRecap(season), [season]);
+  const [shareNote, setShareNote] = useState<string | null>(null);
   const champion = season.champion ? teamOf(season.champion) : null;
   const runnerUp = season.runnerUp ? teamOf(season.runnerUp) : null;
   const userTeam = teamOf(season.userTeam);
@@ -183,9 +189,107 @@ export function SeasonEnd({
           <button type='button' className='sn-btn is-primary is-big' onClick={onNewSeason}>
             Start a new season →
           </button>
+          <button
+            type='button'
+            className='sn-btn is-gold'
+            onClick={() => downloadSeasonFinishCard(season)}>
+            Download finish card
+          </button>
+          <button
+            type='button'
+            className='sn-btn is-ghost'
+            onClick={() => {
+              void shareSeasonFinishCard(season).then(() =>
+                setShareNote("Finish card ready to share.")
+              );
+            }}>
+            Share finish card
+          </button>
           <Link href='/season' className='sn-btn is-ghost'>
             Franchise picker
           </Link>
+        </div>
+        {shareNote && <p className='sn-hint'>{shareNote}</p>}
+      </section>
+
+      <section className='sn-card sn-recap-card' aria-label='Season recap'>
+        <div className='sn-card-head'>
+          <span>Season recap</span>
+          <span className='sn-muted'>Key wins, injuries, cap race</span>
+        </div>
+        <div className='sn-recap-grid'>
+          <div>
+            <div className='sn-control-label'>Key wins</div>
+            {recap.keyWins.length === 0 ? (
+              <p className='sn-hint'>No wins recorded this season.</p>
+            ) : (
+              <ul className='sn-recap-list'>
+                {recap.keyWins.map((win) => (
+                  <li key={win.fixtureId}>
+                    <b>{win.label}</b>
+                    <span>
+                      vs {teamOf(win.opponent).short} · {win.marginText}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div>
+            <div className='sn-control-label'>Injuries</div>
+            {recap.injuries.length === 0 ? (
+              <p className='sn-hint'>No players currently in the treatment room.</p>
+            ) : (
+              <ul className='sn-recap-list'>
+                {recap.injuries.map((inj) => (
+                  <li key={inj.playerId}>
+                    <b>{inj.playerName}</b>
+                    <span>
+                      {inj.description} · {inj.matchesOut} left
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div>
+            <div className='sn-control-label'>Orange Cap race</div>
+            <ul className='sn-recap-list'>
+              {recap.orangeRace.map((row) => (
+                <li key={row.playerId}>
+                  <b>{row.name}</b>
+                  <span>
+                    {teamOf(row.teamId).short} · {row.value} runs
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {recap.userTopScorer && (
+              <p className='sn-hint'>
+                Your leading scorer: {recap.userTopScorer.name} (
+                {recap.userTopScorer.value})
+              </p>
+            )}
+          </div>
+          <div>
+            <div className='sn-control-label'>Purple Cap race</div>
+            <ul className='sn-recap-list'>
+              {recap.purpleRace.map((row) => (
+                <li key={row.playerId}>
+                  <b>{row.name}</b>
+                  <span>
+                    {teamOf(row.teamId).short} · {row.value} wkts
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {recap.userTopWickets && (
+              <p className='sn-hint'>
+                Your leading wicket-taker: {recap.userTopWickets.name} (
+                {recap.userTopWickets.value})
+              </p>
+            )}
+          </div>
         </div>
       </section>
 

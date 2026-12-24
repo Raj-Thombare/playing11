@@ -42,11 +42,13 @@ export function SquadView({
   onSave,
   onGoMatch,
   onDirtyChange,
+  focusPlayerId,
 }: {
   season: SeasonState;
   onSave: (lineup: UserLineup) => void;
   onGoMatch?: () => void;
   onDirtyChange?: (dirty: boolean) => void;
+  focusPlayerId?: string | null;
 }) {
   const teamId = season.userTeam;
   const team = teamOf(teamId);
@@ -71,6 +73,8 @@ export function SquadView({
   const [pendingSwap, setPendingSwap] = useState<string | null>(null);
   const [pendingImpactSwap, setPendingImpactSwap] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [dropIdx, setDropIdx] = useState<number | "bench" | null>(null);
   const flashTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -201,6 +205,47 @@ export function SquadView({
     );
     setPendingSwap(null);
     setPendingImpactSwap(false);
+  };
+
+  const dropOnSlot = (idx: number, id: string) => {
+    if (locked) return;
+    const fromIdx = draft.slots.indexOf(id);
+    const slots = [...draft.slots];
+    if (fromIdx >= 0) {
+      const swap = slots[idx];
+      slots[idx] = id;
+      slots[fromIdx] = swap;
+      setDraft(
+        withImpact({
+          slots,
+          impactId: draft.impactId,
+          substituteIds: draft.substituteIds,
+        })
+      );
+    } else if (!slots[idx]) {
+      slots[idx] = id;
+      setDraft(
+        withImpact({
+          slots,
+          impactId: draft.impactId === id ? null : draft.impactId,
+          substituteIds: (draft.substituteIds ?? []).filter((sid) => sid !== id),
+        })
+      );
+    } else {
+      swapIn(id, idx);
+    }
+    setPendingSwap(null);
+    setPendingImpactSwap(false);
+    setDragId(null);
+    setDropIdx(null);
+  };
+
+  const dropOnBench = (id: string) => {
+    if (locked) return;
+    const idx = draft.slots.indexOf(id);
+    if (idx >= 0) removeAt(idx);
+    setDragId(null);
+    setDropIdx(null);
   };
 
   const swapIn = (benchId: string, xiIdx: number) => {
@@ -494,11 +539,24 @@ export function SquadView({
                   return (
                     <li
                       key={`empty-${idx}`}
-                      className='sn-lineup-row is-empty'
-                      aria-label={`Empty batting slot ${idx + 1}`}>
+                      className={`sn-lineup-row is-empty ${
+                        dropIdx === idx ? "is-drop" : ""
+                      }`}
+                      aria-label={`Empty batting slot ${idx + 1}`}
+                      onDragOver={(e) => {
+                        if (locked || !dragId) return;
+                        e.preventDefault();
+                        setDropIdx(idx);
+                      }}
+                      onDragLeave={() => setDropIdx((cur) => (cur === idx ? null : cur))}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        const dropped = e.dataTransfer.getData("text/plain") || dragId;
+                        if (dropped) dropOnSlot(idx, dropped);
+                      }}>
                       <span className='sn-order-num'>{idx + 1}</span>
                       <span className='sn-empty-slot-text'>
-                        Empty slot — add a player from the bench
+                        Empty slot — drop a player here or add from the bench
                       </span>
                     </li>
                   );
@@ -507,9 +565,33 @@ export function SquadView({
                 return (
                   <li
                     key={p.id}
+                    draggable={!locked}
                     className={`sn-lineup-row ${
                       pendingSwap || pendingImpactSwap ? "is-swap-target" : ""
-                    }`}>
+                    } ${dragId === p.id ? "is-dragging" : ""} ${
+                      dropIdx === idx ? "is-drop" : ""
+                    } ${focusPlayerId === p.id ? "is-focus" : ""}`}
+                    onDragStart={(e) => {
+                      if (locked) return;
+                      e.dataTransfer.setData("text/plain", p.id);
+                      e.dataTransfer.effectAllowed = "move";
+                      setDragId(p.id);
+                    }}
+                    onDragEnd={() => {
+                      setDragId(null);
+                      setDropIdx(null);
+                    }}
+                    onDragOver={(e) => {
+                      if (locked || !dragId) return;
+                      e.preventDefault();
+                      setDropIdx(idx);
+                    }}
+                    onDragLeave={() => setDropIdx((cur) => (cur === idx ? null : cur))}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const dropped = e.dataTransfer.getData("text/plain") || dragId;
+                      if (dropped) dropOnSlot(idx, dropped);
+                    }}>
                     <span className='sn-order-num'>{idx + 1}</span>
                     <PlayerHead
                       playerId={p.id}
@@ -828,9 +910,35 @@ export function SquadView({
               <span>Available bench</span>
               <span className='sn-muted'>{bench.length} players</span>
             </div>
-            <div className='sn-bench-list'>
+            <div
+              className={`sn-bench-list ${dropIdx === "bench" ? "is-drop" : ""}`}
+              onDragOver={(e) => {
+                if (locked || !dragId) return;
+                e.preventDefault();
+                setDropIdx("bench");
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                const dropped = e.dataTransfer.getData("text/plain") || dragId;
+                if (dropped) dropOnBench(dropped);
+              }}>
               {bench.map((p) => (
-                <div key={p.id} className='sn-bench-row'>
+                <div
+                  key={p.id}
+                  draggable={!locked}
+                  className={`sn-bench-row ${dragId === p.id ? "is-dragging" : ""} ${
+                    focusPlayerId === p.id ? "is-focus" : ""
+                  }`}
+                  onDragStart={(e) => {
+                    if (locked) return;
+                    e.dataTransfer.setData("text/plain", p.id);
+                    e.dataTransfer.effectAllowed = "move";
+                    setDragId(p.id);
+                  }}
+                  onDragEnd={() => {
+                    setDragId(null);
+                    setDropIdx(null);
+                  }}>
                   <PlayerHead
                     playerId={p.id}
                     teamId={teamId}
@@ -887,10 +995,11 @@ export function SquadView({
               )}
             </div>
             <p className='sn-hint sn-bench-note'>
-              To swap a player in: press <b>Swap in</b>, then <b>Swap here</b>{" "}
-              on the XI player to replace. Use <b>Swap with XI</b> on the default
-              Impact Player row to put him into a batting slot. Use ↑ ↓ to fine-tune
-              the batting order, or ✕ to send a player to the bench.
+              Drag a bench player onto a batting slot to swap him in, drag XI
+              names to reorder, or drop an XI player on the bench to take him
+              out. You can still use <b>Swap in</b>, ↑ ↓ and ✕. Use{" "}
+              <b>Swap with XI</b> on the default Impact Player row to put him
+              into a batting slot.
             </p>
           </section>
 

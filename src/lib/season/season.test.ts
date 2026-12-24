@@ -87,6 +87,7 @@ import {
 import { hashSeed } from "./rng";
 import {
   acknowledgeUserResult,
+  archivedUserMatch,
   computeTable,
   createSeason,
   fastForwardActiveInnings,
@@ -96,7 +97,9 @@ import {
   leagueFixtures,
   nextUserFixture,
   playoffFixtures,
+  qualificationOutlook,
   seasonAwards,
+  seasonRecap,
   setUserLineup,
   startNextMatch,
   teamInjuries,
@@ -3960,4 +3963,33 @@ test("season: form and fatigue persist after a completed match", () => {
     (c) => c.fatigue > 0 || c.form !== 0
   );
   assert.equal(tired, true);
+});
+
+test("season: qualification outlook, recap and archived user scorecards", () => {
+  let state = createSeason("MI", { seed: 909, now: 1_800_000_000_000 });
+  const opening = qualificationOutlook(state);
+  assert.equal(opening.remaining, 14);
+  assert.match(opening.headline, /14 league matches/);
+
+  state = startNextMatch(state);
+  assert.ok(state.activeMatch);
+  const fixtureId = state.activeMatch!.fixtureId;
+  state = fastSimActiveMatch(state);
+  assert.equal(state.activeMatch, null);
+  const archived = archivedUserMatch(state, fixtureId);
+  assert.ok(archived);
+  assert.equal(archived!.fixtureId, fixtureId);
+  assert.ok(archived!.innings.length >= 1);
+  assert.equal(state.userMatchArchive?.[fixtureId]?.commentary.length, 0);
+
+  const after = qualificationOutlook(state);
+  assert.equal(after.played, 1);
+  assert.equal(after.remaining, 13);
+  assert.ok(after.headline.length > 0);
+
+  const recap = seasonRecap(state);
+  assert.ok(Array.isArray(recap.keyWins));
+  assert.ok(Array.isArray(recap.orangeRace));
+  const resultNews = state.news.find((n) => n.kind === "result" && n.fixtureId === fixtureId);
+  assert.ok(resultNews);
 });

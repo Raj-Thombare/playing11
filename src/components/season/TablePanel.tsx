@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useMemo } from "react";
-import { computeTable } from "@/lib/season/season";
+import { computeTable, qualificationOutlook } from "@/lib/season/season";
 import type { SeasonState } from "@/lib/season/types";
 import { Chip, FormPills, SectionHead, TeamTag, teamOf } from "./shared";
 
@@ -24,6 +24,7 @@ export function TablePanel({
   const anyPlayed = table.some((r) => r.played > 0);
   const leagueDone =
     table.every((r) => r.played >= 14) || season.phase !== "league";
+  const outlook = useMemo(() => qualificationOutlook(season), [season]);
 
   return (
     <section className={`sn-table-panel ${embedded ? "is-embedded" : "anim-up"}`}>
@@ -73,6 +74,26 @@ export function TablePanel({
           </div>
         </div>
       )}
+
+      <section className='sn-card sn-qualify-card'>
+        <div className='sn-card-head'>
+          <span>Qualification tracker</span>
+          <Chip tone={outlook.locked || outlook.inTop4 ? "green" : outlook.eliminated ? "red" : "gold"}>
+            {outlook.headline}
+          </Chip>
+        </div>
+        <p className='sn-hint'>{outlook.detail}</p>
+        {outlook.playoffPath && <p className='sn-hint'>{outlook.playoffPath}</p>}
+        {season.phase === "league" && outlook.remaining > 0 && (
+          <p className='sn-qualify-meta'>
+            {outlook.points} pts · {outlook.played} played · {outlook.remaining}{" "}
+            left
+            {outlook.winsNeeded != null && !outlook.inTop4
+              ? ` · need ${outlook.winsNeeded} win${outlook.winsNeeded === 1 ? "" : "s"}`
+              : ""}
+          </p>
+        )}
+      </section>
 
       <div className='sn-card sn-table-card'>
         <div className='sn-tablewrap'>

@@ -30,6 +30,7 @@ import {
   type UserLineup,
 } from "@/lib/season/types";
 import { SiteHeader } from "../SiteHeader";
+import { ConfirmSkip, type SkipKind } from "./ConfirmSkip";
 import { FixturesPanel } from "./FixturesPanel";
 import { LeadersPanel } from "./LeadersPanel";
 import { MatchCentre } from "./MatchCentre";
@@ -39,6 +40,8 @@ import { SeasonEnd } from "./SeasonEnd";
 import { SquadView } from "./SquadView";
 import { TablePanel } from "./TablePanel";
 import { TeamTag, teamOf } from "./shared";
+import { AUTO_PLAY_MS, type AutoPlaySpeed } from "./LiveMatch";
+import type { NewsItem } from "@/lib/season/types";
 import "./season.css";
 
 type Tab = "match" | "squad" | "table" | "fixtures" | "leaders";
@@ -61,8 +64,12 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
   const [hydrated, setHydrated] = useState(false);
   const [tab, setTab] = useState<Tab>("match");
   const [autoPlay, setAutoPlay] = useState(false);
+  const [autoPlaySpeed, setAutoPlaySpeed] = useState<AutoPlaySpeed>("normal");
   const [batterSecondsLeft, setBatterSecondsLeft] = useState<number | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
+  const [skipConfirm, setSkipConfirm] = useState<SkipKind | null>(null);
+  const [focusFixtureId, setFocusFixtureId] = useState<string | null>(null);
+  const [focusPlayerId, setFocusPlayerId] = useState<string | null>(null);
 
   /* ---------------------------------------------------------------- */
   /* hydration & persistence                                          */
@@ -173,7 +180,7 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
         return;
       }
       applyMatch(bowlNextBallAuto(m));
-    }, 460);
+    }, AUTO_PLAY_MS[autoPlaySpeed]);
     return () => window.clearInterval(id);
   }, [
     autoPlay,
@@ -183,6 +190,7 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
     liveInnings,
     liveFixtureId,
     applyMatch,
+    autoPlaySpeed,
   ]);
 
   // Defensive: never keep the auto-play clock running once the match ends.
@@ -223,28 +231,58 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
     const cur = stateRef.current;
     if (!cur) return;
     setAutoPlay(false);
+    setTab("match");
     commit(startNextMatch(cur));
   };
 
-  const fastSimNext = () => {
-    const cur = stateRef.current;
-    if (!cur) return;
-    setAutoPlay(false);
-    commit(fastSimActiveMatch(startNextMatch(cur)));
-  };
+  const fastSimNext = () => setSkipConfirm("next");
+  const handleFastSim = () => setSkipConfirm("match");
+  const handleFastForwardInnings = () => setSkipConfirm("innings");
 
-  const handleFastSim = () => {
+  const confirmSkip = () => {
     const cur = stateRef.current;
-    if (!cur) return;
+    const kind = skipConfirm;
+    setSkipConfirm(null);
+    if (!cur || !kind) return;
     setAutoPlay(false);
+    if (kind === "next") {
+      commit(fastSimActiveMatch(startNextMatch(cur)));
+      return;
+    }
+    if (kind === "innings") {
+      commit(fastForwardActiveInnings(cur));
+      return;
+    }
     commit(fastSimActiveMatch(cur));
   };
 
-  const handleFastForwardInnings = () => {
-    const cur = stateRef.current;
-    if (!cur) return;
-    setAutoPlay(false);
-    commit(fastForwardActiveInnings(cur));
+  const openNews = (item: NewsItem) => {
+    if (item.fixtureId) {
+      setFocusFixtureId(item.fixtureId);
+      setFocusPlayerId(item.playerId ?? null);
+      setTab("fixtures");
+      return;
+    }
+    if (item.playerId) {
+      setFocusPlayerId(item.playerId);
+      setTab(item.kind === "award" ? "leaders" : "squad");
+      return;
+    }
+    if (item.kind === "playoff" || item.kind === "season") {
+      setTab("table");
+      return;
+    }
+    if (item.kind === "award") {
+      setTab("leaders");
+      return;
+    }
+    if (item.kind === "result") {
+      setTab("fixtures");
+      return;
+    }
+    if (item.kind === "injury") {
+      setTab("squad");
+    }
   };
 
   const handleAcknowledge = () => {
@@ -472,16 +510,14 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
               role='tab'
               aria-selected={tab === t.id}
               className={`sn-tab ${tab === t.id ? "is-active" : ""}`}
-              onClick={() => setTab(t.id)}>
+              onClick={() => {
+                setTab(t.id);
+                if (t.id !== "match") setAutoPlay(false);
+              }}>
               <span className='sn-tab-ico' aria-hidden='true'>
                 {t.icon}
               </span>
               <span>{t.label}</span>
-              {t.id === "match" && state.activeMatch && (
-                <span className='sn-tab-live'>
-                  <i aria-hidden='true' /> Live
-                </span>
-              )}
               {t.id === "squad" && injuries.length > 0 && (
                 <span className='sn-tab-badge' title={`${injuries.length} injured`}>
                   {injuries.length}
@@ -505,6 +541,8 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
               onSaveLineup={handleSaveLineup}
               autoPlay={autoPlay}
               setAutoPlay={setAutoPlay}
+              autoPlaySpeed={autoPlaySpeed}
+              setAutoPlaySpeed={setAutoPlaySpeed}
               batterSecondsLeft={batterSecondsLeft}
             />
           ) : tab === "match" ? (
@@ -513,6 +551,7 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
                 season={state}
                 match={state.lastUserMatch}
                 onContinue={handleAcknowledge}
+                onOpenNews={openNews}
               />
             ) : state.phase === "complete" ? (
               <SeasonEnd season={state} onNewSeason={handleNewSeason} />
@@ -522,6 +561,7 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
                 onStart={startMatchday}
                 onFastSimNext={fastSimNext}
                 onOpenSquad={() => setTab("squad")}
+                onOpenNews={openNews}
               />
             )
           ) : tab === "squad" ? (
@@ -529,11 +569,15 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
               season={state}
               onSave={handleSaveLineup}
               onGoMatch={() => setTab("match")}
+              focusPlayerId={focusPlayerId}
             />
           ) : tab === "table" ? (
             <TablePanel season={state} />
           ) : tab === "fixtures" ? (
-            <FixturesPanel season={state} />
+            <FixturesPanel
+              season={state}
+              focusFixtureId={focusFixtureId}
+            />
           ) : (
             <LeadersPanel season={state} />
           )}
@@ -551,6 +595,14 @@ export function SeasonGame({ teamId }: { teamId: TeamId }) {
       </div>
 
       {/* -------------------------------------------------- reset dialog */}
+      {skipConfirm && (
+        <ConfirmSkip
+          kind={skipConfirm}
+          onCancel={() => setSkipConfirm(null)}
+          onConfirm={confirmSkip}
+        />
+      )}
+
       {resetOpen && (
         <div
           className='sn-modal-backdrop'

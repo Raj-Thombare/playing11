@@ -8078,3 +8078,228 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* --------------------------------------------------------------------------
+   Manager Mode upgrades: sticky live HUD, field map, briefing, recap
+   -------------------------------------------------------------------------- */
+
+.season-room .sn-live-dock {
+  display: none;
+}
+
+.season-room .sn-timeout-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0 8px;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--sn-line);
+}
+
+.season-room .sn-timeout-row b {
+  display: block;
+  font-size: 0.82rem;
+}
+
+.season-room .sn-timeout-row span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-field-map {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin: 8px auto 10px;
+  background:
+    radial-gradient(circle at 50% 50%, #1f6a38 0 46%, #16552c 47% 100%);
+  border-radius: 50%;
+  touch-action: none;
+}
+
+.season-room .sn-field-rope,
+.season-room .sn-field-circle {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 0.6;
+}
+
+.season-room .sn-field-circle {
+  stroke-dasharray: 1.6 1.4;
+}
+
+.season-room .sn-field-pitch {
+  fill: #c2a36b;
+}
+
+.season-room .sn-field-post {
+  cursor: grab;
+}
+
+.season-room .sn-field-post circle {
+  fill: #f6cc1b;
+  stroke: #111;
+  stroke-width: 0.4;
+}
+
+.season-room .sn-field-post text {
+  fill: #fff;
+  font-size: 2.4px;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.season-room .sn-field-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+  font-size: 0.72rem;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-lineup-row.is-dragging,
+.season-room .sn-bench-row.is-dragging {
+  opacity: 0.45;
+}
+
+.season-room .sn-lineup-row.is-drop,
+.season-room .sn-bench-list.is-drop,
+.season-room .sn-lineup-row.is-focus,
+.season-room .sn-bench-row.is-focus,
+.season-room .sn-fixture.is-focus {
+  border-color: rgba(246, 204, 27, 0.55);
+  background: rgba(246, 204, 27, 0.08);
+}
+
+.season-room .sn-lineup-row[draggable='true'],
+.season-room .sn-bench-row[draggable='true'] {
+  cursor: grab;
+}
+
+.season-room .sn-news-item.is-link {
+  padding: 0;
+}
+
+.season-room .sn-news-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 0.4rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.season-room .sn-news-go {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-brief-grid,
+.season-room .sn-recap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 8px 0 12px;
+}
+
+.season-room .sn-brief-xi,
+.season-room .sn-recap-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.season-room .sn-brief-xi li,
+.season-room .sn-recap-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.season-room .sn-brief-xi small,
+.season-room .sn-recap-list span {
+  margin-left: auto;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-qualify-card,
+.season-room .sn-recap-card,
+.season-room .sn-briefing {
+  margin-bottom: 14px;
+}
+
+.season-room .sn-qualify-meta {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-impact-window {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0 10px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.76rem;
+  color: var(--sn-muted);
+}
+
+.season-room .sn-impact-window b {
+  color: var(--sn-gold-2);
+}
+
+.season-room .sn-scorecard-modal {
+  width: min(920px, 100%);
+}
+
+@media (max-width: 1020px) {
+  .season-room .sn-live {
+    padding-bottom: 108px;
+    scroll-padding-bottom: 108px;
+  }
+
+  .season-room .sn-live-dock {
+    display: flex;
+    position: sticky;
+    bottom: 8px;
+    z-index: 26;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    border: 1px solid var(--sn-line-strong);
+    background: rgba(8, 12, 24, 0.94);
+    box-shadow: 0 18px 40px -24px #000;
+  }
+
+  .season-room .sn-live-dock-score {
+    display: flex;
+    flex-direction: column;
+    min-width: 64px;
+  }
+
+  .season-room .sn-live-dock-score span {
+    font-size: 0.7rem;
+    color: var(--sn-muted);
+  }
+
+  .season-room .sn-brief-grid,
+  .season-room .sn-recap-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

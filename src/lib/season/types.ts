@@ -466,6 +466,10 @@ export interface NewsItem {
   text: string;
   teamId?: TeamId;
   at: number;
+  /** Fixture this item refers to, when one exists. */
+  fixtureId?: string;
+  /** Player this item refers to, when one exists. */
+  playerId?: string;
 }
 
 export interface UserLineup {
@@ -505,6 +509,11 @@ export interface SeasonState {
   playoffSeeded?: boolean;
   /** fixture just completed by the user — powers the post-match screen until acknowledged */
   lastUserFixtureId?: string;
+  /**
+   * Completed user matches kept so Fixtures can reopen a full scorecard.
+   * Commentary is stripped to keep the browser save small.
+   */
+  userMatchArchive?: Record<string, MatchState>;
 }
 
 export interface TableRow {

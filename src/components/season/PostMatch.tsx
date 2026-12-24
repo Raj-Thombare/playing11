@@ -11,23 +11,13 @@ import type {
   SeasonState,
 } from "@/lib/season/types";
 import { FullScorecard } from "./Scorecard";
+import { NewsList } from "./NewsList";
 import {
   Chip,
   PlayerHead,
   TeamTag,
   teamOf,
 } from "./shared";
-
-const NEWS_TONE: Record<
-  NewsItem["kind"],
-  "gold" | "green" | "red" | "blue" | "purple"
-> = {
-  result: "blue",
-  injury: "red",
-  season: "gold",
-  playoff: "purple",
-  award: "green",
-};
 
 function postHeading(fixture: SeasonFixture | undefined, match: MatchState): string {
   if (!fixture) return match.label;
@@ -41,10 +31,12 @@ export function PostMatch({
   season,
   match,
   onContinue,
+  onOpenNews,
 }: {
   season: SeasonState;
   match: MatchState;
   onContinue: () => void;
+  onOpenNews?: (item: NewsItem) => void;
 }) {
   const [showCard, setShowCard] = useState(false);
   const result: MatchResult | undefined = match.result;
@@ -315,14 +307,7 @@ export function PostMatch({
               <div className='sn-card-head'>
                 <span>Dugout news</span>
               </div>
-              <ul className='sn-news-list'>
-                {news.map((n) => (
-                  <li key={n.id} className='sn-news-item'>
-                    <Chip tone={NEWS_TONE[n.kind]}>{n.kind}</Chip>
-                    <p>{n.text}</p>
-                  </li>
-                ))}
-              </ul>
+              <NewsList items={news} onOpen={onOpenNews} />
             </section>
           )}
         </aside>
