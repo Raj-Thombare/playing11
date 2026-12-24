@@ -25,6 +25,16 @@ import type { DetectedMove, DetectedTrade, RosterPlayer } from "./extract";
 
 const TRADABLE_STATUSES = ["retained", "trade-in", "auction", "replacement", "injured"];
 
+/** Wire reports that looked like trades but never happened. */
+const NEVER_HAPPENED: Array<{ name: string; from: TeamId; to: TeamId }> = [
+  { name: "Shardul Thakur", from: "MI", to: "PBKS" },
+  { name: "Aman Hakim Khan", from: "PBKS", to: "MI" },
+];
+
+function neverHappened(mv: { name: string; from: TeamId; to: TeamId }): boolean {
+  return NEVER_HAPPENED.some((x) => x.name === mv.name && x.from === mv.from && x.to === mv.to);
+}
+
 export async function loadRoster(pool: Pool): Promise<RosterPlayer[]> {
   const r = await pool.query(
     `select id, name, team, status, price, overseas from players
@@ -96,6 +106,7 @@ export function validate(d: DetectedTrade, roster: RosterPlayer[], opts: Validat
     // the same trade already applied) — track the live row and team
     mv.playerId = p.id;
     mv.from = p.team;
+    if (neverHappened(mv)) continue;
     kept.push(mv);
   }
 
