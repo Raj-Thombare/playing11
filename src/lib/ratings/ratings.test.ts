@@ -42,7 +42,7 @@ const RATINGS = ratingsJson as PlayerRatingsFile;
 const CAREERS = careerJson as CareerRecordsFile;
 const T20 = t20Json as T20RecordsFile;
 
-/** Active MI, RCB and GT squads — the scope of the T20-only model. */
+/** Active squads for every franchise — the scope of the T20-only model. */
 const T20_SCOPE_IDS = new Set(
   PLAYERS.filter(
     (p) =>
@@ -172,8 +172,19 @@ test("ratings: checked-in profiles are reproducible from cricket records only", 
   assert.equal(RATINGS.meta.modelVersion, RATING_MODEL_VERSION);
   assert.equal(Object.keys(RATINGS.players).length, PLAYERS.length);
   assert.equal(RATINGS.meta.t20Model?.version, T20_MODEL_VERSION);
-  assert.deepEqual(T20_MODEL_TEAMS, ["MI", "RCB", "GT"]);
-  assert.equal(T20_SCOPE_IDS.size, 74);
+  assert.deepEqual(T20_MODEL_TEAMS, [
+    "MI",
+    "CSK",
+    "RCB",
+    "KKR",
+    "DC",
+    "PBKS",
+    "RR",
+    "SRH",
+    "GT",
+    "LSG",
+  ]);
+  assert.equal(T20_SCOPE_IDS.size, 249);
   assert.equal(RATINGS.meta.t20Model?.players, T20_SCOPE_IDS.size);
   assert.deepEqual(RATINGS.meta.t20Model?.formatWeights, T20_FORMAT_WEIGHTS);
   assert.equal(RATINGS.meta.t20Model?.recencyDecay, T20_RECENCY_DECAY);
@@ -239,8 +250,25 @@ test("ratings: checked-in profiles are reproducible from cricket records only", 
       assert.deepEqual(profile.formats, []);
       assert.equal(profile.ovr, baseline.ovr);
       assert.equal(profile.experience, baseline.experience);
-      assert.ok(profile.batting <= baseline.batting);
-      assert.ok(profile.bowling <= baseline.bowling);
+      const t20 = T20.players[player.id];
+      const t20Matches = t20
+        ? Object.values(t20.formats).reduce(
+            (sum, format) =>
+              sum +
+              Object.values(format?.seasons ?? {}).reduce(
+                (seasonSum, season) => seasonSum + season.matches,
+                0
+              ),
+            0
+          )
+        : 0;
+      // Empty samples stay at or below the role baseline. A player can still
+      // be role-baseline with off-role T20 evidence (e.g. a spinner who has
+      // batted but not yet bowled a usable sample).
+      if (t20Matches === 0) {
+        assert.ok(profile.batting <= baseline.batting);
+        assert.ok(profile.bowling <= baseline.bowling);
+      }
     }
     if (T20_SCOPE_IDS.has(player.id)) {
       assert.equal(profile.model, T20_MODEL_VERSION);
@@ -265,7 +293,7 @@ test("ratings: checked-in profiles are reproducible from cricket records only", 
 });
 
 test("ratings: T20-only profiles ignore non-T20 career format records", () => {
-  // The checked-in MI/RCB/GT profiles are built from T20 records + birth date
+  // The checked-in active-squad profiles are built from T20 records + birth date
   // only. A player's ODI/Test/FC/List A numbers never enter the T20 builder.
   for (const team of T20_MODEL_TEAMS) {
     const sample = PLAYERS.find(
@@ -337,7 +365,7 @@ test("ratings: T20-only profiles ignore non-T20 career format records", () => {
   }
 });
 
-test("ratings: T20 records cover MI, RCB and GT active squads and guard identities", () => {
+test("ratings: T20 records cover every active squad and guard identities", () => {
   for (const team of T20_MODEL_TEAMS) {
     const active = PLAYERS.filter(
       (p) => p.team === team && !p.retired && p.status !== "released"
@@ -351,11 +379,11 @@ test("ratings: T20 records cover MI, RCB and GT active squads and guard identiti
   assert.deepEqual(
     Object.keys(T20.players).sort(),
     [...T20_SCOPE_IDS].sort(),
-    "t20Records.json should contain exactly the active MI/RCB/GT players"
+    "t20Records.json should contain exactly the active-squad players"
   );
   assert.equal(T20.meta.players, T20_SCOPE_IDS.size);
   assert.equal(RATINGS.meta.t20Model?.recordsFile, "src/data/t20Records.json");
-  assert.equal(Object.keys(RATINGS.players).filter((id) => RATINGS.players[id].model === T20_MODEL_VERSION).length, 74);
+  assert.equal(Object.keys(RATINGS.players).filter((id) => RATINGS.players[id].model === T20_MODEL_VERSION).length, 249);
 
   // Same-name players are separated by Cricsheet registry ID: Rashid Khan
   // (5f547c8b) excludes the Nepal and Belgium namesakes, and Cricsheet's

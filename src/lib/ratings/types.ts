@@ -183,7 +183,7 @@ export interface RatingModelPlayer {
 }
 
 /* ====================================================================
- * Cricsheet-derived T20 career records (MI, RCB and GT active squads)
+ * Cricsheet-derived T20 career records (active IPL squads)
  * ==================================================================== */
 
 export interface T20PhaseBatting {

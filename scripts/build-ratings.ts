@@ -4,10 +4,10 @@
  * Inputs:
  *   - IPL career stats in `src/data/players.ts`
  *   - validated international/domestic career records in `src/data/careerRecords.json`
- *   - T20-only Cricsheet records for the MI, RCB and GT active squads in `src/data/t20Records.json`
+ *   - T20-only Cricsheet records for every active IPL squad in `src/data/t20Records.json`
  *
  * The pure models in `src/lib/ratings/model.ts` (general) and
- * `src/lib/ratings/t20Model.ts` (T20-only, MI/RCB/GT active squads) derive
+ * `src/lib/ratings/t20Model.ts` (T20-only, all active squads) derive
  * every skill and OVR from cricket records only — never from auction price,
  * bid or contract fee.
  *
@@ -60,7 +60,7 @@ if (!t20File?.players || typeof t20File.players !== "object") {
   throw new Error("src/data/t20Records.json is missing its players map");
 }
 
-/** Active MI, RCB and GT squads: current T20-only model scope (matches build-t20-records). */
+/** Active squads for every franchise: current T20-only model scope (matches build-t20-records). */
 const t20TargetIds = new Set(
   PLAYERS.filter(
     (p) =>
@@ -112,7 +112,7 @@ const payload: PlayerRatingsFile = {
     modelVersion: RATING_MODEL_VERSION,
     referenceDate: RATING_REFERENCE_DATE,
     source:
-      "General model: IPL career records (src/data/players.ts) + international/domestic career records (src/data/careerRecords.json). MI, RCB and GT active squads: T20-only model using Cricsheet IPL, men's T20I and other men's T20 records (src/data/t20Records.json).",
+      "General model: IPL career records (src/data/players.ts) + international/domestic career records (src/data/careerRecords.json). Active squads: T20-only model using Cricsheet IPL, men's T20I and other men's T20 records (src/data/t20Records.json).",
     scale:
       "OVR 1–100 current ability, mapped from role/format-normalised z-scores against T20/first-class benchmarks. Potential and match-day traits are separate fields, never folded into OVR.",
     players: PLAYERS.length,
@@ -120,11 +120,11 @@ const payload: PlayerRatingsFile = {
     bySource,
     byConfidence,
     notes:
-      "Ratings depend only on cricket records: no auction price, bid, reserve or retention fee is passed to either model. MI, RCB and GT active-squad profiles use T20 data only (IPL 60%, T20Is 25%, other T20s 15%, redistributed when missing; recent seasons weighted more; small samples shrunk; role defaults for no usable sample) and carry model t20-stats-v2. Cricsheet withholds 166 Afghanistan men's-team/Afghanistan Premier League matches, so Afghanistan T20Is (including Rashid Khan's) and Afghan-opposition matches are absent from the T20 evidence source. All other players keep the general stats-v1 model. Compare-and-rebuild via npm run build:ratings.",
+      "Ratings depend only on cricket records: no auction price, bid, reserve or retention fee is passed to either model. Active-squad profiles use T20 data only (IPL 60%, T20Is 25%, other T20s 15%, redistributed when missing; recent seasons weighted more; small samples shrunk; role defaults for no usable sample) and carry model t20-stats-v2. Cricsheet withholds 166 Afghanistan men's-team/Afghanistan Premier League matches, so Afghanistan T20Is (including Rashid Khan's) and Afghan-opposition matches are absent from the T20 evidence source. Players outside active squads keep the general stats-v1 model. Compare-and-rebuild via npm run build:ratings.",
     t20Model: {
       version: T20_MODEL_VERSION,
       scope:
-        "MI, RCB and GT active squads only; all other players retain the general stats-v1 profile",
+        "All active IPL squads; players outside those squads retain the general stats-v1 profile",
       players: t20TargetIds.size,
       recordsFile: "src/data/t20Records.json",
       source:
@@ -143,6 +143,6 @@ const payload: PlayerRatingsFile = {
 const outPath = path.join(process.cwd(), "src", "data", "playerRatings.json");
 fs.writeFileSync(outPath, JSON.stringify(payload, null, 2) + "\n", "utf8");
 console.log(
-  `Wrote ratings for ${PLAYERS.length} players using ${payload.meta.careerRecords} career records (${t20TargetIds.size} MI/RCB/GT T20-only profiles from ${Object.keys(t20File.players).length} T20 records) to ${outPath}` +
+  `Wrote ratings for ${PLAYERS.length} players using ${payload.meta.careerRecords} career records (${t20TargetIds.size} active-squad T20-only profiles from ${Object.keys(t20File.players).length} T20 records) to ${outPath}` +
     ` (${JSON.stringify(bySource)}, confidence ${JSON.stringify(byConfidence)}).`
 );

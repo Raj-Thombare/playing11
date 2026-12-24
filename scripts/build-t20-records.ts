@@ -1,5 +1,5 @@
 /**
- * Build `src/data/t20Records.json` for the MI, RCB and GT active squads from
+ * Build `src/data/t20Records.json` for every active IPL squad from
  * Cricsheet ball-by-ball JSON (IPL, men's T20Is and other men's T20 leagues).
  *
  * The output is raw, unweighted career evidence keyed by format and season:
@@ -11,7 +11,7 @@
  * sample-size shrinkage and format weights (IPL 60 / T20I 25 / other 15).
  *
  * Data is cached under CRICSHEET_CACHE (default OS temp dir) and downloaded
- * from https://cricsheet.org/downloads/ on demand. Only derived MI/RCB/GT
+ * from https://cricsheet.org/downloads/ on demand. Only derived active-squad
  * records are checked in; raw Cricsheet archives are not committed.
  *
  * Three-state player identities are matched by scorecard name AND Cricsheet
@@ -101,7 +101,7 @@ interface CricsheetIdentity {
   registryId: string;
 }
 
-/** Verified Cricsheet scorecard names + registry IDs for active MI/RCB/GT players. */
+/** Verified Cricsheet scorecard names + registry IDs for active squad players. */
 const CRICSHEET_IDENTITIES: Record<string, CricsheetIdentity[]> = {
   "MI-jasprit-bumrah": [{ name: "JJ Bumrah", registryId: "462411b3" }],
   "MI-arshdeep-singh": [{ name: "Arshdeep Singh", registryId: "244048f6" }],
@@ -182,6 +182,190 @@ const CRICSHEET_IDENTITIES: Record<string, CricsheetIdentity[]> = {
     { name: "Md Kounain Quraishi", registryId: "26d4bd85" },
   ],
   "GT-yash-rathod": [{ name: "YV Rathod", registryId: "5e941faa" }],
+  "CSK-ruturaj-gaikwad": [{ name: "RD Gaikwad", registryId: "45a43fe2" }],
+  "CSK-sanju-samson": [{ name: "SV Samson", registryId: "a4cc73aa" }],
+  "CSK-kartik-sharma": [{ name: "Kartik Sharma", registryId: "7b679de5" }],
+  "CSK-prashant-veer": [{ name: "PR Veer", registryId: "e148e6bd" }],
+  "CSK-shivam-dube": [{ name: "S Dube", registryId: "a4e37e47" }],
+  "CSK-noor-ahmad": [{ name: "Noor Ahmad", registryId: "efc04be7" }],
+  "CSK-rahul-chahar": [{ name: "RD Chahar", registryId: "2ed569a0" }],
+  "CSK-akeal-hosein": [{ name: "AJ Hosein", registryId: "4d7f517e" }],
+  "CSK-jamie-overton": [{ name: "J Overton", registryId: "59559bc2" }],
+  "CSK-sarfaraz-khan": [{ name: "SN Khan", registryId: "f088b960" }],
+  "CSK-urvil-patel": [{ name: "Urvil Patel", registryId: "cf59b3f0" }],
+  "CSK-mukesh-choudhary": [{ name: "Mukesh Choudhary", registryId: "765a4731" }],
+  "CSK-shreyas-gopal": [{ name: "S Gopal", registryId: "7a8bd078" }],
+  "CSK-ayush-mhatre": [{ name: "A Mhatre", registryId: "b2b4f545" }],
+  "CSK-ramakrishna-ghosh": [{ name: "RS Ghosh", registryId: "dee07622" }],
+  "CSK-jack-edwards": [{ name: "J Edwards", registryId: "f787e0eb" }],
+  "CSK-anshul-kamboj": [{ name: "A Kamboj", registryId: "fcc21ace" }],
+  "CSK-dewald-brevis": [{ name: "D Brevis", registryId: "844e79d1" }],
+  "CSK-gurjapneet-singh": [{ name: "Gurjapneet Singh", registryId: "cc61ee8f" }],
+  "CSK-daksh-kamra": [],
+  "CSK-nitish-rana": [{ name: "N Rana", registryId: "fb2d1dda" }],
+  "CSK-tushar-deshpande": [{ name: "TU Deshpande", registryId: "46a9bea1" }],
+  "CSK-avesh-khan": [{ name: "Avesh Khan", registryId: "eef2536f" }],
+  "CSK-nathan-smith": [{ name: "NG Smith", registryId: "05b1aef8" }],
+  "CSK-samant-jakhar": [{ name: "SD Jakhar", registryId: "ec181c76" }],
+  "KKR-cameron-green": [
+    { name: "CJ Green", registryId: "19b9f399" },
+    { name: "C Green", registryId: "eaa76d3c" },
+  ],
+  "KKR-rinku-singh": [{ name: "RK Singh", registryId: "0a509d6b" }],
+  "KKR-sunil-narine": [{ name: "SP Narine", registryId: "9d430b40" }],
+  "KKR-varun-chakravarthy": [{ name: "CV Varun", registryId: "5b7ab5a9" }],
+  "KKR-ramandeep-singh": [{ name: "Ramandeep Singh", registryId: "be24ead0" }],
+  "KKR-angkrish-raghuvanshi": [{ name: "A Raghuvanshi", registryId: "d7017798" }],
+  "KKR-finn-allen": [{ name: "FH Allen", registryId: "bf74b130" }],
+  "KKR-vaibhav-arora": [{ name: "VG Arora", registryId: "7c3b3b78" }],
+  "KKR-rovman-powell": [{ name: "R Powell", registryId: "650d5e49" }],
+  "KKR-tim-seifert": [{ name: "TL Seifert", registryId: "4663bd23" }],
+  "KKR-manish-pandey": [{ name: "MK Pandey", registryId: "93b4fc78" }],
+  "KKR-rahul-tripathi": [{ name: "RA Tripathi", registryId: "77255a9e" }],
+  "KKR-anukul-roy": [{ name: "AS Roy", registryId: "e4cdf230" }],
+  "KKR-sarthak-ranjan": [{ name: "Sarthak Ranjan", registryId: "d7cdefa9" }],
+  "KKR-kartik-tyagi": [{ name: "Kartik Tyagi", registryId: "5d2eea49" }],
+  "KKR-saurabh-dubey": [{ name: "SR Dubey", registryId: "11061889" }],
+  "KKR-prashant-solanki": [{ name: "PH Solanki", registryId: "c695b423" }],
+  "KKR-harshit-rana": [{ name: "Harshit Rana", registryId: "77b1aa15" }],
+  "KKR-nehal-wadhera": [{ name: "N Wadhera", registryId: "d1a60072" }],
+  "KKR-yudhvir-singh": [{ name: "Yudhvir Singh", registryId: "4885bbe6" }],
+  "KKR-onkar-tarmale": [],
+  "KKR-ben-stokes": [{ name: "BA Stokes", registryId: "e087956b" }],
+  "KKR-dan-lawrence": [{ name: "DW Lawrence", registryId: "4b685e2d" }],
+  "KKR-shamar-joseph": [{ name: "S Joseph", registryId: "97290faf" }],
+  "KKR-sairaj-patil": [{ name: "Sairaj Patil", registryId: "79b35258" }],
+  "DC-axar-patel": [{ name: "AR Patel", registryId: "2e171977" }],
+  "DC-rishabh-pant": [{ name: "RR Pant", registryId: "919a3be2" }],
+  "DC-kl-rahul": [{ name: "KL Rahul", registryId: "b17e2f24" }],
+  "DC-tristan-stubbs": [{ name: "T Stubbs", registryId: "85b3fab2" }],
+  "DC-auqib-nabi": [{ name: "Auqib Nabi", registryId: "7c3c0337" }],
+  "DC-mukesh-kumar": [{ name: "Mukesh Kumar", registryId: "2cffab74" }],
+  "DC-ashutosh-sharma": [{ name: "Ashutosh Sharma", registryId: "84d9c311" }],
+  "DC-david-miller": [{ name: "DA Miller", registryId: "d67d5f00" }],
+  "DC-kyle-jamieson": [{ name: "KA Jamieson", registryId: "68c56d09" }],
+  "DC-lungi-ngidi": [{ name: "L Ngidi", registryId: "f834dcfc" }],
+  "DC-sameer-rizvi": [{ name: "Sameer Rizvi", registryId: "f89d3b11" }],
+  "DC-prithvi-shaw": [{ name: "PP Shaw", registryId: "8b3e9c7c" }],
+  "DC-vipraj-nigam": [{ name: "V Nigam", registryId: "5ffc0565" }],
+  "DC-madhav-tiwari": [{ name: "M Tiwari", registryId: "fb5f69e4" }],
+  "DC-tripurana-vijay": [{ name: "T Vijay", registryId: "51ec3919" }],
+  "DC-sahil-parakh": [{ name: "SU Parakh", registryId: "926c7443" }],
+  "DC-zeeshan-ansari": [{ name: "Zeeshan Ansari", registryId: "36619795" }],
+  "DC-jaydev-unadkat": [{ name: "JD Unadkat", registryId: "1e66c162" }],
+  "DC-sukhdeep-singh-bajwa": [{ name: "SS Bajwa", registryId: "889e817b" }],
+  "DC-mahli-beardman": [{ name: "M Beardman", registryId: "b5a12740" }],
+  "DC-sonny-baker": [{ name: "S Baker", registryId: "78c12883" }],
+  "DC-ashwin-hebbar": [{ name: "Ashwin Hebbar", registryId: "b11d8647" }],
+  "DC-vivek-shelar": [{ name: "Vivek Shelar", registryId: "386a79ff" }],
+  "DC-paul-walter": [{ name: "PI Walter", registryId: "57590dbb" }],
+  "DC-aryaman-singh": [{ name: "Aryaman Singh", registryId: "29d8f4f5" }],
+  "PBKS-trent-boult": [{ name: "TA Boult", registryId: "a818c1be" }],
+  "PBKS-aman-hakim-khan": [{ name: "Aman Hakim Khan", registryId: "378daa89" }],
+  "PBKS-richard-gleeson": [{ name: "RJ Gleeson", registryId: "402f8494" }],
+  "PBKS-tejasvi-singh": [],
+  "PBKS-akash-deep": [{ name: "Akash Deep", registryId: "0a67aec0" }],
+  "PBKS-shreyas-iyer": [{ name: "SS Iyer", registryId: "85ec8e33" }],
+  "PBKS-yuzvendra-chahal": [{ name: "YS Chahal", registryId: "57ee1fde" }],
+  "PBKS-hardik-pandya": [{ name: "HH Pandya", registryId: "dbe50b21" }],
+  "PBKS-marcus-stoinis": [{ name: "MP Stoinis", registryId: "d9273ee7" }],
+  "PBKS-shashank-singh": [{ name: "Shashank Singh", registryId: "26989d80" }],
+  "PBKS-ben-dwarshuis": [{ name: "BJ Dwarshuis", registryId: "e1b9f3a9" }],
+  "PBKS-prabhsimran-singh": [{ name: "P Simran Singh", registryId: "9418198b" }],
+  "PBKS-priyansh-arya": [{ name: "Priyansh Arya", registryId: "b5797845" }],
+  "PBKS-cooper-connolly": [{ name: "C Connolly", registryId: "fe366f34" }],
+  "PBKS-azmatullah-omarzai": [{ name: "Azmatullah Omarzai", registryId: "8f6dd463" }],
+  "PBKS-vijaykumar-vyshak": [{ name: "Vijaykumar Vyshak", registryId: "54e52590" }],
+  "PBKS-yash-thakur": [{ name: "Yash Thakur", registryId: "4b31f3a3" }],
+  "PBKS-harpreet-brar": [{ name: "Harpreet Brar", registryId: "c05edf8e" }],
+  "PBKS-vishnu-vinod": [{ name: "Vishnu Vinod", registryId: "0494fa6e" }],
+  "PBKS-xavier-bartlett": [{ name: "XC Bartlett", registryId: "3b53243a" }],
+  "PBKS-harnoor-singh": [],
+  "PBKS-musheer-khan": [{ name: "Musheer Khan", registryId: "d621b427" }],
+  "PBKS-gurnoor-brar": [{ name: "Gurnoor Brar", registryId: "99258814" }],
+  "PBKS-kartik-chadha": [{ name: "K Chadha", registryId: "a0b59259" }],
+  "PBKS-nikhil-chaudhary": [{ name: "Nikhil Chaudhary", registryId: "1f84183a" }],
+  "RR-yashasvi-jaiswal": [{ name: "YBK Jaiswal", registryId: "6c19c6e5" }],
+  "RR-dhruv-jurel": [{ name: "Dhruv Jurel", registryId: "bcf325d2" }],
+  "RR-ravindra-jadeja": [{ name: "RA Jadeja", registryId: "fe93fd9d" }],
+  "RR-riyan-parag": [{ name: "R Parag", registryId: "04a418e8" }],
+  "RR-jofra-archer": [{ name: "JC Archer", registryId: "5574750c" }],
+  "RR-mohammed-shami": [{ name: "Mohammed Shami", registryId: "8cf9814c" }],
+  "RR-ravi-bishnoi": [{ name: "Ravi Bishnoi", registryId: "df064e1a" }],
+  "RR-sandeep-sharma": [{ name: "Sandeep Sharma", registryId: "ce820073" }],
+  "RR-nandre-burger": [{ name: "N Burger", registryId: "465aa633" }],
+  "RR-dasun-shanaka": [{ name: "MD Shanaka", registryId: "3ff033bb" }],
+  "RR-vaibhav-sooryavanshi": [{ name: "V Suryavanshi", registryId: "470f446b" }],
+  "RR-donovan-ferreira": [{ name: "D Ferreira", registryId: "f0af99a7" }],
+  "RR-sushant-mishra": [{ name: "SS Mishra", registryId: "92500ad5" }],
+  "RR-shubham-dubey": [{ name: "SB Dubey", registryId: "6b2ff18f" }],
+  "RR-aman-rao": [{ name: "Aman Rao", registryId: "d25e7bb5" }],
+  "RR-lhuan-dre-pretorius": [{ name: "LG Pretorius", registryId: "60aa2db3" }],
+  "RR-brijesh-sharma": [{ name: "Brijesh Sharma", registryId: "133bbd61" }],
+  "RR-yash-raj-punja": [{ name: "Yash Raj Punja", registryId: "02dfebbe" }],
+  "RR-manimaran-siddharth": [{ name: "M Siddharth", registryId: "cf0ccafa" }],
+  "RR-pukhraj-mann": [{ name: "Pukhraj Mann", registryId: "4a9a8c3d" }],
+  "RR-vikalp-tiwari": [{ name: "Vikalp Tiwari", registryId: "16e94e65" }],
+  "RR-james-coles": [{ name: "JM Coles", registryId: "9c643d7b" }],
+  "RR-kodimela-himateja": [{ name: "KM Himateja", registryId: "7bdcc4d2" }],
+  "RR-jj-basson": [],
+  "RR-nahid-rana": [{ name: "Nahid Rana", registryId: "5318ee68" }],
+  "SRH-rachin-ravindra": [{ name: "R Ravindra", registryId: "ba5e1069" }],
+  "SRH-abhishek-porel": [{ name: "Abishek Porel", registryId: "ad3b6e95" }],
+  "SRH-shimron-hetmyer": [{ name: "SO Hetmyer", registryId: "48a1d7b7" }],
+  "SRH-heinrich-klaasen": [{ name: "H Klaasen", registryId: "235c2bb6" }],
+  "SRH-pat-cummins": [{ name: "PJ Cummins", registryId: "ded9240e" }],
+  "SRH-abhishek-sharma": [{ name: "Abhishek Sharma", registryId: "f29185a1" }],
+  "SRH-ishan-kishan": [{ name: "Ishan Kishan", registryId: "752f7486" }],
+  "SRH-nitish-kumar-reddy": [{ name: "Nithish Kumar Reddy", registryId: "aad0c365" }],
+  "SRH-salil-arora": [
+    { name: "S Arora", registryId: "d7423da1" },
+    { name: "Salil Arora", registryId: "d7423da1" },
+  ],
+  "SRH-eshan-malinga": [{ name: "E Malinga", registryId: "5750bcb4" }],
+  "SRH-aniket-verma": [{ name: "Aniket Verma", registryId: "a3b0600d" }],
+  "SRH-harsh-dubey": [{ name: "Harsh Dubey", registryId: "25228673" }],
+  "SRH-krains-fuletra": [{ name: "KB Fuletra", registryId: "49c05e35" }],
+  "SRH-shivang-kumar": [{ name: "Shivang Kumar", registryId: "7b44eb3e" }],
+  "SRH-praful-hinge": [{ name: "PP Hinge", registryId: "ece7b6b3" }],
+  "SRH-sakib-hussain": [{ name: "Sakib Hussain", registryId: "280fff14" }],
+  "SRH-smaran-ravichandran": [{ name: "R Smaran", registryId: "c1e53c3f" }],
+  "SRH-brydon-carse": [{ name: "BA Carse", registryId: "cad40f5e" }],
+  "SRH-t-natarajan": [{ name: "T Natarajan", registryId: "ce794613" }],
+  "SRH-khaleel-ahmed": [{ name: "KK Ahmed", registryId: "a2f46292" }],
+  "SRH-nathan-ellis": [{ name: "NT Ellis", registryId: "9eb1455b" }],
+  "SRH-ravi-singh": [{ name: "Ravi Singh", registryId: "548516a6" }],
+  "SRH-shai-hope": [{ name: "SD Hope", registryId: "1fc6ef83" }],
+  "SRH-abhilash-shetty": [{ name: "Abhilash Shetty", registryId: "6b3fb8f8" }],
+  "SRH-bailapudi-yeswanth": [{ name: "B Yeswanth", registryId: "13343b2e" }],
+  "LSG-deepak-chahar": [{ name: "DL Chahar", registryId: "23eeb873" }],
+  "LSG-spencer-johnson": [{ name: "SH Johnson", registryId: "83c3e8e3" }],
+  "LSG-dushmantha-chameera": [{ name: "PVD Chameera", registryId: "327b58d3" }],
+  "LSG-emanjot-chahal": [{ name: "Emanjot Singh Chahal", registryId: "1a4900b4" }],
+  "LSG-nicholas-pooran": [{ name: "N Pooran", registryId: "3241e3fd" }],
+  "LSG-kuldeep-yadav": [{ name: "Kuldeep Yadav", registryId: "8d2c70ad" }],
+  "LSG-mayank-yadav": [{ name: "MP Yadav", registryId: "b1ad996b" }],
+  "LSG-josh-inglis": [{ name: "JP Inglis", registryId: "989889ff" }],
+  "LSG-abdul-samad": [{ name: "Abdul Samad", registryId: "8e514b4c" }],
+  "LSG-ayush-badoni": [{ name: "A Badoni", registryId: "872b03f7" }],
+  "LSG-mohsin-khan": [
+    { name: "Mohsin Khan", registryId: "c33d8116" },
+    { name: "Mohsin Khan (2)", registryId: "c33d8116" },
+  ],
+  "LSG-mukul-choudhary": [{ name: "MD Choudhary", registryId: "1c84109e" }],
+  "LSG-shahbaz-ahmed": [{ name: "Shahbaz Ahmed", registryId: "f9e6e7ef" }],
+  "LSG-akshat-raghuwanshi": [{ name: "Akshat Raghuwanshi", registryId: "d8d67045" }],
+  "LSG-aiden-markram": [{ name: "AK Markram", registryId: "6a26221c" }],
+  "LSG-sam-curran": [{ name: "SM Curran", registryId: "e94915e6" }],
+  "LSG-arshin-kulkarni": [{ name: "AA Kulkarni", registryId: "2d140b79" }],
+  "LSG-prince-yadav": [{ name: "Prince Yadav", registryId: "80b2fb19" }],
+  "LSG-akash-singh": [{ name: "Akash Singh", registryId: "b483905d" }],
+  "LSG-arjun-tendulkar": [{ name: "Arjun Tendulkar", registryId: "44aac2f0" }],
+  "LSG-digvesh-rathi": [{ name: "DS Rathi", registryId: "13fc5c6d" }],
+  "LSG-uday-saharan": [{ name: "UP Saharan", registryId: "09919b95" }],
+  "LSG-siddharth-joon": [],
+  "LSG-raj-limbani": [{ name: "R Limbani", registryId: "04d1cdd2" }],
+  "LSG-rohan-rana": [],
 };
 
 /**
@@ -193,6 +377,11 @@ const ALLOWED_NAMESAKE_REGISTRY_IDS: Record<string, string[]> = {
     "69cccff3", // Rashid Khan (Nepal)
     "1eaac48d", // Rashid Khan (Belgium)
   ],
+  "RK Singh": ["6e974d8f"],
+  "Shashank Singh": ["df962d7e"],
+  "S Arora": ["7aa74830"],
+  "Abdul Samad": ["21dbacff", "8e554b6b"],
+  "Mohsin Khan": ["2669d6b7"],
 };
 
 const IDENTITY_NOTES: Record<string, string> = {
@@ -226,6 +415,50 @@ const IDENTITY_NOTES: Record<string, string> = {
     "Matched Md Kounain Quraishi (Jharkhand, Syed Mushtaq Ali Trophy 2026/27) by Cricsheet registry ID 26d4bd85.",
   "GT-yash-rathod":
     "Matched YV Rathod (Vidarbha, Syed Mushtaq Ali Trophy 2021/22 and 2026/27) by Cricsheet registry ID 5e941faa.",
+  "CSK-jack-edwards":
+    "Matched J Edwards (Australia / Sydney Sixers / Washington Freedom) by Cricsheet registry ID f787e0eb.",
+  "CSK-daksh-kamra":
+    "No matching Cricsheet scorecard record found; model returns the role baseline.",
+  "CSK-nathan-smith":
+    "Matched NG Smith (New Zealand / Otago / Wellington) by Cricsheet registry ID 05b1aef8. Cricsheet's Nathan Smith (Northern Knights, 2017) is a different player and is excluded.",
+  "KKR-cameron-green":
+    "Cricsheet splits this player across CJ Green (19b9f399) and C Green (eaa76d3c); both registry IDs are mapped.",
+  "KKR-rinku-singh":
+    "Cricsheet registry ID 0a509d6b excludes the same-name RK Singh (6e974d8f).",
+  "KKR-varun-chakravarthy":
+    "Cricsheet scorecards list him as CV Varun (registry ID 5b7ab5a9).",
+  "KKR-saurabh-dubey":
+    "Matched SR Dubey (Kolkata Knight Riders / Vidarbha) by Cricsheet registry ID 11061889. Cricsheet's Saurabh Dubey (Uttar Pradesh, 2016) is a different player and is excluded.",
+  "KKR-onkar-tarmale":
+    "No matching Cricsheet scorecard record found; model returns the role baseline.",
+  "PBKS-tejasvi-singh":
+    "No matching Cricsheet scorecard record found; model returns the role baseline.",
+  "PBKS-prabhsimran-singh":
+    "Cricsheet scorecards list him as P Simran Singh (registry ID 9418198b).",
+  "PBKS-shashank-singh":
+    "Cricsheet registry ID 26989d80 excludes the same-name Shashank Singh (df962d7e).",
+  "PBKS-harnoor-singh":
+    "No matching Cricsheet scorecard record found; model returns the role baseline.",
+  "RR-vaibhav-sooryavanshi":
+    "Cricsheet scorecards list him as V Suryavanshi (registry ID 470f446b).",
+  "RR-jj-basson":
+    "Cricsheet's only Basson hit is L Basson (Namibia), a different player; left on the role baseline.",
+  "SRH-abhishek-porel":
+    "Cricsheet scorecards list him as Abishek Porel (registry ID ad3b6e95).",
+  "SRH-nitish-kumar-reddy":
+    "Cricsheet scorecards list him as Nithish Kumar Reddy (registry ID aad0c365).",
+  "SRH-salil-arora":
+    "Cricsheet scorecards use both S Arora and Salil Arora for the same player (registry ID d7423da1); both names are mapped and filtered by registry ID. Same-name S Arora (7aa74830) is excluded.",
+  "SRH-smaran-ravichandran":
+    "Cricsheet scorecards list him as R Smaran (registry ID c1e53c3f).",
+  "LSG-abdul-samad":
+    "Cricsheet registry ID 8e514b4c excludes same-name Abdul Samad players 8e554b6b and 21dbacff.",
+  "LSG-mohsin-khan":
+    "Cricsheet scorecards use both Mohsin Khan and Mohsin Khan (2) for the same player (registry ID c33d8116); both names are mapped and filtered by registry ID. Same-name Mohsin Khan (2669d6b7) is excluded.",
+  "LSG-siddharth-joon":
+    "No matching Cricsheet scorecard record found; model returns the role baseline.",
+  "LSG-rohan-rana":
+    "No matching Cricsheet scorecard record found; model returns the role baseline.",
 };
 
 const PHASE_KEYS: T20PhaseKey[] = ["powerplay", "middle", "death"];
@@ -348,7 +581,7 @@ async function ensureDataset(ds: Dataset): Promise<string> {
 }
 
 function targetPlayers(): Player[] {
-  // Active MI, RCB and GT squads (retired/released excluded), in T20 scope order.
+  // Active squads for every T20-model team (retired/released excluded), in T20 scope order.
   return T20_MODEL_TEAMS.flatMap((team) =>
     PLAYERS.filter(
       (p) => p.team === team && !p.retired && p.status !== "released"
@@ -423,9 +656,9 @@ function sortFormatRecord(fr: T20FormatRecord): T20FormatRecord {
 
 async function main(): Promise<void> {
   const squad = targetPlayers();
-  if (squad.length !== 74) {
+  if (squad.length !== 249) {
     console.warn(
-      `Expected 74 MI/RCB/GT active players, found ${squad.length}. Update expectations if the rosters changed.`
+      `Expected 249 active-squad players, found ${squad.length}. Update expectations if the rosters changed.`
     );
   }
   const byId = new Map(squad.map((p) => [p.id, p]));
@@ -655,7 +888,7 @@ async function main(): Promise<void> {
 
   const payload: T20RecordsFile = {
     meta: {
-      title: "T20 career records for the MI, RCB and GT active squads",
+      title: "T20 career records for every active IPL squad",
       source:
         "Cricsheet ball-by-ball JSON (https://cricsheet.org): IPL, men's T20 internationals and men's T20 competitions listed below. Super Overs excluded.",
       generatedAt: new Date().toISOString().slice(0, 10),
@@ -669,7 +902,7 @@ async function main(): Promise<void> {
       },
       players: squad.length,
       notes:
-        "Raw, unweighted career evidence stored by format and calendar season for the MI, RCB and GT active squads. Recency weighting, sample-shrinkage and the 60/25/15 format blend live in the T20 rating model. Players are matched by scorecard name and Cricsheet registry ID; namesakes are excluded and identity/coverage notes are recorded per player. Cricsheet withholds 166 Afghanistan men's-team and Afghanistan Premier League matches, so Afghanistan T20Is (including Rashid Khan's) and Afghan-opposition matches are absent from the source data and are not fabricated.",
+        "Raw, unweighted career evidence stored by format and calendar season for every active IPL squad. Recency weighting, sample-shrinkage and the 60/25/15 format blend live in the T20 rating model. Players are matched by scorecard name and Cricsheet registry ID; namesakes are excluded and identity/coverage notes are recorded per player. Cricsheet withholds 166 Afghanistan men's-team and Afghanistan Premier League matches, so Afghanistan T20Is (including Rashid Khan's) and Afghan-opposition matches are absent from the source data and are not fabricated.",
     },
     players: orderedPlayers,
   };
@@ -677,10 +910,10 @@ async function main(): Promise<void> {
   const outPath = path.join(process.cwd(), "src", "data", "t20Records.json");
   fs.writeFileSync(outPath, JSON.stringify(payload, null, 2) + "\n", "utf8");
   console.log(
-    `Scanned ${matchesScanned} matches, matched ${matchesMatched} MI/RCB/GT-squad matches across ${DATASETS.length} T20 datasets (skipped ${namesakeSightings} namesake sightings).`
+    `Scanned ${matchesScanned} matches, matched ${matchesMatched} active-squad matches across ${DATASETS.length} T20 datasets (skipped ${namesakeSightings} namesake sightings).`
   );
   console.log(
-    `Wrote T20 records for ${squad.length} MI/RCB/GT players to ${outPath}.`
+    `Wrote T20 records for ${squad.length} active-squad players to ${outPath}.`
   );
   for (const p of squad) {
     const rec = orderedPlayers[p.id];
