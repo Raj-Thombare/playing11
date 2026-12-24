@@ -12,6 +12,7 @@ import {
   impactWindow,
   requestImpact,
 } from "@/lib/season/engine";
+import { impactPlayerAllowed } from "@/lib/season/lineup";
 import { ROLE_SHORT } from "@/lib/season/ratings";
 import { IMPACT_RULES, type MatchState } from "@/lib/season/types";
 import { Chip, ImpactBadge, PlayerHead, teamOf } from "./shared";
@@ -27,9 +28,14 @@ export function ImpactPanel({
   const canImpact = canActivateImpact(match);
   const canQueue = canQueueImpact(match);
   const windowOpen = !!impactWindow(match);
-  const [incomingId, setIncomingId] = useState(
-    match.impactPlayer?.id ?? incomingPool[0]?.id ?? ""
-  );
+  const userXI = match.userIsHome ? match.homeXI : match.awayXI;
+  const xiOverseas = userXI.filter((p) => p.overseas).length;
+  const initialIncomingId =
+    (match.impactPlayer &&
+    incomingPool.some((p) => p.id === match.impactPlayer!.id)
+      ? match.impactPlayer.id
+      : incomingPool[0]?.id) ?? "";
+  const [incomingId, setIncomingId] = useState(initialIncomingId);
   const candidates = useMemo(
     () =>
       impactSwapCandidates(match, incomingId, {
@@ -42,28 +48,49 @@ export function ImpactPanel({
 
   useEffect(() => {
     if (incomingId && incomingPool.some((p) => p.id === incomingId)) return;
-    setIncomingId(match.impactPlayer?.id ?? incomingPool[0]?.id ?? "");
-  }, [incomingId, incomingPool, match.impactPlayer?.id]);
+    const nextId =
+      (match.impactPlayer &&
+      incomingPool.some((p) => p.id === match.impactPlayer!.id)
+        ? match.impactPlayer.id
+        : incomingPool[0]?.id) ?? "";
+    setIncomingId(nextId);
+  }, [incomingId, incomingPool, match.impactPlayer]);
 
   useEffect(() => {
     if (replaceId && candidates.some((p) => p.id === replaceId)) return;
     setReplaceId(suggestedId ?? candidates[0]?.id ?? "");
   }, [candidates, replaceId, suggestedId]);
 
-  if (!match.impactUsed && incomingPool.length === 0 && !match.impactPlayer) {
-    return null;
+  const legalSavedImpact =
+    match.impactPlayer &&
+    (match.impactUsed || impactPlayerAllowed(userXI, match.impactPlayer))
+      ? match.impactPlayer
+      : null;
+  if (!match.impactUsed && incomingPool.length === 0 && !legalSavedImpact) {
+    return (
+      <section className='sn-card sn-impact'>
+        <div className='sn-card-head'>
+          <span>Impact Player</span>
+          <Chip tone='muted'>Unavailable</Chip>
+        </div>
+        <p className='sn-hint'>
+          {xiOverseas >= IMPACT_RULES.maxOverseasOnField
+            ? "Your XI has 4 overseas players, so only an Indian substitute can be the Impact Player. None of your named substitutes is eligible."
+            : "None of your named substitutes is eligible to be the Impact Player."}
+        </p>
+      </section>
+    );
   }
 
   const incoming =
     incomingPool.find((p) => p.id === incomingId) ??
-    match.impactPlayer ??
     incomingPool[0] ??
+    legalSavedImpact ??
     null;
   const selected = candidates.find((p) => p.id === replaceId) ?? null;
   const atBreak = match.stage === "break";
   const pending = match.pendingImpact;
   const usedSwap = impactSwapForTeam(match, match.userTeam);
-  const userXI = match.userIsHome ? match.homeXI : match.awayXI;
   const battingSlot = usedSwap
     ? userXI.findIndex((p) => p.id === usedSwap.incoming.id)
     : -1;
@@ -88,10 +115,8 @@ export function ImpactPanel({
             : `Available in the second innings at the start, the end of an over, or a wicket, until the end of over ${IMPACT_RULES.impactCutoffOver}.`;
 
   const overseasHint =
-    incoming?.overseas &&
-    selecting &&
-    candidates.every((p) => p.overseas)
-      ? "An overseas substitute can only replace an overseas player while 4 overseas players are already on the field."
+    selecting && xiOverseas >= IMPACT_RULES.maxOverseasOnField
+      ? "Your XI has 4 overseas players, so only an Indian substitute can be the Impact Player."
       : "";
 
   return (

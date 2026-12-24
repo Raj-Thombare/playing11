@@ -624,9 +624,10 @@ export function overseasCount(players: Array<{ overseas: boolean }>): number {
 }
 
 /**
- * An Impact Player may be overseas when the swap can still leave at most 4
- * overseas players on the field. If the XI already has 4, an overseas Impact
- * Player can only replace an overseas XI player.
+ * IPL Impact Player overseas rule: if the Playing XI already has 4 overseas
+ * players, only an Indian substitute can be the Impact Player. An overseas
+ * Impact Player is blocked even if the player going out is also overseas.
+ * With 3 or fewer overseas in the XI, an overseas Impact Player is allowed.
  */
 export function impactPlayerAllowed(
   xi: Array<{ overseas: boolean }>,
@@ -634,8 +635,7 @@ export function impactPlayerAllowed(
 ): boolean {
   if (!impact) return true;
   if (!impact.overseas) return true;
-  if (overseasCount(xi) < IMPACT_RULES.maxOverseasOnField) return true;
-  return xi.some((p) => p.overseas);
+  return overseasCount(xi) < IMPACT_RULES.maxOverseasOnField;
 }
 
 export function impactSwapKeepsOverseasCap(
@@ -643,6 +643,7 @@ export function impactSwapKeepsOverseasCap(
   outgoing: { overseas: boolean },
   incoming: { overseas: boolean }
 ): boolean {
+  if (!impactPlayerAllowed(xi, incoming)) return false;
   const next =
     overseasCount(xi) - (outgoing.overseas ? 1 : 0) + (incoming.overseas ? 1 : 0);
   return next <= IMPACT_RULES.maxOverseasOnField;
@@ -656,7 +657,9 @@ export function bestImpactPlayer(
 ): Player | null {
   const excluded = new Set(excludeIds);
   const candidates = pool.filter(
-    (p) => !excluded.has(p.id) && (!p.overseas || xiOverseas < 4)
+    (p) =>
+      !excluded.has(p.id) &&
+      (!p.overseas || xiOverseas < IMPACT_RULES.maxOverseasOnField)
   );
   if (candidates.length === 0) return null;
   const impactScore = (p: Player) =>
@@ -683,7 +686,7 @@ export function bestScenarioImpactPlayer(
   const candidates = pool.filter(
     (p) =>
       !excluded.has(p.id) &&
-      (!p.overseas || xiOverseas < 4) &&
+      (!p.overseas || xiOverseas < IMPACT_RULES.maxOverseasOnField) &&
       impactRoleFitsScenario(p.role, scenario)
   );
   if (candidates.length === 0) return null;
@@ -719,7 +722,7 @@ export function buildSquadImpactPlan(
         (p) =>
           p.id === preferredId &&
           !excluded.has(p.id) &&
-          (!p.overseas || xiOverseas < 4)
+          (!p.overseas || xiOverseas < IMPACT_RULES.maxOverseasOnField)
       )
     : undefined;
   const pick = (scenario: ImpactScenario): Player | null =>
@@ -751,7 +754,15 @@ export function defaultSubstituteIds(
     if (picked.length >= IMPACT_RULES.maxSubstitutes) return;
     picked.push(player);
   };
-  take(preferredId ? pool.find((p) => p.id === preferredId) : undefined);
+  const preferred = preferredId
+    ? pool.find((p) => p.id === preferredId)
+    : undefined;
+  take(
+    preferred &&
+      (!preferred.overseas || xiOverseas < IMPACT_RULES.maxOverseasOnField)
+      ? preferred
+      : undefined
+  );
   const plan = buildSquadImpactPlan(pool, excludeIds, xiOverseas, preferredId);
   take(plan.chase);
   take(plan.defend);

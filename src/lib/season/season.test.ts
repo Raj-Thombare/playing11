@@ -297,25 +297,39 @@ test("lineups: overseas Impact Player is blocked when the XI already has 4 overs
   const overseasBench = squad.find(
     (p) => p.overseas && !lineup.order.includes(p.id)
   );
-  assert.ok(overseasBench);
-  assert.equal(impactPlayerAllowed(filled, overseasBench), true);
+  const indianBench = squad.find(
+    (p) => !p.overseas && !lineup.order.includes(p.id)
+  );
+  assert.ok(overseasBench && indianBench);
+  assert.equal(impactPlayerAllowed(filled, overseasBench), false);
+  assert.equal(impactPlayerAllowed(filled, indianBench), true);
   const indianOut = filled.find((p) => !p.overseas)!;
   const overseasOut = filled.find((p) => p.overseas)!;
   assert.equal(
     impactSwapKeepsOverseasCap(filled, indianOut, overseasBench),
     false
   );
+  // All overseas substitutes are blocked, even when an overseas XI player
+  // would be the one going out.
   assert.equal(
     impactSwapKeepsOverseasCap(filled, overseasOut, overseasBench),
+    false
+  );
+  assert.equal(
+    impactSwapKeepsOverseasCap(filled, indianOut, indianBench),
     true
   );
-  const indianBench = bestImpactPlayer(
+  assert.equal(
+    impactSwapKeepsOverseasCap(filled, overseasOut, indianBench),
+    true
+  );
+  const bestBench = bestImpactPlayer(
     squad,
     lineup.order,
     overseasCount(filled)
   );
-  assert.ok(indianBench);
-  assert.equal(indianBench!.overseas, false);
+  assert.ok(bestBench);
+  assert.equal(bestBench!.overseas, false);
 
   const resolved = resolveUserLineup(
     teamId,
@@ -323,9 +337,65 @@ test("lineups: overseas Impact Player is blocked when the XI already has 4 overs
     []
   );
   assert.ok(resolved.lineup.impactId);
+  assert.notEqual(resolved.lineup.impactId, overseasBench.id);
   const repaired = squad.find((p) => p.id === resolved.lineup.impactId);
   assert.ok(repaired);
+  assert.equal(repaired!.overseas, false);
   assert.ok(impactPlayerAllowed(resolved.players, repaired));
+});
+
+test("lineups: overseas Impact Player is allowed with 3 or fewer overseas in the XI", () => {
+  const teamId: TeamId = "MI";
+  const squad = activeSquad(teamId);
+  const lineup = defaultUserLineup(teamId);
+  const playersFor = (order: string[]) =>
+    order.map((id) => squad.find((p) => p.id === id)!);
+  const order = [...lineup.order];
+  while (overseasCount(playersFor(order)) > 3) {
+    const xi = playersFor(order);
+    const overseasId = xi.find((p) => p.overseas)!.id;
+    const replacement = squad.find(
+      (p) =>
+        !p.overseas &&
+        !order.includes(p.id) &&
+        validateXI(
+          xi.map((x) => (x.id === overseasId ? p : x))
+        ).valid
+    );
+    assert.ok(replacement);
+    const idx = order.indexOf(overseasId);
+    order[idx] = replacement!.id;
+  }
+  const filled = playersFor(order);
+  assert.ok(overseasCount(filled) <= 3);
+  const overseasBench = squad.find(
+    (p) => p.overseas && !order.includes(p.id)
+  );
+  assert.ok(overseasBench);
+  assert.equal(impactPlayerAllowed(filled, overseasBench), true);
+  assert.equal(
+    impactSwapKeepsOverseasCap(
+      filled,
+      filled.find((p) => !p.overseas)!,
+      overseasBench
+    ),
+    true
+  );
+  assert.equal(
+    impactSwapKeepsOverseasCap(
+      filled,
+      filled.find((p) => p.overseas)!,
+      overseasBench
+    ),
+    true
+  );
+  const resolved = resolveUserLineup(
+    teamId,
+    { order, impactId: overseasBench!.id },
+    []
+  );
+  assert.equal(resolved.lineup.impactId, overseasBench!.id);
+  assert.ok(impactPlayerAllowed(resolved.players, overseasBench));
 });
 
 test("lineups: invalid saved order is repaired to the best XI", () => {
@@ -506,6 +576,17 @@ function substitutesFor(teamId: TeamId, xi: MatchPlayer[]): MatchPlayer[] {
     .filter((p) => !xiIds.has(p.id))
     .slice(0, 5)
     .map(toMatchPlayer);
+}
+
+function userWonTossMatch(
+  make: (seed: number) => MatchState,
+  decision: "bat" | "bowl"
+): MatchState {
+  for (let seed = 1; seed < 200; seed++) {
+    const tossed = callToss(make(seed), "heads");
+    if (tossed.toss.userWon) return chooseTossDecision(tossed, decision);
+  }
+  throw new Error("No seed produced a user toss win");
 }
 
 test("engine: fast-simmed matches complete with coherent scorecards", () => {
@@ -1065,6 +1146,512 @@ test("engine: impact player activates once and changes the XI for the user", () 
   assert.ok(activated.homeXI.some((p) => p.id === impactBat!.id));
   const done = fastSimMatch(activated);
   assert.equal(done.stage, "complete");
+});
+
+test("engine: with 4 overseas in the XI only an Indian substitute can be the Impact Player", () => {
+  const team: TeamId = "MI";
+  const xi = pickCpuXI(team);
+  assert.equal(overseasCount(xi), 4);
+  const bench = activeSquad(team).filter(
+    (p) => !xi.some((x) => x.id === p.id)
+  );
+  const overseasBench = bench.filter((p) => p.overseas);
+  const indianBench = bench.filter((p) => !p.overseas);
+  const overseasBatter = toMatchPlayer(
+    overseasBench.find((p) => p.role === "BAT")!
+  );
+  const overseasBowler = toMatchPlayer(
+    overseasBench.find((p) => p.role === "SPIN")!
+  );
+  const indianPacer = toMatchPlayer(
+    indianBench.find((p) => p.role === "PACE")!
+  );
+  const indianBatter = toMatchPlayer(
+    indianBench.find((p) => p.role === "BAT")!
+  );
+  const indianAllRounder = toMatchPlayer(
+    indianBench.find((p) => p.role === "AR")!
+  );
+  const named = [
+    overseasBatter,
+    overseasBowler,
+    indianPacer,
+    indianBatter,
+    indianAllRounder,
+  ];
+  const ready = userWonTossMatch(
+    (seed) =>
+      createMatch({
+        fixtureId: `impact-overseas-block-${seed}`,
+        label: "Overseas Impact block test",
+        homeTeam: team,
+        awayTeam: "CSK",
+        venue: "Wankhede Stadium",
+        userTeam: team,
+        homeXI: xi,
+        awayXI: pickCpuXI("CSK"),
+        seed: hashSeed(seed, "impact-overseas-block"),
+        userImpact: overseasBatter,
+        userSubstitutes: named,
+        userImpactPlan: {
+          chase: overseasBatter,
+          defend: overseasBowler,
+        },
+      }),
+    "bat"
+  );
+  const match = fastForwardInnings(startMatch(ready));
+  assert.equal(match.stage, "break");
+  assert.ok(match.impactPlayer);
+  assert.equal(
+    match.impactPlayer!.overseas,
+    false,
+    "an overseas Impact nominee must not survive with 4 overseas in the XI"
+  );
+  const incoming = impactIncomingCandidates(match);
+  assert.ok(incoming.length > 0);
+  assert.ok(incoming.every((p) => !p.overseas));
+  assert.deepEqual(
+    incoming.map((p) => p.id).sort(),
+    [indianPacer.id, indianBatter.id, indianAllRounder.id].sort()
+  );
+  assert.equal(impactSwapCandidates(match, overseasBatter.id).length, 0);
+
+  const overseasOut = match.homeXI.find((p) => p.overseas)!;
+  const blocked = activateImpact(match, overseasOut.id, overseasBatter.id);
+  assert.equal(blocked.impactUsed, false);
+  assert.ok(blocked.homeXI.some((p) => p.id === overseasOut.id));
+  assert.ok(!blocked.homeXI.some((p) => p.id === overseasBatter.id));
+  const blockedQueue = requestImpact(
+    match,
+    overseasOut.id,
+    overseasBatter.id
+  );
+  assert.equal(blockedQueue.impactUsed, false);
+  assert.equal(blockedQueue.pendingImpact, null);
+
+  // An Indian substitute remains eligible to replace an overseas XI player.
+  assert.ok(
+    impactSwapCandidates(match, indianPacer.id).some(
+      (p) => p.id === overseasOut.id
+    )
+  );
+  const swapped = activateImpact(match, overseasOut.id, indianPacer.id);
+  assert.equal(swapped.impactUsed, true);
+  assert.ok(swapped.homeXI.some((p) => p.id === indianPacer.id));
+  assert.ok(!swapped.homeXI.some((p) => p.id === overseasOut.id));
+
+  const auto = activateImpact(match, overseasOut.id);
+  assert.equal(auto.impactUsed, true);
+  const autoSwap = impactSwapForTeam(auto, team);
+  assert.ok(autoSwap);
+  assert.equal(autoSwap!.incoming.overseas, false);
+  assert.ok(
+    [indianPacer.id, indianBatter.id, indianAllRounder.id].includes(
+      autoSwap!.incoming.id
+    )
+  );
+});
+
+test("engine: with 3 or fewer overseas an overseas substitute can be the Impact Player", () => {
+  const team: TeamId = "RR";
+  const xi = pickCpuXI(team);
+  assert.ok(overseasCount(xi) <= 3);
+  const bench = activeSquad(team).filter(
+    (p) => !xi.some((x) => x.id === p.id)
+  );
+  const overseasPick = toMatchPlayer(bench.find((p) => p.overseas)!);
+  const indianSubs = bench
+    .filter((p) => !p.overseas)
+    .slice(0, 4)
+    .map(toMatchPlayer);
+  const named = [overseasPick, ...indianSubs];
+  const ready = userWonTossMatch(
+    (seed) =>
+      createMatch({
+        fixtureId: `impact-overseas-ok-${seed}`,
+        label: "Overseas Impact allowed test",
+        homeTeam: team,
+        awayTeam: "MI",
+        venue: "Sawai Mansingh Stadium",
+        userTeam: team,
+        homeXI: xi,
+        awayXI: pickCpuXI("MI"),
+        seed: hashSeed(seed, "impact-overseas-ok"),
+        userImpact: overseasPick,
+        userSubstitutes: named,
+        userImpactPlan: {
+          chase: overseasPick,
+          defend: overseasPick,
+        },
+      }),
+    "bowl"
+  );
+  const match = fastForwardInnings(startMatch(ready));
+  assert.equal(match.stage, "break");
+  assert.ok(
+    impactIncomingCandidates(match).some(
+      (p) => p.id === overseasPick.id && p.overseas
+    )
+  );
+  const swapPool = impactSwapCandidates(match, overseasPick.id);
+  assert.equal(swapPool.length, match.homeXI.length);
+  assert.ok(swapPool.some((p) => p.overseas));
+  assert.ok(swapPool.some((p) => !p.overseas));
+
+  const indianOut = match.homeXI.find((p) => !p.overseas)!;
+  const swapped = activateImpact(match, indianOut.id, overseasPick.id);
+  assert.equal(swapped.impactUsed, true);
+  assert.ok(swapped.homeXI.some((p) => p.id === overseasPick.id));
+  assert.ok(!swapped.homeXI.some((p) => p.id === indianOut.id));
+  assert.equal(swapped.homeXI.filter((p) => p.overseas).length, 4);
+
+  const overseasOut = match.homeXI.find((p) => p.overseas)!;
+  const swappedForOverseas = activateImpact(
+    match,
+    overseasOut.id,
+    overseasPick.id
+  );
+  assert.equal(swappedForOverseas.impactUsed, true);
+  assert.ok(swappedForOverseas.homeXI.some((p) => p.id === overseasPick.id));
+  assert.ok(!swappedForOverseas.homeXI.some((p) => p.id === overseasOut.id));
+});
+
+test("engine: Impact Player is used once and only from the five named substitutes", () => {
+  const team: TeamId = "MI";
+  const xi = pickCpuXI(team);
+  const bench = activeSquad(team).filter(
+    (p) => !xi.some((x) => x.id === p.id)
+  );
+  const named = bench
+    .filter((p) => !p.overseas)
+    .slice(0, 5)
+    .map(toMatchPlayer);
+  const outsider = toMatchPlayer(
+    bench.find(
+      (p) => !p.overseas && !named.some((n) => n.id === p.id)
+    )!
+  );
+  const ready = userWonTossMatch(
+    (seed) =>
+      createMatch({
+        fixtureId: `impact-named-${seed}`,
+        label: "Named substitutes test",
+        homeTeam: team,
+        awayTeam: "CSK",
+        venue: "Wankhede Stadium",
+        userTeam: team,
+        homeXI: xi,
+        awayXI: pickCpuXI("CSK"),
+        seed: hashSeed(seed, "impact-named"),
+        userImpact: named[0],
+        userSubstitutes: named,
+      }),
+    "bat"
+  );
+  const live = startMatch(ready);
+  const queuedForeign = requestImpact(
+    live,
+    live.homeXI[0].id,
+    outsider.id
+  );
+  assert.equal(queuedForeign.pendingImpact, null);
+  const match = fastForwardInnings(live);
+  assert.equal(match.stage, "break");
+  const incomingIds = impactIncomingCandidates(match).map((p) => p.id);
+  assert.ok(incomingIds.length > 0);
+  assert.ok(incomingIds.every((id) => named.some((p) => p.id === id)));
+  assert.ok(!incomingIds.includes(outsider.id));
+
+  const outId = match.homeXI.find((p) => p.id !== named[0].id)!.id;
+  const blocked = activateImpact(match, outId, outsider.id);
+  assert.equal(blocked.impactUsed, false);
+  assert.ok(blocked.homeXI.some((p) => p.id === outId));
+  assert.ok(!blocked.homeXI.some((p) => p.id === outsider.id));
+
+  const first = activateImpact(match, outId, named[0].id);
+  assert.equal(first.impactUsed, true);
+  assert.equal(impactSwapForTeam(first, team)?.incoming.id, named[0].id);
+  assert.equal(impactSwapForTeam(first, team)?.outgoing?.id, outId);
+
+  const secondIncoming = named.find(
+    (p) => p.id !== named[0].id && !first.homeXI.some((x) => x.id === p.id)
+  )!;
+  const secondOut = first.homeXI.find(
+    (p) => p.id !== named[0].id && p.id !== outId
+  )!.id;
+  const again = activateImpact(first, secondOut, secondIncoming.id);
+  assert.equal(again.impactUsed, true);
+  assert.deepEqual(
+    again.homeXI.map((p) => p.id),
+    first.homeXI.map((p) => p.id)
+  );
+  assert.equal(impactSwapForTeam(again, team)?.incoming.id, named[0].id);
+  assert.equal(canActivateImpact(first), false);
+});
+
+test("engine: the replaced player takes no further part in the match", () => {
+  const team: TeamId = "MI";
+  const setup = (decision: "bat" | "bowl") => {
+    const xi = pickCpuXI(team);
+    const bench = activeSquad(team).filter(
+      (p) => !xi.some((x) => x.id === p.id)
+    );
+    const named = bench
+      .filter((p) => !p.overseas)
+      .slice(0, 5)
+      .map(toMatchPlayer);
+    const impact = named[0];
+    const ready = userWonTossMatch(
+      (seed) =>
+        createMatch({
+          fixtureId: `impact-replaced-${decision}-${seed}`,
+          label: "Replaced player test",
+          homeTeam: team,
+          awayTeam: "CSK",
+          venue: "Wankhede Stadium",
+          userTeam: team,
+          homeXI: xi,
+          awayXI: pickCpuXI("CSK"),
+          seed: hashSeed(seed, `impact-replaced-${decision}`),
+          userImpact: impact,
+          userSubstitutes: named,
+        }),
+      decision
+    );
+    const atBreak = fastForwardInnings(startMatch(ready));
+    assert.equal(atBreak.stage, "break");
+    const outgoing =
+      decision === "bowl"
+        ? atBreak.homeXI.find((p) => p.role === "BAT" || p.role === "WK")!
+        : atBreak.homeXI.find(
+            (p) => p.role === "PACE" || p.role === "SPIN"
+          )!;
+    const swapped = activateImpact(atBreak, outgoing.id, impact.id);
+    assert.equal(swapped.impactUsed, true);
+    assert.ok(swapped.homeXI.some((p) => p.id === impact.id));
+    assert.ok(!swapped.homeXI.some((p) => p.id === outgoing.id));
+    assert.equal(impactSwapForTeam(swapped, team)?.outgoing?.id, outgoing.id);
+    return { swapped, outgoing, impact, reserve: named[1] };
+  };
+
+  // User chases: the replaced player cannot bat in the second innings.
+  const chasing = setup("bowl");
+  const chase = startSecondInnings(chasing.swapped);
+  assert.equal(chase.innings[1].battingTeam, team);
+  assert.ok(
+    !chase.innings[1].batters.some((b) => b.playerId === chasing.outgoing.id)
+  );
+  assert.ok(
+    chase.innings[1].batters.some((b) => b.playerId === chasing.impact.id)
+  );
+  assert.ok(
+    !availableBatters(chase).some((b) => b.playerId === chasing.outgoing.id)
+  );
+  const chaseDone = fastForwardInnings(chase);
+  assert.equal(chaseDone.stage, "complete");
+  assert.ok(
+    !chaseDone.innings[1].batters.some(
+      (b) => b.playerId === chasing.outgoing.id
+    )
+  );
+  assert.ok(
+    !superOverBattingOptions(chasing.swapped, team).some(
+      (p) => p.id === chasing.outgoing.id
+    )
+  );
+  assert.ok(
+    superOverBattingOptions(chasing.swapped, team).some(
+      (p) => p.id === chasing.impact.id
+    )
+  );
+
+  // User defends: the replaced player cannot bowl or field in the second innings.
+  const defending = setup("bat");
+  const defence = startSecondInnings(defending.swapped);
+  assert.equal(defence.innings[1].bowlingTeam, team);
+  assert.ok(
+    !eligibleBowlers(defence).some((p) => p.id === defending.outgoing.id)
+  );
+  assert.ok(!bowlerPickerPlayers(defence).some((p) => p.id === defending.outgoing.id));
+  assert.ok(
+    !superOverBowlerOptions(defending.swapped, team).some(
+      (p) => p.id === defending.outgoing.id
+    )
+  );
+  const defenceDone = fastForwardInnings(defence);
+  assert.equal(defenceDone.stage, "complete");
+  assert.ok(
+    !defenceDone.innings[1].bowlers.some(
+      (b) => b.playerId === defending.outgoing.id
+    )
+  );
+});
+
+test("engine: replacing the bowler due to start the next over removes him from the attack", () => {
+  const team: TeamId = "MI";
+  const xi = pickCpuXI(team);
+  const bench = activeSquad(team).filter(
+    (p) => !xi.some((x) => x.id === p.id)
+  );
+  const named = bench
+    .filter((p) => !p.overseas)
+    .slice(0, 5)
+    .map(toMatchPlayer);
+  const impact = named[0];
+  const ready = userWonTossMatch(
+    (seed) =>
+      createMatch({
+        fixtureId: `impact-bowler-${seed}`,
+        label: "Replaced bowler test",
+        homeTeam: team,
+        awayTeam: "CSK",
+        venue: "Wankhede Stadium",
+        userTeam: team,
+        homeXI: xi,
+        awayXI: pickCpuXI("CSK"),
+        seed: hashSeed(seed, "impact-bowler"),
+        userImpact: impact,
+        userSubstitutes: named,
+      }),
+    "bat"
+  );
+  const atBreak = fastForwardInnings(startMatch(ready));
+  assert.equal(atBreak.stage, "break");
+  const atStart = startSecondInnings(atBreak);
+  assert.equal(atStart.innings[1].bowlingTeam, team);
+  const withAuto = setAutoBowler(atStart, true);
+  const scheduledBowler = withAuto.innings[1].currentBowlerId;
+  assert.ok(scheduledBowler);
+  assert.ok(withAuto.homeXI.some((p) => p.id === scheduledBowler));
+  const swapped = activateImpact(withAuto, scheduledBowler!, impact.id);
+  assert.equal(swapped.impactUsed, true);
+  assert.ok(!swapped.homeXI.some((p) => p.id === scheduledBowler));
+  assert.notEqual(swapped.innings[1].currentBowlerId, scheduledBowler);
+  assert.ok(
+    !swapped.innings[1].bowlers.some(
+      (b) => b.playerId === scheduledBowler
+    )
+  );
+  const bowled = bowlNextBallAuto(swapped);
+  assert.equal(bowled.stage, "live");
+  assert.ok(bowled.innings[1].balls >= 1);
+  assert.notEqual(bowled.innings[1].currentBowlerId, scheduledBowler);
+  assert.ok(
+    bowled.homeXI.some((p) => p.id === bowled.innings[1].currentBowlerId)
+  );
+  assert.ok(
+    !bowled.innings[1].bowlers.some(
+      (b) => b.playerId === scheduledBowler
+    )
+  );
+});
+
+test("engine: opponent Impact Player obeys the four-overseas rule", () => {
+  const userTeam: TeamId = "RR";
+  const opponent: TeamId = "MI";
+  const opponentXI = pickCpuXI(opponent);
+  assert.equal(overseasCount(opponentXI), 4);
+  const bench = activeSquad(opponent).filter(
+    (p) => !opponentXI.some((x) => x.id === p.id)
+  );
+  const overseasBatter = toMatchPlayer(
+    bench.find((p) => p.overseas && (p.role === "BAT" || p.role === "WK"))!
+  );
+  const overseasBowler = toMatchPlayer(
+    bench.find(
+      (p) =>
+        p.overseas && (p.role === "PACE" || p.role === "SPIN" || p.role === "AR")
+    )!
+  );
+  const indianSubs = bench
+    .filter((p) => !p.overseas)
+    .slice(0, 3)
+    .map(toMatchPlayer);
+  assert.ok(indianSubs.length === 3);
+  const named = [overseasBatter, overseasBowler, ...indianSubs];
+
+  for (const decision of ["bat", "bowl"] as const) {
+    const ready = userWonTossMatch(
+      (seed) =>
+        createMatch({
+          fixtureId: `opp-impact-os-${decision}-${seed}`,
+          label: "Opponent overseas Impact test",
+          homeTeam: opponent,
+          awayTeam: userTeam,
+          venue: "Wankhede Stadium",
+          userTeam,
+          homeXI: opponentXI,
+          awayXI: pickCpuXI(userTeam),
+          seed: hashSeed(seed, `opp-impact-os-${decision}`),
+          opponentImpact: overseasBatter,
+          opponentSubstitutes: named,
+          opponentImpactPlan: {
+            chase: overseasBatter,
+            defend: overseasBowler,
+          },
+        }),
+      decision
+    );
+    assert.equal(ready.stage, "ready");
+    assert.ok(ready.opponentImpactPlayer);
+    assert.equal(ready.opponentImpactPlayer!.overseas, false);
+    assert.ok(indianSubs.some((p) => p.id === ready.opponentImpactPlayer!.id));
+    const broken = fastForwardInnings(startMatch(ready));
+    assert.equal(broken.stage, "break");
+    const live = startSecondInnings(broken);
+    assert.equal(live.opponentImpactUsed, true);
+    assert.ok(live.opponentImpactPlayer);
+    assert.equal(live.opponentImpactPlayer!.overseas, false);
+    assert.ok(indianSubs.some((p) => p.id === live.opponentImpactPlayer!.id));
+    assert.ok(live.homeXI.some((p) => p.id === live.opponentImpactPlayer!.id));
+    const outgoing = broken.homeXI.find(
+      (p) => !live.homeXI.some((x) => x.id === p.id)
+    );
+    assert.ok(outgoing);
+    assert.ok(!live.homeXI.some((p) => p.id === outgoing!.id));
+    assert.equal(live.homeXI.length, 11);
+    assert.ok(live.homeXI.filter((p) => p.overseas).length <= 4);
+    assert.ok(
+      !live.homeXI.some(
+        (p) => p.id === overseasBatter.id || p.id === overseasBowler.id
+      )
+    );
+  }
+
+  // All-overseas substitutes are blocked for a 4-overseas opponent XI: with
+  // no eligible Indian substitute named, the opponent cannot use Impact.
+  const blockedReady = userWonTossMatch(
+    (seed) =>
+      createMatch({
+        fixtureId: `opp-impact-blocked-${seed}`,
+        label: "Opponent blocked Impact test",
+        homeTeam: opponent,
+        awayTeam: userTeam,
+        venue: "Wankhede Stadium",
+        userTeam,
+        homeXI: opponentXI,
+        awayXI: pickCpuXI(userTeam),
+        seed: hashSeed(seed, "opp-impact-blocked"),
+        opponentImpact: overseasBatter,
+        opponentSubstitutes: [overseasBatter, overseasBowler],
+        opponentImpactPlan: {
+          chase: overseasBatter,
+          defend: overseasBowler,
+        },
+      }),
+    "bat"
+  );
+  assert.equal(blockedReady.opponentImpactPlayer, null);
+  const blockedBreak = fastForwardInnings(startMatch(blockedReady));
+  const blockedLive = startSecondInnings(blockedBreak);
+  assert.equal(blockedLive.opponentImpactUsed, false);
+  assert.equal(blockedLive.opponentImpactPlayer, null);
+  assert.ok(
+    blockedLive.homeXI.every(
+      (p) => p.id !== overseasBatter.id && p.id !== overseasBowler.id
+    )
+  );
 });
 
 test("engine: impact bowler replaces a batter when defending and joins the bowling options", () => {
@@ -1802,20 +2389,27 @@ test("engine: middle-order and lower-middle Impact Players keep those bands", ()
   assert.equal(battingBandFor("MI", swapped.homeXI[0]), "opener");
   assert.equal(battingBandFor("MI", swapped.homeXI[1]), "opener");
 
-  const xiWithoutRutherford = fullXI.filter((p) => p.id !== rutherford!.id);
-  const lowerXI =
-    xiWithoutRutherford.length === fullXI.length
-      ? fullXI
-      : [...xiWithoutRutherford, benchFiller];
-  // Rutherford is overseas; if the XI already fields four overseas players,
-  // the Impact swap has to replace an overseas bowler.
+  const lowerXI = fullXI.filter((p) => p.id !== rutherford!.id);
+  if (lowerXI.length < fullXI.length) {
+    lowerXI.push(benchFiller);
+  }
+  // Rutherford is overseas; keep the XI at three or fewer overseas so he is
+  // an eligible Impact Player under the overseas rule.
+  if (overseasCount(lowerXI) >= IMPACT_RULES.maxOverseasOnField) {
+    const overseasIdx = lowerXI.findIndex((p) => p.overseas);
+    const indianBench = activeSquad("MI").find(
+      (p) =>
+        !p.overseas &&
+        !lowerXI.some((x) => x.id === p.id)
+    );
+    assert.ok(overseasIdx >= 0 && indianBench);
+    lowerXI[overseasIdx] = toMatchPlayer(indianBench!);
+  }
+  assert.ok(overseasCount(lowerXI) <= 3);
+  assert.equal(impactPlayerAllowed(lowerXI, rutherford), true);
   const lowerTail = [...lowerXI]
     .reverse()
-    .find(
-      (p) =>
-        (p.role === "PACE" || p.role === "SPIN") &&
-        (!rutherford!.overseas || p.overseas)
-    )!;
+    .find((p) => p.role === "PACE" || p.role === "SPIN")!;
   let lowerMatch: MatchState | null = null;
   for (let seed = 1; seed < 100 && !lowerMatch; seed++) {
     const base = createMatch({
@@ -1999,6 +2593,14 @@ test("engine: mid-over Impact request is queued until the over ends", () => {
     (p) => p.id !== match!.innings[1].batters[match!.innings[1].strikerIdx]?.playerId
   );
   assert.ok(incoming && outgoing);
+  // An outgoing player who is not in the user's XI must not be queued.
+  const invalidOutgoing =
+    match.innings[1].batters[match.innings[1].strikerIdx]?.playerId;
+  if (invalidOutgoing) {
+    const rejected = requestImpact(match, invalidOutgoing, incoming.id);
+    assert.equal(rejected.impactUsed, false);
+    assert.equal(rejected.pendingImpact, null);
+  }
   const queued = requestImpact(match, outgoing!.id, incoming.id);
   if (!canActivateImpact(match)) {
     assert.ok(queued.pendingImpact);
@@ -2927,6 +3529,134 @@ test("storage: backfills opponent Impact plans for saves created before the feat
     assert.equal(loadedActive.opponentImpactUsed, false);
     assert.equal(loaded!.lastUserMatch?.opponentImpactPlayer, null);
     assert.equal(loaded!.lastUserMatch?.opponentImpactUsed, false);
+  } finally {
+    if (hadWindow) {
+      Object.defineProperty(globalThis, "window", {
+        value: previous,
+        configurable: true,
+        writable: true,
+      });
+    } else {
+      delete (globalThis as { window?: unknown }).window;
+    }
+  }
+});
+
+test("storage: old saves repair ineligible overseas Impact nominees", () => {
+  const store = new Map<string, string>();
+  const fakeWindow = {
+    localStorage: {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    },
+  };
+  const hadWindow = Object.prototype.hasOwnProperty.call(globalThis, "window");
+  const previous = (globalThis as { window?: unknown }).window;
+  Object.defineProperty(globalThis, "window", {
+    value: fakeWindow,
+    configurable: true,
+    writable: true,
+  });
+  try {
+    let state = createSeason("MI", { seed: 33 });
+    state = startNextMatch(state);
+    const active = state.activeMatch!;
+    const tossed = callToss(active, "heads");
+    const ready = tossed.toss.userWon
+      ? chooseTossDecision(tossed, "bat")
+      : tossed;
+    const userXI = ready.userIsHome ? ready.homeXI : ready.awayXI;
+    const opponent = ready.userIsHome ? ready.awayTeam : ready.homeTeam;
+    const opponentXI = ready.userIsHome ? ready.awayXI : ready.homeXI;
+    assert.equal(overseasCount(userXI), 4);
+    assert.equal(overseasCount(opponentXI), 4);
+    const overseasUser = activeSquad(ready.userTeam).find(
+      (p) => p.overseas && !userXI.some((x) => x.id === p.id)
+    )!;
+    const overseasOpp = activeSquad(opponent).find(
+      (p) => p.overseas && !opponentXI.some((x) => x.id === p.id)
+    )!;
+    assert.ok(overseasUser && overseasOpp);
+
+    // Pre-named-subs save: only a single overseas Impact nomination, with
+    // overseas plan entries and no substitute arrays.
+    const legacyActive = clone(ready) as Partial<MatchState> &
+      Record<string, unknown>;
+    legacyActive.impactPlayer = toMatchPlayer(overseasUser);
+    legacyActive.impactUsed = false;
+    legacyActive.userImpactPlan = {
+      chase: toMatchPlayer(overseasUser),
+      defend: toMatchPlayer(overseasUser),
+    };
+    delete legacyActive.userSubstitutes;
+    legacyActive.opponentImpactPlayer = toMatchPlayer(overseasOpp);
+    legacyActive.opponentImpactUsed = false;
+    legacyActive.opponentImpactPlan = {
+      chase: toMatchPlayer(overseasOpp),
+      defend: toMatchPlayer(overseasOpp),
+    };
+    delete legacyActive.opponentSubstitutes;
+
+    const legacyLast = clone(ready) as Partial<MatchState> &
+      Record<string, unknown>;
+    legacyLast.stage = "complete";
+    legacyLast.impactPlayer = toMatchPlayer(overseasUser);
+    legacyLast.impactUsed = false;
+    legacyLast.userSubstitutes = [toMatchPlayer(overseasUser)];
+    legacyLast.opponentImpactPlayer = toMatchPlayer(overseasOpp);
+    legacyLast.opponentImpactUsed = false;
+    legacyLast.opponentSubstitutes = [toMatchPlayer(overseasOpp)];
+
+    const legacySave = clone(state) as unknown as Record<string, unknown>;
+    legacySave.activeMatch = legacyActive;
+    legacySave.lastUserMatch = legacyLast;
+    store.set(SEASON_KEY, JSON.stringify(legacySave));
+
+    const loaded = readSeason();
+    assert.ok(loaded?.activeMatch && loaded.lastUserMatch);
+    const loadedActive = loaded!.activeMatch!;
+    assert.equal(loadedActive.userSubstitutes.length, 5);
+    assert.ok(loadedActive.impactPlayer);
+    assert.equal(loadedActive.impactPlayer!.overseas, false);
+    assert.ok(
+      loadedActive.userSubstitutes.some(
+        (p) => p.id === loadedActive.impactPlayer!.id
+      )
+    );
+    assert.ok(impactPlayerAllowed(userXI, loadedActive.impactPlayer));
+    assert.equal(loadedActive.userImpactPlan?.chase ?? null, null);
+    assert.equal(loadedActive.userImpactPlan?.defend ?? null, null);
+    assert.equal(loadedActive.opponentSubstitutes.length, 5);
+    assert.ok(loadedActive.opponentImpactPlayer);
+    assert.equal(loadedActive.opponentImpactPlayer!.overseas, false);
+    assert.ok(
+      loadedActive.opponentSubstitutes.some(
+        (p) => p.id === loadedActive.opponentImpactPlayer!.id
+      )
+    );
+    assert.ok(
+      impactPlayerAllowed(opponentXI, loadedActive.opponentImpactPlayer)
+    );
+    assert.equal(loadedActive.opponentImpactPlan?.chase ?? null, null);
+    assert.equal(loadedActive.opponentImpactPlan?.defend ?? null, null);
+    assert.equal(loaded!.lastUserMatch!.impactPlayer, null);
+    assert.equal(loaded!.lastUserMatch!.opponentImpactPlayer, null);
+
+    // When named substitutes exist, only they may be used: all-overseas
+    // substitutes are blocked rather than replaced by an unlisted player.
+    const strictActive = clone(legacyActive) as Partial<MatchState> &
+      Record<string, unknown>;
+    strictActive.userSubstitutes = [toMatchPlayer(overseasUser)];
+    strictActive.opponentSubstitutes = [toMatchPlayer(overseasOpp)];
+    const strictSave = clone(state) as unknown as Record<string, unknown>;
+    strictSave.activeMatch = strictActive;
+    store.set(SEASON_KEY, JSON.stringify(strictSave));
+    const strictLoaded = readSeason();
+    assert.ok(strictLoaded?.activeMatch);
+    assert.equal(strictLoaded!.activeMatch!.userSubstitutes.length, 1);
+    assert.equal(strictLoaded!.activeMatch!.impactPlayer, null);
+    assert.equal(strictLoaded!.activeMatch!.opponentImpactPlayer, null);
   } finally {
     if (hadWindow) {
       Object.defineProperty(globalThis, "window", {

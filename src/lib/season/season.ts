@@ -7,6 +7,7 @@ import {
   buildSquadImpactPlan,
   defaultSubstituteIds,
   defaultUserLineup,
+  impactPlayerAllowed,
   pickCpuXI,
   resolveUserLineup,
   toMatchImpactPlan,
@@ -984,8 +985,12 @@ function applyUserLineupToReadyMatch(s: SeasonState): void {
   match.userSubstitutes = userSubstitutes;
   match.userImpactPlan = userImpactPlan;
   match.impactPlayer =
-    userSubstitutes.find((p) => p.id === resolved.lineup.impactId) ??
-    userSubstitutes[0] ??
+    userSubstitutes.find(
+      (p) =>
+        p.id === resolved.lineup.impactId &&
+        impactPlayerAllowed(userXI, p)
+    ) ??
+    userSubstitutes.find((p) => impactPlayerAllowed(userXI, p)) ??
     null;
 }
 

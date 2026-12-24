@@ -310,10 +310,18 @@ export function SquadView({
       if (current.length >= IMPACT_RULES.maxSubstitutes) return;
       substituteIds = [...current, id];
     }
-    const impactId =
+    let impactId =
       draft.impactId && substituteIds.includes(draft.impactId)
         ? draft.impactId
-        : substituteIds[0] ?? null;
+        : null;
+    const currentImpact = impactId ? byId.get(impactId) : undefined;
+    if (!currentImpact || !impactPlayerAllowed(players, currentImpact)) {
+      impactId =
+        substituteIds.find((sid) => {
+          const p = byId.get(sid);
+          return !!p && impactPlayerAllowed(players, p);
+        }) ?? null;
+    }
     setDraft({
       slots: [...draft.slots],
       impactId,
@@ -538,7 +546,7 @@ export function SquadView({
                         title={
                           canSwapImpactWith(idx)
                             ? `Swap ${p.name} with the Impact Player`
-                            : "This swap would put more than 4 overseas players in the XI"
+                            : "An overseas Impact Player is not allowed when the XI has 4 overseas players"
                         }
                         onClick={() => swapImpactWith(idx)}>
                         Swap here
@@ -689,8 +697,8 @@ export function SquadView({
               )}
               {validation.valid && !impactLegal && (
                 <p className='sn-validation-msg'>
-                  That Impact Player would put more than 4 overseas players on
-                  the field.
+                  With 4 overseas players in the XI, only an Indian substitute
+                  can be the Impact Player.
                 </p>
               )}
               {validation.valid && !substitutesReady && (
@@ -717,17 +725,16 @@ export function SquadView({
               who goes off cannot return. The swap is allowed at the innings
               break, the start of the second innings, the end of an over, or
               the fall of a wicket, and must happen by the end of the 14th
-              over. Only 4 overseas players can be on the field, so an
-              overseas Impact Player can come on only if that still leaves 4
-              or fewer. Click a bench player to name him as a substitute, then
+              over. Click a bench player to name him as a substitute, then
               click again to make him the default Impact Player. Use{" "}
               <b>Swap with XI</b> in the batting order to put the default
               Impact Player into the Playing XI before the match.
             </p>
             {xiOverseas >= 4 && (
               <p className='sn-hint'>
-                The Playing XI already has 4 overseas players, so an overseas
-                Impact Player can only replace another overseas player.
+                The Playing XI has 4 overseas players, so only an Indian
+                substitute can be the Impact Player. Overseas substitutes are
+                blocked from the Impact role.
               </p>
             )}
             {bench.length === 0 ? (
@@ -740,6 +747,7 @@ export function SquadView({
                 {bench.map((p) => {
                   const named = substituteIds.includes(p.id);
                   const preferred = draft.impactId === p.id;
+                  const eligibleAsImpact = impactPlayerAllowed(players, p);
                   const blocked =
                     !named &&
                     substituteIds.length >= IMPACT_RULES.maxSubstitutes;
@@ -754,13 +762,18 @@ export function SquadView({
                         blocked
                           ? "Five substitutes are already named"
                           : named
-                            ? "Remove from substitutes"
+                            ? preferred
+                              ? "Remove from substitutes"
+                              : !eligibleAsImpact
+                                ? "Overseas substitutes cannot be the Impact Player when the XI has 4 overseas — click to remove from substitutes"
+                                : "Make default Impact Player"
                             : "Name as a substitute"
                       }
                       onClick={() => {
                         if (!named) toggleSubstitute(p.id);
-                        else if (!preferred) nominateImpact(p.id);
-                        else toggleSubstitute(p.id);
+                        else if (preferred || !eligibleAsImpact)
+                          toggleSubstitute(p.id);
+                        else nominateImpact(p.id);
                       }}>
                       <PlayerHead
                         playerId={p.id}
@@ -772,7 +785,13 @@ export function SquadView({
                         <b>{p.name}</b>
                         <small>
                           {ROLE_CHIP[p.role]} · {ROLE_SHORT[p.role]} · {fmtPrice(p.price)}
-                          {preferred ? " · Default Impact" : named ? " · Sub" : ""}
+                          {preferred
+                            ? " · Default Impact"
+                            : named
+                              ? eligibleAsImpact
+                                ? " · Sub"
+                                : " · Sub (Impact blocked)"
+                              : ""}
                         </small>
                       </span>
                       <span className='sn-ovr'>{playerRating(p)}</span>
