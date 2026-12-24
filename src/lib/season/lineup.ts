@@ -2,19 +2,66 @@ import type { Player, Role, TeamId } from "@/data/teams";
 import { seasonPlayers } from "./catalog";
 import { validateXI, type XIState } from "@/lib/xi";
 import {
+  bowlingStyleOf,
   impactRoleFitsScenario,
   impactRolePreference,
+  isSpinBowlingStyle,
   playerRating,
   ratingProfileOf,
   toMatchPlayer,
 } from "./ratings";
+import { pitchReportFor } from "./tactics";
 import {
   IMPACT_RULES,
   type ImpactPlan,
   type ImpactScenario,
   type MatchPlayer,
+  type PitchReport,
   type UserLineup,
 } from "./types";
+
+/** Venue name or a full pitch report used when picking a matchday XI. */
+export type PitchContext = string | PitchReport | null | undefined;
+
+function resolvePitch(pitch?: PitchContext): PitchReport | null {
+  if (!pitch) return null;
+  if (typeof pitch === "string") return pitchReportFor(pitch);
+  return pitch;
+}
+
+function pitchFitBonus(player: Player, pitch: PitchReport): number {
+  const style = bowlingStyleOf(player);
+  const spinLean = pitch.spin - 0.5;
+  const paceLean = pitch.pace - 0.5;
+  const batLean = pitch.battingEase - 0.62;
+  let bonus = 0;
+  if (player.role === "SPIN" || isSpinBowlingStyle(style)) {
+    bonus += spinLean * 18;
+  }
+  if (player.role === "PACE" || style === "pace") {
+    bonus += paceLean * 16;
+  }
+  if (player.role === "BAT" || player.role === "WK") {
+    bonus += batLean * 10;
+  }
+  if (player.role === "AR") {
+    if (isSpinBowlingStyle(style)) bonus += spinLean * 12;
+    else if (style === "pace") bonus += paceLean * 10;
+    bonus += batLean * 4;
+  }
+  return bonus;
+}
+
+function selectionRating(player: Player, pitch: PitchReport | null): number {
+  const base = playerRating(player);
+  return pitch ? base + pitchFitBonus(player, pitch) : base;
+}
+
+function byPitchRating(pitch: PitchReport | null) {
+  return (a: Player, b: Player): number =>
+    selectionRating(b, pitch) - selectionRating(a, pitch) ||
+    a.name.localeCompare(b.name);
+}
 /** Active (final-squad) players for a franchise, with optional unavailable ids. */
 export function activeSquad(teamId: TeamId, unavailable?: Iterable<string>): Player[] {
   const out = new Set(unavailable ?? []);
@@ -326,18 +373,19 @@ interface SelectionState {
  * XI. Enumerates role-count templates and solves each with a tiny dynamic
  * program over the overseas cap.
  */
-export function selectBestXI(pool: Player[]): Player[] {
+export function selectBestXI(pool: Player[], pitch?: PitchContext): Player[] {
   const players = pool.filter((p) => !p.retired);
   if (players.length === 0) return [];
 
   const plan = planFor(players);
   const forced = plannedOpeners(players, plan);
+  const report = resolvePitch(pitch);
 
   if (players.length <= 11) return autoBattingOrder(players);
 
   const best =
-    solveBestXI(players, forced, true) ??
-    solveBestXI(players, forced, false);
+    solveBestXI(players, forced, true, report) ??
+    solveBestXI(players, forced, false, report);
   if (best && best.length === 11 && validateXI(best).valid) {
     return autoBattingOrder(best);
   }
@@ -356,10 +404,12 @@ export function selectBestXI(pool: Player[]): Player[] {
 function solveBestXI(
   players: Player[],
   forced: Player[],
-  realistic: boolean
+  realistic: boolean,
+  pitch: PitchReport | null = null
 ): Player[] | null {
   const forcedIds = new Set(forced.map((p) => p.id));
   const rest = players.filter((p) => !forcedIds.has(p.id));
+  const rank = byPitchRating(pitch);
 
   const forcedCount: Record<Role, number> = {
     BAT: 0,
@@ -373,7 +423,7 @@ function solveBestXI(
   for (const p of forced) {
     forcedCount[p.role] += 1;
     if (p.overseas) forcedOverseas += 1;
-    forcedSum += playerRating(p);
+    forcedSum += selectionRating(p, pitch);
   }
   if (forcedOverseas > 4) return null;
 
@@ -398,8 +448,8 @@ function solveBestXI(
     SPIN: 0,
   };
   for (const role of ROLE_ORDER) {
-    rolePools[role].indian.sort(byRatingDesc);
-    rolePools[role].overseas.sort(byRatingDesc);
+    rolePools[role].indian.sort(rank);
+    rolePools[role].overseas.sort(rank);
     availableByRole[role] =
       rolePools[role].indian.length + rolePools[role].overseas.length;
   }
@@ -419,7 +469,7 @@ function solveBestXI(
       ...rp.overseas.slice(0, ov),
     ];
     return {
-      sum: picks.reduce((n, p) => n + playerRating(p), 0),
+      sum: picks.reduce((n, p) => n + selectionRating(p, pitch), 0),
       picks,
     };
   }
@@ -534,6 +584,18 @@ function solveBestXI(
     if (spin >= 1) bonus += 6;
     if (ar >= 1 && ar <= 3) bonus += 4;
     if (cand.battingOptions >= 6) bonus += 6;
+    if (pitch) {
+      if (pitch.spin >= 0.6) {
+        if (spin >= 2) bonus += 8;
+        if (spin >= 3) bonus += 5;
+      }
+      if (pitch.pace >= 0.58) {
+        if (pace >= 3) bonus += 8;
+        if (pace >= 4) bonus += 4;
+      }
+      if (pitch.battingEase >= 0.7 && cand.battingOptions >= 7) bonus += 4;
+      if (pitch.battingEase <= 0.52 && pace + spin >= 5) bonus += 4;
+    }
     return cand.sum + bonus;
   };
   let best = results[0];
@@ -855,9 +917,13 @@ export function defaultSubstituteIds(
   return picked.map((p) => p.id);
 }
 
-export function defaultUserLineup(teamId: TeamId, injuredIds: Iterable<string> = []): UserLineup {
+export function defaultUserLineup(
+  teamId: TeamId,
+  injuredIds: Iterable<string> = [],
+  pitch?: PitchContext
+): UserLineup {
   const pool = activeSquad(teamId, injuredIds);
-  const xi = selectBestXI(pool);
+  const xi = selectBestXI(pool, pitch);
   const order = autoBattingOrder(xi).map((p) => p.id);
   const xiOverseas = overseasCount(xi);
   const impact = bestImpactPlayer(pool, order, xiOverseas);
@@ -1169,9 +1235,13 @@ export function toMatchPlayers(players: Player[]): MatchPlayer[] {
 }
 
 /** Deterministic CPU XI (batting order) from its available squad. */
-export function pickCpuXI(teamId: TeamId, injuredIds: Iterable<string> = []): MatchPlayer[] {
+export function pickCpuXI(
+  teamId: TeamId,
+  injuredIds: Iterable<string> = [],
+  pitch?: PitchContext
+): MatchPlayer[] {
   const pool = activeSquad(teamId, injuredIds);
-  const xi = autoBattingOrder(selectBestXI(pool));
+  const xi = autoBattingOrder(selectBestXI(pool, pitch));
   return toMatchPlayers(xi);
 }
 

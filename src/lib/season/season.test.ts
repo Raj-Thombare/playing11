@@ -241,6 +241,49 @@ test("lineups: every franchise fields a legal XI and default lineup", () => {
   }
 });
 
+test("lineups: auto-pick and CPU XIs follow the pitch", () => {
+  const spinVenue = "M. A. Chidambaram Stadium";
+  const paceVenue = "Wankhede Stadium";
+  const spinWeight = (xi: MatchPlayer[]) =>
+    xi.reduce((n, p) => {
+      const style = bowlingStyleOf(p);
+      if (p.role === "SPIN") return n + 2;
+      if (isSpinBowlingStyle(style)) return n + 1;
+      return n;
+    }, 0);
+
+  for (const id of TEAM_IDS) {
+    for (const venue of [spinVenue, paceVenue, "M. Chinnaswamy Stadium"]) {
+      const cpu = pickCpuXI(id, [], venue);
+      assert.equal(cpu.length, 11, `${id} CPU XI at ${venue}`);
+      assert.ok(cpu.some((p) => p.role === "WK"));
+      assert.ok(cpu.filter((p) => p.overseas).length <= 4);
+      const lineup = defaultUserLineup(id, [], venue);
+      assert.equal(new Set(lineup.order).size, 11);
+    }
+  }
+
+  const cskSpin = pickCpuXI("CSK", [], spinVenue);
+  const cskPace = pickCpuXI("CSK", [], paceVenue);
+  assert.ok(
+    spinWeight(cskSpin) >= spinWeight(cskPace),
+    "CSK should carry at least as much spin at Chepauk as at Wankhede"
+  );
+
+  const changed = TEAM_IDS.some((id) => {
+    const a = pickCpuXI(id, [], spinVenue)
+      .map((p) => p.id)
+      .sort()
+      .join(",");
+    const b = pickCpuXI(id, [], paceVenue)
+      .map((p) => p.id)
+      .sort()
+      .join(",");
+    return a !== b;
+  });
+  assert.ok(changed, "a spin pitch and a pace pitch should not pick the same XI for every franchise");
+});
+
 test("lineups: injuries are removed and replaced with legal picks", () => {
   const lineup = defaultUserLineup("RCB");
   const topTwo = lineup.order.slice(0, 2);
@@ -745,17 +788,22 @@ test("engine: fast-simmed matches complete with coherent scorecards", () => {
 });
 
 test("engine: tied match enters Super Over and uses the user's three batters and bowler", () => {
-  let match = buildMatch("CSK", "DC", 19, "DC");
-  match = callToss(match, "heads");
-  if (match.stage === "toss" && match.toss.userWon && !match.toss.decision) {
-    match = chooseTossDecision(match, "bat");
+  let match: MatchState | null = null;
+  for (let seed = 1; seed < 400 && !match; seed++) {
+    let next = buildMatch("CSK", "DC", seed, "DC");
+    next = callToss(next, "heads");
+    if (next.stage === "toss" && next.toss.userWon && !next.toss.decision) {
+      next = chooseTossDecision(next, "bat");
+    }
+    if (next.stage !== "ready") continue;
+    next = startMatch(next);
+    next = fastForwardInnings(next);
+    if (next.stage !== "break") continue;
+    next = startSecondInnings(next);
+    next = fastForwardInnings(next);
+    if (next.stage === "superOver") match = next;
   }
-  assert.equal(match.stage, "ready");
-  match = startMatch(match);
-  match = fastForwardInnings(match);
-  assert.equal(match.stage, "break");
-  match = startSecondInnings(match);
-  match = fastForwardInnings(match);
+  assert.ok(match, "expected a tied CSK vs DC match to reach the Super Over");
   assert.equal(match.stage, "superOver");
   assert.equal(match.innings[0].runs, match.innings[1].runs);
   assert.ok(match.superOver);
@@ -819,7 +867,12 @@ test("engine: tied match enters Super Over and uses the user's three batters and
 });
 
 test("engine: fast-sim resolves a tied match through the Super Over", () => {
-  const finished = fastSimMatch(buildMatch("CSK", "DC", 59, "DC"));
+  let finished: MatchState | null = null;
+  for (let seed = 1; seed < 400 && !finished; seed++) {
+    const next = fastSimMatch(buildMatch("CSK", "DC", seed, "DC"));
+    if (next.result?.superOver) finished = next;
+  }
+  assert.ok(finished, "expected a tied CSK vs DC match to resolve through the Super Over");
   assert.equal(finished.stage, "complete");
   assert.ok(finished.result);
   assert.equal(finished.result!.superOver, true);
@@ -3079,6 +3132,77 @@ test("engine: AI bowling plans phase overs, protects death bowlers and avoids ea
   assert.ok(ppFinger > 0, "finger spin should be used occasionally in the powerplay");
   assert.ok(midSpin / midOvers > 0.35, "spin should control the middle overs");
   assert.ok(deathPace / deathOvers > 0.6, "pace should close out the death overs");
+});
+
+test("engine: CPU bowler choice follows the pitch", () => {
+  const middleSpinShare = (venue: string) => {
+    let midOvers = 0;
+    let midSpin = 0;
+    for (let i = 0; i < 16; i++) {
+      const home = TEAM_IDS[i % TEAM_IDS.length];
+      const away =
+        TEAM_IDS[(i + 3 + Math.floor(i / TEAM_IDS.length)) % TEAM_IDS.length];
+      const done = fastSimMatch(
+        createMatch({
+          fixtureId: `pitch-bowl-${venue}-${i}`,
+          label: "Pitch bowling",
+          homeTeam: home,
+          awayTeam: away,
+          venue,
+          userTeam: home,
+          homeXI: pickCpuXI(home, [], venue),
+          awayXI: pickCpuXI(away, [], venue),
+          seed: hashSeed(400 + i, venue),
+        })
+      );
+      for (const inn of done.innings) {
+        const xi = inn.bowlingTeam === done.homeTeam ? done.homeXI : done.awayXI;
+        for (let o = 6; o < Math.min(16, inn.overBowlers.length); o++) {
+          const p = xi.find((x) => x.id === inn.overBowlers[o]);
+          if (!p) continue;
+          midOvers += 1;
+          if (isSpinBowlingStyle(bowlingStyleOf(p))) midSpin += 1;
+        }
+      }
+    }
+    assert.ok(midOvers > 0);
+    return midSpin / midOvers;
+  };
+
+  const chepauk = middleSpinShare("M. A. Chidambaram Stadium");
+  const wankhede = middleSpinShare("Wankhede Stadium");
+  assert.ok(
+    chepauk > wankhede,
+    `Chepauk middle-overs spin share ${chepauk.toFixed(2)} should exceed Wankhede ${wankhede.toFixed(2)}`
+  );
+});
+
+test("engine: bowling auto-play updates field and bowling plan", () => {
+  let match: MatchState | null = null;
+  for (let seed = 1; seed < 80 && !match; seed++) {
+    const m = buildMatch("RCB", "RR", seed, "RCB");
+    const tossed = callToss(m, "tails");
+    if (tossed.toss.userWon) match = tossed;
+  }
+  assert.ok(match);
+  match = chooseTossDecision(match!, "bowl");
+  match = startMatch(match);
+  assert.equal(match.innings[0].bowlingTeam, "RCB");
+  const chosen = eligibleBowlers(match)[0];
+  match = selectBowler(match, chosen.id);
+  match = setField(match, "defend");
+  match = setBowlingPlan(match, "yorkers");
+  assert.equal(match.field, "defend");
+  assert.equal(match.bowlingPlan, "yorkers");
+
+  const manual = bowlNextBall(match);
+  assert.equal(manual.field, "defend");
+  assert.equal(manual.bowlingPlan, "yorkers");
+
+  const auto = bowlNextBallAuto(match);
+  assert.equal(auto.field, "powerplay");
+  assert.notEqual(auto.bowlingPlan, "yorkers");
+  assert.ok(auto.innings[0].balls >= 1);
 });
 
 /* ------------------------------------------------------------------ */

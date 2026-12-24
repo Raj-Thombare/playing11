@@ -754,12 +754,21 @@ export function momentumLabel(value: number): string {
 
 export function aiBowlingPlan(
   bowler: MatchPlayer,
-  balls: number
+  balls: number,
+  pitch?: PitchReport
 ): BowlingPlan {
-  if (balls >= 96) return bowlingStyleOf(bowler) === "pace" ? "yorkers" : "spinChoke";
-  if (balls < 36) return bowler.role === "PACE" ? "attack" : "stock";
-  if (isSpinBowlingStyle(bowlingStyleOf(bowler))) return "spinChoke";
-  return "stock";
+  const style = bowlingStyleOf(bowler);
+  const spin = isSpinBowlingStyle(style);
+  const spinTrack = (pitch?.spin ?? 0.5) >= 0.58;
+  const paceTrack = (pitch?.pace ?? 0.5) >= 0.58;
+  if (balls >= 96) return spin ? "spinChoke" : "yorkers";
+  if (balls < 36) {
+    if (spin) return spinTrack ? "spinChoke" : "stock";
+    return bowler.role === "PACE" || paceTrack ? "attack" : "stock";
+  }
+  if (spin) return "spinChoke";
+  if (spinTrack) return "stock";
+  return paceTrack ? "shortBall" : "stock";
 }
 
 export function ensureMatchTactics(match: MatchState): void {

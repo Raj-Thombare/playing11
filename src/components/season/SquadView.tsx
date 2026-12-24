@@ -17,7 +17,12 @@ import {
   validateLineup,
 } from "@/lib/season/lineup";
 import { playerRating } from "@/lib/season/ratings";
-import { conditionLabel, injuredIdsForTeam, teamInjuries } from "@/lib/season/season";
+import {
+  conditionLabel,
+  injuredIdsForTeam,
+  nextUserFixture,
+  teamInjuries,
+} from "@/lib/season/season";
 import {
   IMPACT_RULES,
   type SeasonState,
@@ -313,7 +318,11 @@ export function SquadView({
 
   const autoPick = () => {
     if (locked) return;
-    const next = defaultUserLineup(teamId, injured);
+    const next = defaultUserLineup(
+      teamId,
+      injured,
+      nextUserFixture(season)?.venue
+    );
     setDraft({
       slots: slotsFromOrder(next.order),
       impactId: next.impactId,

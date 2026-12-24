@@ -98,7 +98,11 @@ export function MatchHub({
   const gamesLeft = 14 - userGames;
   const pitch = pitchReportFor(fixture.venue);
   const opponentInjuries = teamInjuries(season, opponent);
-  const opponentXI = pickCpuXI(opponent, injuredIdsForTeam(season, opponent));
+  const opponentXI = pickCpuXI(
+    opponent,
+    injuredIdsForTeam(season, opponent),
+    fixture.venue
+  );
   const outlook = qualificationOutlook(season);
 
   return (

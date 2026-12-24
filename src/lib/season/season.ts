@@ -78,7 +78,10 @@ export function createSeason(
   const seed =
     (opts?.seed ?? Math.floor(Math.random() * 0xffffffff)) >>> 0;
   const fixtures = generateLeagueFixtures(seed, userTeam);
-  const lineup = defaultUserLineup(userTeam, []);
+  const firstUser = fixtures
+    .filter((f) => f.homeTeam === userTeam || f.awayTeam === userTeam)
+    .sort((a, b) => a.matchNo - b.matchNo)[0];
+  const lineup = defaultUserLineup(userTeam, [], firstUser?.venue);
   const state: SeasonState = {
     version: SEASON_VERSION,
     id: `season-${seed.toString(36)}-${now.toString(36)}`,
@@ -847,8 +850,16 @@ function matchOptionsForFixture(
 }
 
 function simulateCpuFixtureDraft(state: SeasonState, fixture: SeasonFixture): void {
-  const homeXI = pickCpuXI(fixture.homeTeam, injuredIdsForTeam(state, fixture.homeTeam));
-  const awayXI = pickCpuXI(fixture.awayTeam, injuredIdsForTeam(state, fixture.awayTeam));
+  const homeXI = pickCpuXI(
+    fixture.homeTeam,
+    injuredIdsForTeam(state, fixture.homeTeam),
+    fixture.venue
+  );
+  const awayXI = pickCpuXI(
+    fixture.awayTeam,
+    injuredIdsForTeam(state, fixture.awayTeam),
+    fixture.venue
+  );
   const match = createMatch(matchOptionsForFixture(state, fixture, homeXI, awayXI));
   const finished = fastSimMatch(match);
   if (finished.stage !== "complete") return;
@@ -1042,7 +1053,7 @@ export function startNextMatch(state: SeasonState): SeasonState {
   const opponent =
     fixture.homeTeam === s.userTeam ? fixture.awayTeam : fixture.homeTeam;
   const opponentInjured = injuredIdsForTeam(s, opponent);
-  const opponentXI = pickCpuXI(opponent, opponentInjured);
+  const opponentXI = pickCpuXI(opponent, opponentInjured, fixture.venue);
   const opponentPool = activeSquad(opponent, opponentInjured);
   const opponentImpactPlan = toMatchImpactPlan(
     buildSquadImpactPlan(

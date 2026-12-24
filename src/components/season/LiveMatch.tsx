@@ -1099,7 +1099,7 @@ export function LiveMatch({
                     </b>
                     <span>
                       {match.autoBowler
-                        ? "The captain picks a bowler each over"
+                        ? "The captain picks a bowler, field and plan each over"
                         : "Captain will choose on auto"}
                     </span>
                   </div>
@@ -1176,7 +1176,10 @@ export function LiveMatch({
                         : "Pick the next batter to start auto-play"
                       : match.awaitingBowler
                         ? "Pick a bowler to start auto-play"
-                        : "Bowl one ball every half second"
+                        : match.innings[match.currentInnings]?.bowlingTeam ===
+                            match.userTeam
+                          ? "Auto-play also sets the field and bowling plan"
+                          : "Bowl one ball every half second"
                   }
                   onClick={toggleAutoPlay}>
                   {autoPlay ? "❚❚ Pause auto-play" : "▶ Auto-play"}

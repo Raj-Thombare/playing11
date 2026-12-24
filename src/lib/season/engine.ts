@@ -409,7 +409,23 @@ export function bowlNextBallAuto(match: MatchState): MatchState {
   // A queued swap must survive mid-over ticks. applyPendingImpactDraft
   // clears pending when the window is closed, so only apply it when open.
   if (m.pendingImpact && impactWindow(m)) applyPendingImpactDraft(m);
+  applyAutoBowlingTactics(m);
   return bowlNextBall(m);
+}
+
+/** Auto-play while the user is bowling lets the captain set field and plan. */
+function applyAutoBowlingTactics(m: MatchState): void {
+  if (m.stage !== "live") return;
+  const inn = currentInningsOf(m);
+  if (!inn || inn.closed) return;
+  if (!(inn.bowlingTeam === m.userTeam && userParticipates(m))) return;
+  ensureMatchTactics(m);
+  m.field = aiFieldSetting(m, inn);
+  m.fieldMap = makeFieldMap(m.field, inn.balls);
+  const bowler = teamXI(m, inn.bowlingTeam).find(
+    (p) => p.id === inn.currentBowlerId
+  );
+  if (bowler) m.bowlingPlan = aiBowlingPlan(bowler, inn.balls, m.pitch);
 }
 
 /** Exported — call the coin toss. If the user wins, stage stays "toss"
@@ -723,7 +739,7 @@ function assignBowler(m: MatchState, inn: InningsState, playerId: string): void 
   if (!userBowling) {
     m.field = aiFieldSetting(m, inn);
     m.fieldMap = makeFieldMap(m.field, inn.balls);
-    m.bowlingPlan = aiBowlingPlan(mp, inn.balls);
+    m.bowlingPlan = aiBowlingPlan(mp, inn.balls, m.pitch);
   } else {
     refreshFieldForPhase(m, inn);
   }
@@ -882,6 +898,9 @@ function chooseAiBowler(m: MatchState, inn: InningsState): string | null {
 
   let bestId = pool[0].id;
   let bestScore = -Infinity;
+  ensureMatchTactics(m);
+  const spinLean = (m.pitch?.spin ?? 0.5) - 0.5;
+  const paceLean = (m.pitch?.pace ?? 0.5) - 0.5;
   for (const p of pool) {
     const style = styleOf(p);
     const bail = ballsOf(p);
@@ -893,6 +912,9 @@ function chooseAiBowler(m: MatchState, inn: InningsState): string | null {
       if (note.edge === "bowler") score += 8;
       if (note.edge === "batter") score -= 5;
     }
+
+    if (isSpinBowlingStyle(style)) score += spinLean * 22;
+    if (style === "pace") score += paceLean * 18;
 
     if (phase === "pp") {
       // Powerplay plan: new-ball pace leads, finger spin is the change-up.
@@ -1892,24 +1914,25 @@ function aiBattingApproach(m: MatchState, inn: InningsState): Approach {
 }
 
 function aiFieldSetting(m: MatchState, inn: InningsState): FieldSetting {
+  ensureMatchTactics(m);
   const ballsLeft = MAX_BALLS - inn.balls;
   const wktsLeft = WICKETS_ALL_OUT - inn.wickets;
   const over = Math.floor(inn.balls / 6);
+  const spinTrack = (m.pitch?.spin ?? 0.5) >= 0.58;
 
   if (m.target != null) {
     const need = m.target - inn.runs;
     const rrr = ballsLeft > 0 ? (need / ballsLeft) * 6 : 99;
-    if (rrr >= 11.4) return "defend";
-    if (rrr <= 7.2) return "attack";
+    if (rrr >= 11.4) return over >= 16 ? "death" : "defend";
+    if (rrr <= 7.2) return over < 6 ? "powerplay" : "attack";
     if (wktsLeft <= 4) return "attack";
-    return "normal";
   }
-  if (over < 6) return wktsLeft >= 8 ? "attack" : "normal";
+  if (over < 6) return wktsLeft >= 7 ? "powerplay" : "attack";
   if (over < 16) {
     if (wktsLeft <= 4) return "attack";
-    return "normal";
+    return spinTrack ? "spin" : "ring";
   }
-  return "defend";
+  return "death";
 }
 
 /* ------------------------------------------------------------------ */
@@ -2105,7 +2128,7 @@ function deliverBall(m: MatchState, inn: InningsState): void {
   if (inn.balls > 0 && inn.balls % 6 === 0) refreshFieldForPhase(m, inn);
   const userPlan: BowlingPlan = userBowling
     ? m.bowlingPlan ?? "stock"
-    : aiBowlingPlan(bowlerMP, inn.balls);
+    : aiBowlingPlan(bowlerMP, inn.balls, m.pitch);
   if (!userBowling) m.bowlingPlan = userPlan;
   const activeFieldMap = userBowling
     ? m.fieldMap ?? makeFieldMap(field, inn.balls)
@@ -3400,7 +3423,7 @@ export function fastForwardInnings(match: MatchState): MatchState {
         m.field = aiFieldSetting(m, inn);
         m.fieldMap = makeFieldMap(m.field, inn.balls);
         const bowler = teamXI(m, inn.bowlingTeam).find((p) => p.id === inn.currentBowlerId);
-        if (bowler) m.bowlingPlan = aiBowlingPlan(bowler, inn.balls);
+        if (bowler) m.bowlingPlan = aiBowlingPlan(bowler, inn.balls, m.pitch);
       }
     }
     if (m.awaitingBowler || !inn.currentBowlerId) {
@@ -3480,7 +3503,7 @@ export function fastSimMatch(match: MatchState): MatchState {
         m.field = aiFieldSetting(m, inn);
         m.fieldMap = makeFieldMap(m.field, inn.balls);
         const bowler = teamXI(m, inn.bowlingTeam).find((p) => p.id === inn.currentBowlerId);
-        if (bowler) m.bowlingPlan = aiBowlingPlan(bowler, inn.balls);
+        if (bowler) m.bowlingPlan = aiBowlingPlan(bowler, inn.balls, m.pitch);
       }
     }
     if (m.awaitingBowler || !inn.currentBowlerId) {
