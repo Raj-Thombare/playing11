@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { TEAMS } from "@/data/teams";
+import { DbErrorPanel } from "@/components/DbErrorPanel";
+import { SeasonCatalogProvider } from "@/components/season/SeasonCatalogProvider";
 import { SeasonGame } from "@/components/season/SeasonGame";
+import { getTeam, tryDb } from "@/lib/db";
+import { loadSeasonCatalog } from "@/lib/season/loadCatalog";
+import type { TeamId } from "@/data/teams";
 
-export function generateStaticParams() {
-  return TEAMS.map((team) => ({ teamId: team.id }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -13,7 +15,7 @@ export async function generateMetadata({
   params: Promise<{ teamId: string }>;
 }): Promise<Metadata> {
   const { teamId } = await params;
-  const team = TEAMS.find((t) => t.id === teamId.toUpperCase());
+  const team = await getTeam(teamId).catch(() => undefined);
   return {
     title: team
       ? `Manage ${team.name} — Manager Mode IPL | IPL XI Builder`
@@ -30,7 +32,13 @@ export default async function SeasonTeamPage({
   params: Promise<{ teamId: string }>;
 }) {
   const { teamId } = await params;
-  const team = TEAMS.find((t) => t.id === teamId.toUpperCase());
+  const data = await tryDb(() => loadSeasonCatalog());
+  if (!data.ok) return <DbErrorPanel error={data.error} />;
+  const team = data.data.teams.find((t) => t.id === teamId.toUpperCase());
   if (!team) notFound();
-  return <SeasonGame teamId={team.id} />;
+  return (
+    <SeasonCatalogProvider catalog={data.data}>
+      <SeasonGame teamId={team.id as TeamId} />
+    </SeasonCatalogProvider>
+  );
 }

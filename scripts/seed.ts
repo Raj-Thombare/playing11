@@ -11,6 +11,7 @@ import { resolve } from "node:path";
 import { Pool } from "pg";
 import { PLAYERS } from "../src/data/players";
 import { SEASON_CONTEXT, TEAMS, TRADES } from "../src/data/teams";
+import { upsertPlayerRatings } from "./seed-ratings";
 
 function loadEnvLocal(): void {
   try {
@@ -41,6 +42,7 @@ async function main(): Promise<void> {
     connectionTimeoutMillis: 15_000,
   });
 
+  let ratingCount = 0;
   try {
     await pool.query("begin");
 
@@ -90,8 +92,10 @@ async function main(): Promise<void> {
         ]
       );
     }
-    // drop rows for players deleted from the source data (cascades their photo rows)
+    // drop rows for players deleted from the source data (cascades their photo and rating rows)
     await pool.query(`delete from players where not id = any($1)`, [PLAYERS.map((p) => p.id)]);
+
+    ratingCount = await upsertPlayerRatings(pool);
 
     await pool.query("delete from trades");
     for (const [i, t] of TRADES.entries()) {
@@ -127,7 +131,8 @@ async function main(): Promise<void> {
     await count("select count(*)::int n from players"), "players ·",
     await count("select count(*)::int n from players where on_auction_list"), "on auction list ·",
     await count("select count(*)::int n from trades"), "trades ·",
-    await count("select count(*)::int n from season_context"), "season keys"
+    await count("select count(*)::int n from season_context"), "season keys ·",
+    ratingCount, "ratings"
   );
   await pool.end();
 }

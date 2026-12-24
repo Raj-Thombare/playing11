@@ -8,6 +8,7 @@
  */
 import { Pool, types } from "pg";
 import type { Player, Team, Trade, Stats, TeamId, Role, Status } from "@/data/teams";
+import type { PlayerRatingProfile } from "@/lib/ratings/types";
 
 // int8/numeric come back as strings by default — parse them
 types.setTypeParser(20, (v) => parseInt(v, 10)); // int8
@@ -159,6 +160,16 @@ export async function getPlayers(): Promise<Player[]> {
 export async function getPlayer(id: string): Promise<Player | undefined> {
   const r = await one<PlayerRow>(`select ${PLAYER_COLS} from players where id = $1`, [id]);
   return r ? rowToPlayer(r) : undefined;
+}
+
+/** Rating profiles for Manager Mode, keyed by player id. */
+export async function getPlayerRatings(): Promise<Record<string, PlayerRatingProfile>> {
+  const rows = await query<{ id: string; profile: PlayerRatingProfile }>(
+    `select id, profile from player_ratings`
+  );
+  const ratings: Record<string, PlayerRatingProfile> = {};
+  for (const row of rows) ratings[row.id] = row.profile;
+  return ratings;
 }
 
 /** squad of one franchise — retired records included (pages filter themselves) */

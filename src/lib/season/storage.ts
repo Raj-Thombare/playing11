@@ -1,6 +1,6 @@
 import type { ImpactPlan, MatchPlayer, MatchState, SeasonState } from "./types";
 import { SEASON_VERSION } from "./types";
-import { TEAMS } from "@/data/teams";
+import { seasonTeams } from "./catalog";
 import {
   activeSquad,
   buildSquadImpactPlan,
@@ -50,16 +50,15 @@ function repairImpactNominee(
 /** One active season save per browser, separate from the auction save keys. */
 export const SEASON_KEY = "iplxi:season:v1";
 
-const TEAM_IDS = new Set(TEAMS.map((t) => t.id as string));
-
 function isSeasonState(value: unknown): value is SeasonState {
   if (!value || typeof value !== "object") return false;
+  const teamIds = new Set(seasonTeams().map((team) => team.id as string));
   const s = value as Partial<SeasonState>;
   return (
     s.version === SEASON_VERSION &&
     typeof s.id === "string" &&
     typeof s.userTeam === "string" &&
-    TEAM_IDS.has(s.userTeam) &&
+    teamIds.has(s.userTeam) &&
     typeof s.seed === "number" &&
     Array.isArray(s.fixtures) &&
     s.fixtures.length >= 70 &&

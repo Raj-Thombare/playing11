@@ -1,6 +1,5 @@
 import type { Player, Role, TeamId } from "@/data/teams";
-import { TEAMS } from "@/data/teams";
-import { playerById } from "@/data/players";
+import { seasonPlayer, seasonTeam, seasonTeams } from "./catalog";
 import { fmtOvers, playerRating, toMatchPlayer } from "./ratings";
 import {
   activeSquad,
@@ -47,13 +46,13 @@ import {
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
 function teamName(id: TeamId): string {
-  return TEAMS.find((t) => t.id === id)?.name ?? id;
+  return seasonTeam(id)?.name ?? id;
 }
 function teamShort(id: TeamId): string {
-  return TEAMS.find((t) => t.id === id)?.short ?? id;
+  return seasonTeam(id)?.short ?? id;
 }
 function teamVenue(id: TeamId): string {
-  return TEAMS.find((t) => t.id === id)?.venue ?? "Neutral Venue";
+  return seasonTeam(id)?.venue ?? "Neutral Venue";
 }
 function otherTeam(a: TeamId, b: TeamId, team: TeamId): TeamId {
   return team === a ? b : a;
@@ -64,7 +63,7 @@ export function isPlayoffStage(stage: LeagueStage): stage is PlayoffStage {
 }
 
 export function getTeam(id: TeamId) {
-  return TEAMS.find((t) => t.id === id);
+  return seasonTeam(id);
 }
 
 /* ------------------------------------------------------------------ */
@@ -226,7 +225,7 @@ interface RowAccum {
 
 export function computeTable(state: SeasonState): TableRow[] {
   const acc = new Map<TeamId, RowAccum>();
-  for (const t of TEAMS) {
+  for (const t of seasonTeams()) {
     acc.set(t.id, {
       teamId: t.id,
       played: 0,
@@ -271,7 +270,7 @@ export function computeTable(state: SeasonState): TableRow[] {
     }
   }
 
-  const order = new Map(TEAMS.map((t, i) => [t.id, i]));
+  const order = new Map(seasonTeams().map((t, i) => [t.id, i]));
   const rows: TableRow[] = [...acc.values()].map((r) => {
     const oversFor = r.oversForBalls / 6;
     const oversAgainst = r.oversAgainstBalls / 6;
@@ -1140,7 +1139,7 @@ export function seasonAwards(state: SeasonState): {
 /* ------------------------------------------------------------------ */
 
 export function playerOfId(id: string): Player | undefined {
-  return playerById(id);
+  return seasonPlayer(id);
 }
 
 export function ratingOfPlayer(p: Player): number {

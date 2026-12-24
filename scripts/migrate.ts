@@ -138,6 +138,14 @@ create table if not exists player_photos (
   status      text not null default 'none' check (status in ('official','wiki','none')),
   resolved_at timestamptz
 );
+
+-- rating profiles used by Manager Mode. Seeded from the built rating model
+-- (scripts/seed.ts / scripts/build-ratings.ts). The app reads this table,
+-- not the checked-in JSON.
+create table if not exists player_ratings (
+  id      text primary key references players(id) on delete cascade,
+  profile jsonb not null
+);
 `;
 
 async function main(): Promise<void> {

@@ -1,25 +1,19 @@
 import type { Player, Role } from "@/data/teams";
-import playerRatings from "@/data/playerRatings.json";
 import { roleBaselineProfile } from "@/lib/ratings/baseline";
-import type {
-  PlayerRatingProfile,
-  PlayerRatingsFile,
-} from "@/lib/ratings/types";
+import type { PlayerRatingProfile } from "@/lib/ratings/types";
+import { seasonRating } from "./catalog";
 import type { ImpactScenario, MatchPlayer } from "./types";
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
-const RATING_DATA = playerRatings as PlayerRatingsFile;
 
 /**
- * The game's player rating — derived only from on-field cricket records
- * (IPL career stats plus international/domestic records), never from auction
- * price, bid, reserve or retention fee. Unknown players receive the
- * low-confidence role baseline.
+ * The game's player rating — loaded from the database catalog, never from a
+ * JSON file. Unknown players receive the low-confidence role baseline.
  */
 export function ratingProfileOf(
   player: Pick<Player, "id" | "role">
 ): PlayerRatingProfile {
-  return RATING_DATA.players[player.id] ?? roleBaselineProfile(player.role);
+  return seasonRating(player.id) ?? roleBaselineProfile(player.role);
 }
 
 export function playerRating(player: Pick<Player, "id" | "role">): number {

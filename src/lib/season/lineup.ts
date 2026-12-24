@@ -1,5 +1,5 @@
 import type { Player, Role, TeamId } from "@/data/teams";
-import { PLAYERS } from "@/data/players";
+import { seasonPlayers } from "./catalog";
 import { validateXI, type XIState } from "@/lib/xi";
 import {
   impactRoleFitsScenario,
@@ -17,7 +17,7 @@ import {
 /** Active (final-squad) players for a franchise, with optional unavailable ids. */
 export function activeSquad(teamId: TeamId, unavailable?: Iterable<string>): Player[] {
   const out = new Set(unavailable ?? []);
-  return PLAYERS.filter(
+  return seasonPlayers().filter(
     (p) =>
       p.team === teamId &&
       !p.retired &&
@@ -30,7 +30,7 @@ export function activeSquad(teamId: TeamId, unavailable?: Iterable<string>): Pla
 
 /** Every contracted player, including currently injured ones (for squad lists). */
 export function fullSquad(teamId: TeamId): Player[] {
-  return PLAYERS.filter(
+  return seasonPlayers().filter(
     (p) =>
       p.team === teamId &&
       !p.retired &&

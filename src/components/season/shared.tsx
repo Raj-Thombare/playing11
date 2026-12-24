@@ -2,8 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { Role, TeamId } from "@/data/teams";
-import { TEAMS } from "@/data/teams";
-import { playerById } from "@/data/players";
+import { seasonPlayer, seasonTeams } from "@/lib/season/catalog";
 import { impactSwapForTeam } from "@/lib/season/engine";
 import type { MatchState } from "@/lib/season/types";
 import { initials } from "@/lib/xi";
@@ -19,7 +18,8 @@ export const ROLE_CHIP: Record<Role, string> = {
 };
 
 export function teamOf(id: TeamId) {
-  return TEAMS.find((t) => t.id === id) ?? TEAMS[0];
+  const teams = seasonTeams();
+  return teams.find((t) => t.id === id) ?? teams[0];
 }
 
 export function TeamTag({
@@ -65,7 +65,7 @@ export function PlayerHead({
   className?: string;
 }) {
   const team = teamOf(teamId);
-  const player = playerById(playerId);
+  const player = seasonPlayer(playerId);
   if (!player) {
     return (
       <span

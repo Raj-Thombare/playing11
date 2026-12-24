@@ -6,7 +6,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { PLAYERS } from "../src/data/players";
 import { SEASON_CONTEXT, TEAMS, TRADES } from "../src/data/teams";
-import { getPlayers, getSeasonContext, getTeams, getTrades } from "../src/lib/db";
+import { getPlayerRatings, getPlayers, getSeasonContext, getTeams, getTrades } from "../src/lib/db";
+import { readRatingsFile } from "./seed-ratings";
 
 function loadEnvLocal(): void {
   try {
@@ -65,11 +66,12 @@ function diff(label: string, a: unknown, b: unknown): boolean {
 }
 
 async function main(): Promise<void> {
-  const [dbTeams, dbPlayers, dbTrades, dbCtx] = await Promise.all([
+  const [dbTeams, dbPlayers, dbTrades, dbCtx, dbRatings] = await Promise.all([
     getTeams(),
     getPlayers(),
     getTrades(),
     getSeasonContext(),
+    getPlayerRatings(),
   ]);
 
   let ok = true;
@@ -77,6 +79,7 @@ async function main(): Promise<void> {
   ok = diff("players (order + all fields)", dbPlayers, PLAYERS) && ok;
   ok = diff("trades", dbTrades, TRADES) && ok;
   ok = diff("season context", dbCtx, SEASON_CONTEXT) && ok;
+  ok = diff("player ratings", dbRatings, readRatingsFile().players) && ok;
 
   const auction = dbPlayers.filter((p) => p.onAuctionList);
   const sets = new Set(auction.map((p) => p.set));

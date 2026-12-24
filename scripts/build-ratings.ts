@@ -146,3 +146,30 @@ console.log(
   `Wrote ratings for ${PLAYERS.length} players using ${payload.meta.careerRecords} career records (${t20TargetIds.size} active-squad T20-only profiles from ${Object.keys(t20File.players).length} T20 records) to ${outPath}` +
     ` (${JSON.stringify(bySource)}, confidence ${JSON.stringify(byConfidence)}).`
 );
+
+async function publishRatings(): Promise<void> {
+  const { loadEnvLocal, upsertPlayerRatings } = await import("./seed-ratings");
+  loadEnvLocal();
+  if (!process.env.DATABASE_URL) {
+    console.log("DATABASE_URL is not set — ratings file written, database not updated.");
+    return;
+  }
+  const { Pool } = await import("pg");
+  const url = process.env.DATABASE_URL;
+  const pool = new Pool({
+    connectionString: url,
+    ssl: url.includes("sslmode=require") ? { rejectUnauthorized: false } : undefined,
+    connectionTimeoutMillis: 15_000,
+  });
+  try {
+    const n = await upsertPlayerRatings(pool, payload);
+    console.log(`Stored ${n} rating profiles in player_ratings.`);
+  } finally {
+    await pool.end();
+  }
+}
+
+void publishRatings().catch((e) => {
+  console.error("FAIL:", (e as Error).message);
+  process.exit(1);
+});

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { PLAYERS } from "@/data/players";
-import type { Player, Role } from "@/data/teams";
+import { TEAMS, type Player, type Role } from "@/data/teams";
+import { hydrateSeasonCatalog } from "@/lib/season/catalog";
 import careerJson from "@/data/careerRecords.json";
 import ratingsJson from "@/data/playerRatings.json";
 import t20Json from "@/data/t20Records.json";
@@ -41,6 +42,12 @@ import type {
 const RATINGS = ratingsJson as PlayerRatingsFile;
 const CAREERS = careerJson as CareerRecordsFile;
 const T20 = t20Json as T20RecordsFile;
+
+hydrateSeasonCatalog({
+  teams: TEAMS,
+  players: PLAYERS,
+  ratings: RATINGS.players,
+});
 
 /** Active squads for every franchise — the scope of the T20-only model. */
 const T20_SCOPE_IDS = new Set(

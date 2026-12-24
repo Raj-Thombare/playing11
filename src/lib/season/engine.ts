@@ -1,6 +1,5 @@
-import { PLAYERS } from "@/data/players";
 import type { TeamId } from "@/data/teams";
-import { TEAMS } from "@/data/teams";
+import { seasonPlayer, seasonTeam } from "./catalog";
 import {
   battingAptitude,
   bowlerPlan,
@@ -73,11 +72,11 @@ import {
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
 function teamName(id: TeamId): string {
-  return TEAMS.find((t) => t.id === id)?.name ?? id;
+  return seasonTeam(id)?.name ?? id;
 }
 
 function teamShort(id: TeamId): string {
-  return TEAMS.find((t) => t.id === id)?.short ?? id;
+  return seasonTeam(id)?.short ?? id;
 }
 
 const OTHER_TEAM = (a: TeamId, b: TeamId, id: TeamId): TeamId =>
@@ -1317,7 +1316,7 @@ function playerFromMatch(match: MatchState, playerId: string): MatchPlayer | nul
   for (const inn of match.innings) {
     const batter = inn.batters.find((b) => b.playerId === playerId);
     if (batter) {
-      const squad = PLAYERS.find((p) => p.id === playerId);
+      const squad = seasonPlayer(playerId);
       if (squad) return toMatchPlayer(squad);
       return {
         id: batter.playerId,
@@ -1330,7 +1329,7 @@ function playerFromMatch(match: MatchState, playerId: string): MatchPlayer | nul
       };
     }
   }
-  const squad = PLAYERS.find((p) => p.id === playerId);
+  const squad = seasonPlayer(playerId);
   return squad ? toMatchPlayer(squad) : null;
 }
 

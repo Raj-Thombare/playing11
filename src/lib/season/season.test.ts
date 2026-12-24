@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { PLAYERS } from "@/data/players";
 import { TEAMS, type TeamId } from "@/data/teams";
+import ratingsJson from "@/data/playerRatings.json";
+import type { PlayerRatingsFile } from "@/lib/ratings/types";
 import { validateXI } from "@/lib/xi";
+import { hydrateSeasonCatalog } from "./catalog";
 import {
   activeSquad,
   autoBattingOrder,
@@ -114,6 +118,12 @@ import {
   type MatchState,
   type SeasonState,
 } from "./types";
+
+hydrateSeasonCatalog({
+  teams: TEAMS,
+  players: PLAYERS,
+  ratings: (ratingsJson as PlayerRatingsFile).players,
+});
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
@@ -534,6 +544,31 @@ test("lineups: Impact plans cover both toss outcomes and honour a fitting nomina
 /* match engine                                                        */
 /* ------------------------------------------------------------------ */
 
+/** CPU XI, swapping Indian bench players in until overseas count is at most `maxOverseas`. */
+function cpuXIWithMaxOverseas(team: TeamId, maxOverseas: number): MatchPlayer[] {
+  const squad = activeSquad(team);
+  const byId = new Map(squad.map((p) => [p.id, p]));
+  const players = pickCpuXI(team).map((p) => byId.get(p.id)!);
+  while (overseasCount(players) > maxOverseas) {
+    let swapped = false;
+    for (let i = 0; i < players.length; i++) {
+      if (!players[i].overseas) continue;
+      const replacement = squad.find(
+        (p) =>
+          !p.overseas &&
+          !players.some((x) => x.id === p.id) &&
+          validateXI(players.map((x, idx) => (idx === i ? p : x))).valid
+      );
+      if (!replacement) continue;
+      players[i] = replacement;
+      swapped = true;
+      break;
+    }
+    assert.ok(swapped, `${team} could not field an XI with ${maxOverseas} or fewer overseas`);
+  }
+  return players.map(toMatchPlayer);
+}
+
 function buildMatch(home: TeamId, away: TeamId, seed: number, userTeam: TeamId = home) {
   return createMatch({
     fixtureId: `test-${seed}`,
@@ -677,7 +712,7 @@ test("engine: fast-simmed matches complete with coherent scorecards", () => {
 });
 
 test("engine: tied match enters Super Over and uses the user's three batters and bowler", () => {
-  let match = buildMatch("CSK", "DC", 93, "DC");
+  let match = buildMatch("CSK", "DC", 45, "DC");
   match = callToss(match, "heads");
   if (match.stage === "toss" && match.toss.userWon && !match.toss.decision) {
     match = chooseTossDecision(match, "bat");
@@ -751,7 +786,7 @@ test("engine: tied match enters Super Over and uses the user's three batters and
 });
 
 test("engine: fast-sim resolves a tied match through the Super Over", () => {
-  const finished = fastSimMatch(buildMatch("CSK", "DC", 370, "DC"));
+  const finished = fastSimMatch(buildMatch("CSK", "DC", 18, "DC"));
   assert.equal(finished.stage, "complete");
   assert.ok(finished.result);
   assert.equal(finished.result!.superOver, true);
@@ -1325,8 +1360,9 @@ test("engine: with 4 overseas in the XI only an Indian substitute can be the Imp
 
 test("engine: with 3 or fewer overseas an overseas substitute can be the Impact Player", () => {
   const team: TeamId = "RR";
-  const xi = pickCpuXI(team);
+  const xi = cpuXIWithMaxOverseas(team, 3);
   assert.ok(overseasCount(xi) <= 3);
+  assert.equal(overseasCount(xi), 3);
   const bench = activeSquad(team).filter(
     (p) => !xi.some((x) => x.id === p.id)
   );

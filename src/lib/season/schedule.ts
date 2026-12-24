@@ -1,17 +1,15 @@
 import type { TeamId } from "@/data/teams";
-import { TEAMS } from "@/data/teams";
+import { seasonTeam, seasonTeams } from "./catalog";
 import { hashSeed, nextRandom } from "./rng";
 import type { SeasonFixture } from "./types";
 
-const ALL_TEAM_IDS: TeamId[] = TEAMS.map((t) => t.id);
-
 function teamVenue(id: TeamId): string {
-  return TEAMS.find((t) => t.id === id)?.venue ?? "Neutral Venue";
+  return seasonTeam(id)?.venue ?? "Neutral Venue";
 }
 
 function shuffledTeams(seed: number): TeamId[] {
   let state = hashSeed(seed, "schedule-order") >>> 0;
-  const arr = [...ALL_TEAM_IDS];
+  const arr = seasonTeams().map((team) => team.id);
   for (let i = arr.length - 1; i > 0; i--) {
     const [r, next] = nextRandom(state);
     state = next;

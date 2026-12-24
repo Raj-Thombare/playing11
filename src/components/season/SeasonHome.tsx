@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import type { Team } from "@/data/teams";
-import { TEAMS } from "@/data/teams";
+import { seasonTeams } from "@/lib/season/catalog";
 import { TEAM_CARD, CARD_WAVE_PATH } from "@/data/teamCard";
 import { activeSquad, fullSquad } from "@/lib/season/lineup";
 import { playerRating } from "@/lib/season/ratings";
@@ -23,7 +23,7 @@ interface TeamCardSummary {
 }
 
 function buildSummaries(): TeamCardSummary[] {
-  return TEAMS.map((team) => {
+  return seasonTeams().map((team) => {
     const full = fullSquad(team.id);
     const available = activeSquad(team.id);
     const ratings = available.map(playerRating);
