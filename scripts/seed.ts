@@ -73,8 +73,8 @@ async function main(): Promise<void> {
       await pool.query(
         `insert into players (id, name, team, role, country, overseas, price, status,
                               note, release_watch, retired, on_auction_list, capped,
-                              set_no, set_code, prev_team, photo, stats, ord)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
+                              set_no, set_code, prev_team, photo, stats, bat_hand, bowl_style, ord)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)
          on conflict (id) do update set
            name = excluded.name, team = excluded.team, role = excluded.role,
            country = excluded.country, overseas = excluded.overseas, price = excluded.price,
@@ -82,13 +82,14 @@ async function main(): Promise<void> {
            retired = excluded.retired, on_auction_list = excluded.on_auction_list,
            capped = excluded.capped, set_no = excluded.set_no, set_code = excluded.set_code,
            prev_team = excluded.prev_team, photo = excluded.photo, stats = excluded.stats,
+           bat_hand = excluded.bat_hand, bowl_style = excluded.bowl_style,
            ord = excluded.ord`,
         [
           p.id, p.name, p.team ?? null, p.role, p.country, p.overseas, p.price, p.status,
           p.note ?? null, p.releaseWatch ?? null, !!p.retired, !!p.onAuctionList,
           p.capped === undefined ? null : !!p.capped,
           p.set ?? null, p.setCode ?? null, p.prevTeam ?? null, p.photo ?? null,
-          p.stats, i,
+          p.stats, p.batHand ?? null, p.bowlStyle ?? null, i,
         ]
       );
     }

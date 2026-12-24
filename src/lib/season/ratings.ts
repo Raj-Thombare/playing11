@@ -1,7 +1,8 @@
 import type { Player, Role } from "@/data/teams";
 import { roleBaselineProfile } from "@/lib/ratings/baseline";
 import type { PlayerRatingProfile } from "@/lib/ratings/types";
-import { seasonRating } from "./catalog";
+import { engineBowlStyle } from "@/lib/playerType";
+import { seasonCatalogReady, seasonPlayer, seasonPlayers, seasonRating } from "./catalog";
 import type { ImpactScenario, MatchPlayer } from "./types";
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
@@ -26,6 +27,8 @@ export function toMatchPlayer(p: Player): MatchPlayer {
     id: p.id,
     name: p.name,
     role: p.role,
+    batHand: p.batHand,
+    bowlStyle: p.bowlStyle,
     rating: profile.ovr,
     price: p.price,
     overseas: p.overseas,
@@ -79,7 +82,7 @@ export function impactRoleFitsScenario(
   role: Role,
   scenario: ImpactScenario
 ): boolean {
-  if (scenario === "chase") return role === "BAT" || role === "WK" || role === "AR";
+  if (scenario === "chase") return role === "BAT" || role === "AR";
   return role === "PACE" || role === "SPIN" || role === "AR";
 }
 
@@ -89,13 +92,13 @@ export function replacementRoleFitsScenario(
   scenario: ImpactScenario
 ): boolean {
   if (scenario === "chase") return role === "PACE" || role === "SPIN" || role === "AR";
-  return role === "BAT" || role === "WK" || role === "AR";
+  return role === "BAT" || role === "AR";
 }
 
 /** 1 for a specialist in the scenario role, 0 for an all-rounder fallback, -1 otherwise. */
 export function impactRolePreference(role: Role, scenario: ImpactScenario): number {
   if (!impactRoleFitsScenario(role, scenario)) return -1;
-  if (scenario === "chase") return role === "BAT" || role === "WK" ? 1 : 0;
+  if (scenario === "chase") return role === "BAT" ? 1 : 0;
   return role === "PACE" || role === "SPIN" ? 1 : 0;
 }
 
@@ -174,7 +177,18 @@ const BOWLING_STYLE_BY_NAME: Record<string, BowlingStyle> = {
   "Dan Lawrence": "off-spin",
 };
 
-export function bowlingStyleOf(player: { name: string; role: Role }): BowlingStyle {
+export function bowlingStyleOf(player: {
+  id?: string;
+  name: string;
+  role: Role;
+}): BowlingStyle {
+  if (seasonCatalogReady()) {
+    const catalogPlayer = player.id
+      ? seasonPlayer(player.id)
+      : seasonPlayers().find((p) => p.name === player.name);
+    const mapped = engineBowlStyle(catalogPlayer?.bowlStyle);
+    if (mapped) return mapped;
+  }
   const known = BOWLING_STYLE_BY_NAME[player.name];
   if (known) return known;
   if (player.role === "SPIN") return "leg-spin";

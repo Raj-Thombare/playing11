@@ -7,6 +7,7 @@ import { PlayerPhoto, getPhotoMode, setPhotoMode, PREF_EVENT, type PhotoMode } f
 import { OverseasChip, RoleBadge, StatusBadge } from "./Badges";
 import { TeamLogo } from "./TeamLogo";
 import { BroadcastOverlay } from "./BroadcastOverlay";
+import { playerTypeLabel } from "@/lib/playerType";
 import { ROLE_LABEL, ROLE_ORDER, fmtPrice, validateXI, type Check } from "@/lib/xi";
 import { autoPickXI, type AutoPickResult } from "@/lib/autoPick";
 import { copyToClipboard, decodeSlots, revealUrl } from "@/lib/share";
@@ -301,7 +302,7 @@ const Slot = memo(function Slot({
           )}
         </div>
         <div className="text-[10px] uppercase tracking-wider text-white/45">
-          {ROLE_LABEL[player.role]} · {fmtPrice(player.price)}
+          {playerTypeLabel(player)} · {fmtPrice(player.price)}
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-1">
@@ -1484,7 +1485,7 @@ export function TeamWorkspace({
                           </div>
                         </td>
                         <td className='px-3 py-2'>
-                          <RoleBadge role={p.role} />
+                          <RoleBadge role={p.role} player={p} />
                         </td>
                         <td className='px-3 py-2'>
                           <div className='flex items-center gap-2'>
@@ -1536,7 +1537,7 @@ export function TeamWorkspace({
                         </div>
                       </td>
                       <td className='px-3 py-2'>
-                        <RoleBadge role={p.role} />
+                        <RoleBadge role={p.role} player={p} />
                       </td>
                       <td className='px-3 py-2'>{p.country}</td>
                       <td className='px-3 py-2'>{fmtPrice(p.price)}</td>

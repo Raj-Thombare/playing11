@@ -1,0 +1,1629 @@
+{
+  "meta": {
+    "source": "Wikipedia cricket infobox batting and bowling fields",
+    "generatedAt": "2026-12-24",
+    "players": 249,
+    "filledFromProfiles": 30
+  },
+  "players": {
+    "MI-jasprit-bumrah": {
+      "batHand": "R",
+      "bowlStyle": "fast",
+      "wikiTitle": "Jasprit Bumrah",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast }}"
+    },
+    "MI-arshdeep-singh": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-medium-fast",
+      "wikiTitle": "Arshdeep Singh",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Left-arm medium-fast"
+    },
+    "MI-suryakumar-yadav": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Suryakumar Yadav",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "MI-rohit-sharma": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Rohit Sharma",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "LSG-deepak-chahar": {
+      "batHand": "R",
+      "bowlStyle": "medium",
+      "wikiTitle": "Deepak Chahar",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right arm medium"
+    },
+    "PBKS-trent-boult": {
+      "batHand": "R",
+      "bowlStyle": "left-arm-medium-fast",
+      "wikiTitle": "Trent Boult",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Left-arm fast-medium"
+    },
+    "MI-tilak-varma": {
+      "batHand": "L",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Tilak Varma",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm off-break"
+    },
+    "MI-naman-dhir": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Naman Dhir",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "MI-will-jacks": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Will Jacks",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "MI-sherfane-rutherford": {
+      "batHand": "L",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Sherfane Rutherford",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm Fast medium"
+    },
+    "MI-shardul-thakur": {
+      "batHand": "R",
+      "bowlStyle": "medium",
+      "wikiTitle": "Shardul Thakur",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "MI-mitchell-santner": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Mitchell Santner",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Slow left-arm orthodox"
+    },
+    "MI-ryan-rickelton": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Ryan Rickelton",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Slow left-arm orthodox"
+    },
+    "MI-corbin-bosch": {
+      "batHand": "R",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Corbin Bosch",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast medium"
+    },
+    "MI-ashwani-kumar": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-medium",
+      "wikiTitle": "Ashwani Kumar (cricketer)",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Left arm medium"
+    },
+    "MI-krish-bhagat": {
+      "batHand": "R",
+      "bowlStyle": "medium"
+    },
+    "MI-raghu-sharma": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Raghu Sharma (cricketer)",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Legbreak googly"
+    },
+    "MI-quinton-de-kock": {
+      "batHand": "L",
+      "wikiTitle": "Quinton de Kock",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "| role = Wicket-keeper"
+    },
+    "MI-raj-angad-bawa": {
+      "batHand": "L",
+      "bowlStyle": "medium-fast",
+      "wikiTitle": "Raj Angad Bawa",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm medium-fast"
+    },
+    "CSK-ruturaj-gaikwad": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Ruturaj Gaikwad",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right arm off break"
+    },
+    "CSK-sanju-samson": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Sanju Samson",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off-spin"
+    },
+    "CSK-kartik-sharma": {
+      "batHand": "R",
+      "wikiTitle": "Kartik Sharma",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "| role = Wicket keeper batter"
+    },
+    "CSK-prashant-veer": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Prashant Veer",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Left-arm orthodox spin"
+    },
+    "CSK-shivam-dube": {
+      "batHand": "L",
+      "bowlStyle": "medium",
+      "wikiTitle": "Shivam Dube",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "CSK-noor-ahmad": {
+      "batHand": "R",
+      "bowlStyle": "chinaman",
+      "wikiTitle": "Noor Ahmad",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Left-arm unorthodox spin"
+    },
+    "CSK-rahul-chahar": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Rahul Chahar",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm leg break"
+    },
+    "CSK-akeal-hosein": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Akeal Hosein",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Slow left-arm orthodox"
+    },
+    "CSK-jamie-overton": {
+      "batHand": "R",
+      "bowlStyle": "fast",
+      "wikiTitle": "Jamie Overton",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast"
+    },
+    "LSG-spencer-johnson": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-fast",
+      "wikiTitle": "Spencer Johnson (cricketer)",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Left-arm fast"
+    },
+    "CSK-sarfaraz-khan": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Sarfaraz Khan (cricketer)",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Legbreak"
+    },
+    "PBKS-aman-hakim-khan": {
+      "batHand": "R",
+      "bowlStyle": "medium",
+      "wikiTitle": "Aman Hakim Khan",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "CSK-urvil-patel": {
+      "batHand": "R",
+      "wikiTitle": "Urvil Patel",
+      "wikiBatting": "Right handed",
+      "wikiBowling": "| role = Wicket keeper batter"
+    },
+    "CSK-mukesh-choudhary": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-medium",
+      "wikiTitle": "Mukesh Choudhary",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Left arm medium"
+    },
+    "CSK-shreyas-gopal": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Shreyas Gopal",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm leg break"
+    },
+    "CSK-ayush-mhatre": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Ayush Mhatre",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "CSK-ramakrishna-ghosh": {
+      "batHand": "R",
+      "bowlStyle": "medium-fast",
+      "wikiTitle": "Ramakrishna Ghosh",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium-fast"
+    },
+    "CSK-jack-edwards": {
+      "wikiTitle": "Jack Edwards (cricketer)",
+      "batHand": "R",
+      "bowlStyle": "medium"
+    },
+    "CSK-anshul-kamboj": {
+      "batHand": "R",
+      "bowlStyle": "medium",
+      "wikiTitle": "Anshul Kamboj",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "CSK-dewald-brevis": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Dewald Brevis",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm leg-break"
+    },
+    "CSK-gurjapneet-singh": {
+      "batHand": "R",
+      "bowlStyle": "left-arm-medium-fast",
+      "wikiTitle": "Gurjapneet Singh",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Left-arm fast-medium"
+    },
+    "RCB-virat-kohli": {
+      "batHand": "R",
+      "bowlStyle": "medium",
+      "wikiTitle": "Virat Kohli",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "RCB-josh-hazlewood": {
+      "batHand": "L",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Josh Hazlewood",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm fast-medium"
+    },
+    "RCB-phil-salt": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Phil Salt",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off spin"
+    },
+    "RCB-rajat-patidar": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Rajat Patidar",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "RCB-jitesh-sharma": {
+      "batHand": "R",
+      "wikiTitle": "Jitesh Sharma",
+      "wikiBatting": "Right-handed"
+    },
+    "RCB-bhuvneshwar-kumar": {
+      "batHand": "R",
+      "bowlStyle": "medium",
+      "wikiTitle": "Bhuvneshwar Kumar",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "RCB-venkatesh-iyer": {
+      "batHand": "L",
+      "bowlStyle": "medium",
+      "wikiTitle": "Venkatesh Iyer",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "RCB-rasikh-dar": {
+      "batHand": "R",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Rasikh Dar",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast medium"
+    },
+    "RCB-krunal-pandya": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Krunal Pandya",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Slow left arm orthodox"
+    },
+    "RCB-yash-dayal": {
+      "batHand": "R",
+      "bowlStyle": "left-arm-medium-fast",
+      "wikiTitle": "Yash Dayal",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Left arm fast-medium"
+    },
+    "RCB-tim-david": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Tim David",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "RCB-suyash-sharma": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Suyash Sharma",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm leg-break"
+    },
+    "RCB-devdutt-padikkal": {
+      "batHand": "L",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Devdutt Padikkal",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "RCB-jacob-duffy": {
+      "batHand": "R",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Jacob Duffy",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast-medium"
+    },
+    "RCB-nuwan-thushara": {
+      "batHand": "R",
+      "bowlStyle": "medium-fast",
+      "wikiTitle": "Nuwan Thushara",
+      "wikiBatting": "Right handed",
+      "wikiBowling": "Right arm medium-fast"
+    },
+    "PBKS-richard-gleeson": {
+      "batHand": "R",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Richard Gleeson",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast-medium"
+    },
+    "RCB-romario-shepherd": {
+      "batHand": "R",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Romario Shepherd",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast-medium"
+    },
+    "RCB-jordan-cox": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Jordan Cox (cricketer)",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off-break [https://www.wisden.com/players/jordan-cox Jordan Cox], Wisden. Retrieved 27 April 2019."
+    },
+    "RCB-kanishk-chouhan": {
+      "batHand": "R",
+      "bowlStyle": "off-spin"
+    },
+    "RCB-vicky-ostwal": {
+      "wikiTitle": "Vicky Ostwal",
+      "bowlStyle": "left-arm-spin"
+    },
+    "RCB-abhinandan-singh": {
+      "wikiTitle": "Abhinandan Singh",
+      "batHand": "R",
+      "bowlStyle": "fast-medium"
+    },
+    "KKR-cameron-green": {
+      "batHand": "R",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Cameron Green",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast-medium"
+    },
+    "KKR-rinku-singh": {
+      "batHand": "L",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Rinku Singh (cricketer)",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "KKR-sunil-narine": {
+      "batHand": "L",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Sunil Narine",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "KKR-varun-chakravarthy": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Varun Chakravarthy",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm leg break googly"
+    },
+    "KKR-ramandeep-singh": {
+      "batHand": "R",
+      "bowlStyle": "medium",
+      "wikiTitle": "Ramandeep Singh (cricketer)",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "KKR-angkrish-raghuvanshi": {
+      "batHand": "R",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Angkrish Raghuvanshi",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Slow left-arm orthodox"
+    },
+    "PBKS-tejasvi-singh": {
+      "batHand": "R",
+      "wikiTitle": "Tejasvi Singh",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "| role = Wicket-keeper-batsman"
+    },
+    "KKR-finn-allen": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Finn Allen",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "SRH-rachin-ravindra": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Rachin Ravindra",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Slow left-arm orthodox"
+    },
+    "KKR-vaibhav-arora": {
+      "batHand": "R",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Vaibhav Arora",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right arm fast-medium"
+    },
+    "KKR-rovman-powell": {
+      "batHand": "R",
+      "bowlStyle": "medium-fast",
+      "wikiTitle": "Rovman Powell",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium-fast"
+    },
+    "KKR-tim-seifert": {
+      "batHand": "R",
+      "wikiTitle": "Tim Seifert",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "| role = Wicket-keeper-batsman"
+    },
+    "KKR-manish-pandey": {
+      "batHand": "R",
+      "bowlStyle": "medium",
+      "wikiTitle": "Manish Pandey",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "KKR-rahul-tripathi": {
+      "batHand": "R",
+      "bowlStyle": "medium",
+      "wikiTitle": "Rahul Tripathi",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "KKR-anukul-roy": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Anukul Roy",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Slow left-arm orthodox"
+    },
+    "CSK-daksh-kamra": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin"
+    },
+    "KKR-sarthak-ranjan": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Sarthak Ranjan",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Legbreak"
+    },
+    "KKR-kartik-tyagi": {
+      "batHand": "R",
+      "bowlStyle": "fast",
+      "wikiTitle": "Kartik Tyagi",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right arm fast"
+    },
+    "KKR-saurabh-dubey": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Saurabh Dubey (Uttar Pradesh cricketer)",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "KKR-prashant-solanki": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Prashant Solanki",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm Legbreak"
+    },
+    "KKR-harshit-rana": {
+      "batHand": "R",
+      "bowlStyle": "fast",
+      "wikiTitle": "Harshit Rana",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast"
+    },
+    "PBKS-akash-deep": {
+      "batHand": "R",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Akash Deep",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast-medium"
+    },
+    "MI-matheesha-pathirana": {
+      "batHand": "R",
+      "bowlStyle": "fast",
+      "wikiTitle": "Matheesha Pathirana",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast"
+    },
+    "DC-axar-patel": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Axar Patel",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Slow left-arm orthodox"
+    },
+    "DC-rishabh-pant": {
+      "batHand": "L",
+      "bowlStyle": "medium",
+      "wikiTitle": "Rishabh Pant",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "DC-kl-rahul": {
+      "batHand": "R",
+      "wikiTitle": "KL Rahul",
+      "wikiBatting": "Right-handed"
+    },
+    "DC-tristan-stubbs": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Tristan Stubbs",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "DC-auqib-nabi": {
+      "batHand": "R",
+      "bowlStyle": "medium",
+      "wikiTitle": "Auqib Nabi",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "DC-mukesh-kumar": {
+      "batHand": "R",
+      "bowlStyle": "medium",
+      "wikiTitle": "Mukesh Kumar (cricketer)",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "CSK-nitish-rana": {
+      "batHand": "L",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Nitish Rana",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "SRH-abhishek-porel": {
+      "batHand": "L",
+      "wikiTitle": "Abhishek Porel",
+      "wikiBatting": "Left-handed"
+    },
+    "DC-ashutosh-sharma": {
+      "batHand": "R",
+      "bowlStyle": "medium",
+      "wikiTitle": "Ashutosh Sharma (cricketer)",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "DC-david-miller": {
+      "batHand": "L",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "David Miller (South African cricketer)",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "DC-kyle-jamieson": {
+      "batHand": "R",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Kyle Jamieson",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast-medium"
+    },
+    "DC-lungi-ngidi": {
+      "batHand": "R",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Lungi Ngidi",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast-medium"
+    },
+    "DC-sameer-rizvi": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Sameer Rizvi",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right arm off break"
+    },
+    "DC-prithvi-shaw": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Prithvi Shaw",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "LSG-dushmantha-chameera": {
+      "batHand": "R",
+      "bowlStyle": "fast",
+      "wikiTitle": "Dushmantha Chameera",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast"
+    },
+    "DC-vipraj-nigam": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Vipraj Nigam",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm Leg Break"
+    },
+    "DC-madhav-tiwari": {
+      "batHand": "R",
+      "bowlStyle": "medium-fast"
+    },
+    "DC-tripurana-vijay": {
+      "wikiTitle": "Tripurana Vijay",
+      "batHand": "R",
+      "bowlStyle": "off-spin"
+    },
+    "DC-sahil-parakh": {
+      "batHand": "L",
+      "bowlStyle": "leg-spin"
+    },
+    "DC-zeeshan-ansari": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Zeeshan Ansari",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Legbreak googly"
+    },
+    "PBKS-shreyas-iyer": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Shreyas Iyer",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm leg break"
+    },
+    "PBKS-yuzvendra-chahal": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Yuzvendra Chahal",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm leg break"
+    },
+    "PBKS-hardik-pandya": {
+      "batHand": "R",
+      "bowlStyle": "medium-fast",
+      "wikiTitle": "Hardik Pandya",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium-fast"
+    },
+    "PBKS-marcus-stoinis": {
+      "batHand": "R",
+      "bowlStyle": "medium",
+      "wikiTitle": "Marcus Stoinis",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "PBKS-shashank-singh": {
+      "batHand": "R",
+      "wikiTitle": "Shashank Singh",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": ""
+    },
+    "PBKS-ben-dwarshuis": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-medium-fast",
+      "wikiTitle": "Ben Dwarshuis",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Left-arm fast-medium"
+    },
+    "KKR-nehal-wadhera": {
+      "batHand": "L",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Nehal Wadhera",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm Legbreak"
+    },
+    "PBKS-prabhsimran-singh": {
+      "batHand": "R",
+      "wikiTitle": "Prabhsimran Singh",
+      "wikiBatting": "Right-handed"
+    },
+    "PBKS-priyansh-arya": {
+      "batHand": "L",
+      "wikiTitle": "Priyansh Arya",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm offbreak"
+    },
+    "PBKS-cooper-connolly": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Cooper Connolly",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Slow left-arm orthodox"
+    },
+    "PBKS-azmatullah-omarzai": {
+      "batHand": "R",
+      "bowlStyle": "medium-fast",
+      "wikiTitle": "Azmatullah Omarzai",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium-fast"
+    },
+    "PBKS-vijaykumar-vyshak": {
+      "batHand": "R",
+      "bowlStyle": "medium",
+      "wikiTitle": "Vijaykumar Vyshak",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right arm medium"
+    },
+    "PBKS-yash-thakur": {
+      "batHand": "R",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Yash Thakur",
+      "wikiBatting": "| bowling = Right-arm fast-medium",
+      "wikiBowling": "Right-arm fast-medium"
+    },
+    "PBKS-harpreet-brar": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Harpreet Brar",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Slow left-arm orthodox"
+    },
+    "PBKS-vishnu-vinod": {
+      "batHand": "R",
+      "bowlStyle": "medium-fast",
+      "wikiTitle": "Vishnu Vinod",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium-fast"
+    },
+    "PBKS-xavier-bartlett": {
+      "batHand": "R",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Xavier Bartlett",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast-medium"
+    },
+    "PBKS-harnoor-singh": {
+      "wikiTitle": "Harnoor Singh",
+      "batHand": "L",
+      "bowlStyle": "leg-spin"
+    },
+    "PBKS-musheer-khan": {
+      "batHand": "R",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Musheer Khan",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Left-arm orthodox spin"
+    },
+    "GT-suryansh-shedge": {
+      "batHand": "R",
+      "bowlStyle": "medium",
+      "wikiTitle": "Suryansh Shedge",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "RR-yashasvi-jaiswal": {
+      "batHand": "L",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Yashasvi Jaiswal",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm leg break"
+    },
+    "RR-dhruv-jurel": {
+      "batHand": "R",
+      "wikiTitle": "Dhruv Jurel",
+      "wikiBatting": "Right-handed"
+    },
+    "RR-ravindra-jadeja": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Ravindra Jadeja",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Slow left-arm orthodox"
+    },
+    "RR-riyan-parag": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Riyan Parag",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off break, leg break"
+    },
+    "RR-jofra-archer": {
+      "batHand": "R",
+      "bowlStyle": "fast",
+      "wikiTitle": "Jofra Archer",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast"
+    },
+    "RR-mohammed-shami": {
+      "batHand": "R",
+      "bowlStyle": "fast",
+      "wikiTitle": "Mohammed Shami",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast"
+    },
+    "SRH-shimron-hetmyer": {
+      "batHand": "L",
+      "wikiTitle": "Shimron Hetmyer",
+      "wikiBatting": "Left-handed"
+    },
+    "RR-ravi-bishnoi": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Ravi Bishnoi",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm legbreak"
+    },
+    "CSK-tushar-deshpande": {
+      "batHand": "L",
+      "bowlStyle": "medium",
+      "wikiTitle": "Tushar Deshpande",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "RR-sandeep-sharma": {
+      "batHand": "R",
+      "bowlStyle": "medium-fast",
+      "wikiTitle": "Sandeep Sharma",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium-fast"
+    },
+    "RR-nandre-burger": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-medium-fast",
+      "wikiTitle": "Nandre Burger",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Left-arm fast-medium"
+    },
+    "RR-dasun-shanaka": {
+      "batHand": "R",
+      "bowlStyle": "medium",
+      "wikiTitle": "Dasun Shanaka",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "RR-vaibhav-sooryavanshi": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Vaibhav Sooryavanshi",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Slow left-arm orthodox"
+    },
+    "RR-donovan-ferreira": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Donovan Ferreira",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "RR-sushant-mishra": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-medium-fast",
+      "wikiTitle": "Sushant Mishra",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Left arm medium fast"
+    },
+    "RR-shubham-dubey": {
+      "batHand": "L",
+      "wikiTitle": "Shubham Dubey",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm offbreak"
+    },
+    "KKR-yudhvir-singh": {
+      "batHand": "R",
+      "bowlStyle": "medium-fast",
+      "wikiTitle": "Yudhvir Singh (cricketer)",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium-fast"
+    },
+    "RR-aman-rao": {
+      "wikiTitle": "Aman Rao",
+      "batHand": "R",
+      "bowlStyle": "off-spin"
+    },
+    "RR-lhuan-dre-pretorius": {
+      "batHand": "L",
+      "wikiTitle": "Lhuan-dre Pretorius",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "| role = Wicket-keeper, batter"
+    },
+    "RR-brijesh-sharma": {
+      "batHand": "R",
+      "bowlStyle": "medium"
+    },
+    "LSG-emanjot-chahal": {
+      "batHand": "R",
+      "bowlStyle": "left-arm-spin"
+    },
+    "RR-yash-raj-punja": {
+      "bowlStyle": "leg-spin"
+    },
+    "RR-manimaran-siddharth": {
+      "batHand": "R",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Manimaran Siddharth",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Slow left arm orthodox"
+    },
+    "SRH-heinrich-klaasen": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Heinrich Klaasen",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off spin"
+    },
+    "SRH-pat-cummins": {
+      "batHand": "R",
+      "bowlStyle": "fast",
+      "wikiTitle": "Pat Cummins",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast"
+    },
+    "SRH-abhishek-sharma": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Abhishek Sharma",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Slow left-arm orthodox spin"
+    },
+    "SRH-ishan-kishan": {
+      "batHand": "L",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Ishan Kishan",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Leg break, Off-break"
+    },
+    "SRH-nitish-kumar-reddy": {
+      "batHand": "R",
+      "bowlStyle": "medium-fast",
+      "wikiTitle": "Nitish Kumar Reddy",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium-fast"
+    },
+    "SRH-salil-arora": {
+      "batHand": "R",
+      "wikiTitle": "Salil Arora",
+      "wikiBatting": "Right-handed"
+    },
+    "SRH-eshan-malinga": {
+      "batHand": "L",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Eshan Malinga",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm fast medium"
+    },
+    "DC-jaydev-unadkat": {
+      "batHand": "R",
+      "bowlStyle": "left-arm-medium",
+      "wikiTitle": "Jaydev Unadkat",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Left-arm medium"
+    },
+    "SRH-aniket-verma": {
+      "batHand": "R",
+      "bowlStyle": "medium-fast",
+      "wikiTitle": "Aniket Verma",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right arm medium-fast"
+    },
+    "SRH-harsh-dubey": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Harsh Dubey",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Slow left-arm orthodox"
+    },
+    "SRH-krains-fuletra": {
+      "batHand": "R",
+      "bowlStyle": "chinaman"
+    },
+    "SRH-shivang-kumar": {
+      "batHand": "R",
+      "bowlStyle": "chinaman"
+    },
+    "KKR-onkar-tarmale": {
+      "batHand": "R",
+      "bowlStyle": "fast"
+    },
+    "SRH-praful-hinge": {
+      "batHand": "R",
+      "bowlStyle": "medium-fast",
+      "wikiTitle": "Praful Hinge",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium-fast"
+    },
+    "SRH-sakib-hussain": {
+      "batHand": "R",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Sakib Hussain",
+      "wikiBatting": "Right footed",
+      "wikiBowling": "Right-arm fast-medium"
+    },
+    "SRH-smaran-ravichandran": {
+      "wikiTitle": "Smaran Ravichandran",
+      "bowlStyle": "off-spin"
+    },
+    "SRH-brydon-carse": {
+      "batHand": "R",
+      "bowlStyle": "fast",
+      "wikiTitle": "Brydon Carse",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast"
+    },
+    "SRH-t-natarajan": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-medium",
+      "wikiTitle": "T. Natarajan",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Left-arm medium"
+    },
+    "SRH-khaleel-ahmed": {
+      "batHand": "R",
+      "bowlStyle": "left-arm-medium-fast",
+      "wikiTitle": "Khaleel Ahmed",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Left-arm fast medium"
+    },
+    "SRH-nathan-ellis": {
+      "batHand": "R",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Nathan Ellis",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast-medium"
+    },
+    "GT-rashid-khan": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Rashid Khan",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Leg break googly"
+    },
+    "GT-shubman-gill": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Shubman Gill",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "GT-jos-buttler": {
+      "batHand": "R",
+      "wikiTitle": "Jos Buttler",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "none}}"
+    },
+    "GT-mohammed-siraj": {
+      "batHand": "R",
+      "bowlStyle": "fast",
+      "wikiTitle": "Mohammed Siraj",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast"
+    },
+    "GT-kagiso-rabada": {
+      "batHand": "L",
+      "bowlStyle": "fast",
+      "wikiTitle": "Kagiso Rabada",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm fast"
+    },
+    "GT-prasidh-krishna": {
+      "batHand": "R",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Prasidh Krishna",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast-medium"
+    },
+    "GT-harshal-patel": {
+      "batHand": "R",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Harshal Patel",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast-medium"
+    },
+    "GT-sai-sudharsan": {
+      "batHand": "L",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Sai Sudharsan",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm leg break"
+    },
+    "GT-jason-holder": {
+      "batHand": "R",
+      "bowlStyle": "medium-fast",
+      "wikiTitle": "Jason Holder",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium-fast"
+    },
+    "RCB-shahrukh-khan": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Shahrukh Khan (cricketer)",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "GT-rahul-tewatia": {
+      "batHand": "L",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Rahul Tewatia",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm leg break"
+    },
+    "GT-washington-sundar": {
+      "batHand": "L",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Washington Sundar",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "GT-glenn-phillips": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Glenn Phillips (cricketer)",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right arm off-break"
+    },
+    "GT-r-sai-kishore": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "R Sai Kishore",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Slow left-arm orthodox"
+    },
+    "GT-arshad-khan": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-medium",
+      "wikiTitle": "Arshad Khan (Indian cricketer)",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Left-arm medium"
+    },
+    "PBKS-gurnoor-brar": {
+      "batHand": "L",
+      "bowlStyle": "fast",
+      "wikiTitle": "Gurnoor Brar",
+      "wikiBatting": "Left-Handed",
+      "wikiBowling": "Right-Arm fast"
+    },
+    "GT-ashok-sharma": {
+      "wikiTitle": "Ashok Sharma (cricketer)",
+      "batHand": "R",
+      "bowlStyle": "fast-medium"
+    },
+    "GT-jayant-yadav": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Jayant Yadav",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off-break"
+    },
+    "GT-kumar-kushagra": {
+      "batHand": "R",
+      "wikiTitle": "Kumar Kushagra",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "| role = Wicket-keeper batsman"
+    },
+    "GT-anuj-rawat": {
+      "batHand": "L",
+      "wikiTitle": "Anuj Rawat",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "| role = Wicket-keeper-batter"
+    },
+    "GT-nishant-sindhu": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Nishant Sindhu",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Slow left-arm orthodox"
+    },
+    "GT-manav-suthar": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Manav Suthar",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Slow left-arm orthodox spin"
+    },
+    "GT-tom-banton": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Tom Banton",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "LSG-nicholas-pooran": {
+      "batHand": "L",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Nicholas Pooran",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "LSG-kuldeep-yadav": {
+      "batHand": "L",
+      "bowlStyle": "chinaman",
+      "wikiTitle": "Kuldeep Yadav",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Left-arm wrist spin"
+    },
+    "LSG-mayank-yadav": {
+      "batHand": "R",
+      "bowlStyle": "fast",
+      "wikiTitle": "Mayank Yadav",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast"
+    },
+    "CSK-avesh-khan": {
+      "batHand": "R",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Avesh Khan",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast-medium"
+    },
+    "LSG-josh-inglis": {
+      "batHand": "R",
+      "wikiTitle": "Josh Inglis",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "| role = Wicket-keeper-batter"
+    },
+    "LSG-abdul-samad": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Abdul Samad (Indian cricketer)",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm leg break"
+    },
+    "LSG-ayush-badoni": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Ayush Badoni",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right arm off break"
+    },
+    "LSG-mohsin-khan": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-medium-fast",
+      "wikiTitle": "Mohsin Khan (Indian cricketer)",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Left arm medium fast"
+    },
+    "LSG-mukul-choudhary": {
+      "batHand": "R",
+      "wikiTitle": "Mukul Choudhary",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "| role = Wicket-keeper-batter"
+    },
+    "LSG-shahbaz-ahmed": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Shahbaz Ahmed (cricketer)",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Slow left-arm orthodox"
+    },
+    "LSG-akshat-raghuwanshi": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Akshat Raghuwanshi",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "LSG-aiden-markram": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Aiden Markram",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "GT-anrich-nortje": {
+      "batHand": "R",
+      "bowlStyle": "fast",
+      "wikiTitle": "Anrich Nortje",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast"
+    },
+    "LSG-sam-curran": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-medium-fast",
+      "wikiTitle": "Sam Curran",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Left-arm medium-fast"
+    },
+    "LSG-arshin-kulkarni": {
+      "batHand": "R",
+      "bowlStyle": "medium",
+      "wikiTitle": "Arshin Kulkarni",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "LSG-prince-yadav": {
+      "batHand": "R",
+      "bowlStyle": "fast",
+      "wikiTitle": "Prince Yadav",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast"
+    },
+    "LSG-akash-singh": {
+      "wikiTitle": "Akash Singh (cricketer)",
+      "batHand": "R",
+      "bowlStyle": "left-arm-medium-fast"
+    },
+    "LSG-arjun-tendulkar": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-medium-fast",
+      "wikiTitle": "Arjun Tendulkar",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Left-arm medium-fast"
+    },
+    "LSG-digvesh-rathi": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Digvesh Rathi",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm legbreak"
+    },
+    "SRH-ravi-singh": {
+      "wikiTitle": "Ravi Singh (cricketer)",
+      "batHand": "R",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off-spin",
+      "bowlStyle": "off-spin"
+    },
+    "KKR-ben-stokes": {
+      "batHand": "L",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Ben Stokes",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm fast-medium"
+    },
+    "CSK-nathan-smith": {
+      "batHand": "R",
+      "bowlStyle": "medium-fast",
+      "wikiTitle": "Nathan Smith (New Zealand cricketer)",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium-fast"
+    },
+    "SRH-shai-hope": {
+      "batHand": "R",
+      "bowlStyle": "left-arm-medium",
+      "wikiTitle": "Shai Hope",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Left-arm medium"
+    },
+    "RR-pukhraj-mann": {
+      "batHand": "L",
+      "bowlStyle": "off-spin"
+    },
+    "LSG-uday-saharan": {
+      "batHand": "R",
+      "wikiTitle": "Uday Saharan",
+      "wikiBatting": "Right-handed"
+    },
+    "RCB-manvanth-kumar": {
+      "batHand": "L",
+      "bowlStyle": "fast-medium"
+    },
+    "DC-sukhdeep-singh-bajwa": {
+      "batHand": "R",
+      "bowlStyle": "medium-fast"
+    },
+    "RR-vikalp-tiwari": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Vikalp Tiwari",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Slow Left-Arm Orthodox"
+    },
+    "MI-sdnv-prasad": {
+      "batHand": "L",
+      "wikiTitle": "SDNV Prasad",
+      "wikiBatting": "Left-handed"
+    },
+    "LSG-siddharth-joon": {
+      "batHand": "L",
+      "wikiTitle": "Siddharth Joon",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "| role = Wicket keeper, batter"
+    },
+    "SRH-abhilash-shetty": {
+      "wikiTitle": "Abhilash Shetty",
+      "batHand": "L",
+      "bowlStyle": "left-arm-medium-fast"
+    },
+    "RCB-pratyush-kumar": {
+      "wikiTitle": "Pratyush Kumar",
+      "wikiBatting": "| bowling =",
+      "wikiBowling": "| role =",
+      "batHand": "R",
+      "bowlStyle": "medium"
+    },
+    "LSG-raj-limbani": {
+      "batHand": "L",
+      "bowlStyle": "fast-medium"
+    },
+    "RCB-badal-rawat": {
+      "bowlStyle": "leg-spin"
+    },
+    "SRH-bailapudi-yeswanth": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Bailapudi Yeswanth",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm legbreak"
+    },
+    "PBKS-kartik-chadha": {
+      "batHand": "L",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Kartik Chadha",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Leg-break Googly"
+    },
+    "KKR-dan-lawrence": {
+      "batHand": "R",
+      "bowlStyle": "off-spin",
+      "wikiTitle": "Dan Lawrence",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm off break"
+    },
+    "RR-james-coles": {
+      "batHand": "R",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "James Coles",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Slow left-arm orthodox"
+    },
+    "PBKS-nikhil-chaudhary": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Nikhil Chaudhary (cricketer)",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm leg break"
+    },
+    "RCB-tom-curran": {
+      "batHand": "R",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Tom Curran (cricketer)",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast-medium"
+    },
+    "DC-mahli-beardman": {
+      "batHand": "R",
+      "bowlStyle": "fast-medium",
+      "wikiTitle": "Mahli Beardman",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast-medium"
+    },
+    "KKR-shamar-joseph": {
+      "batHand": "L",
+      "bowlStyle": "fast",
+      "wikiTitle": "Shamar Joseph",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right-arm fast"
+    },
+    "DC-sonny-baker": {
+      "batHand": "R",
+      "bowlStyle": "fast",
+      "wikiTitle": "Sonny Baker",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast"
+    },
+    "DC-ashwin-hebbar": {
+      "batHand": "R",
+      "bowlStyle": "medium",
+      "wikiTitle": "Ashwin Hebbar",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "RR-kodimela-himateja": {
+      "batHand": "L",
+      "wikiTitle": "Kodimela Himateja",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Right arm Offbreak"
+    },
+    "GT-md-kounain-quraishi": {
+      "batHand": "R",
+      "bowlStyle": "off-spin"
+    },
+    "CSK-samant-jakhar": {
+      "batHand": "R",
+      "bowlStyle": "medium",
+      "wikiTitle": "Samant Jakhar",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm medium"
+    },
+    "DC-vivek-shelar": {
+      "batHand": "R",
+      "bowlStyle": "fast-medium"
+    },
+    "MI-jhathavedh-subramanyan": {
+      "batHand": "R",
+      "bowlStyle": "leg-spin",
+      "wikiTitle": "Jhathavedh Subramanyan",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm legbreak"
+    },
+    "DC-paul-walter": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-medium-fast",
+      "wikiTitle": "Paul Walter",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Left-arm medium-fast"
+    },
+    "MI-rahul-kumar": {
+      "wikiTitle": "Rahul Kumar (cricketer)",
+      "wikiBowling": "Right-hand medium-fast",
+      "bowlStyle": "off-spin",
+      "batHand": "L"
+    },
+    "MI-kartik-yadav": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Kartik Yadav",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Slow Left arm Orthodox"
+    },
+    "MI-navpreet-singh": {
+      "wikiTitle": "Navpreet Singh",
+      "batHand": "R",
+      "bowlStyle": "medium"
+    },
+    "DC-aryaman-singh": {
+      "batHand": "R",
+      "bowlStyle": "left-arm-spin"
+    },
+    "RR-jj-basson": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-medium",
+      "wikiTitle": "JJ Basson",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "| role = Left arm Medium"
+    },
+    "RR-nahid-rana": {
+      "batHand": "R",
+      "bowlStyle": "fast",
+      "wikiTitle": "Nahid Rana",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right-arm fast"
+    },
+    "KKR-sairaj-patil": {
+      "batHand": "R",
+      "bowlStyle": "medium",
+      "wikiTitle": "Sairaj Patil",
+      "wikiBatting": "Right-handed",
+      "wikiBowling": "Right arm medium"
+    },
+    "MI-divyansh-joshi": {
+      "batHand": "R",
+      "bowlStyle": "medium"
+    },
+    "GT-yash-rathod": {
+      "batHand": "L",
+      "bowlStyle": "left-arm-spin",
+      "wikiTitle": "Yash Rathod",
+      "wikiBatting": "Left-handed",
+      "wikiBowling": "Slow left-arm orthodox"
+    },
+    "LSG-rohan-rana": {
+      "batHand": "R",
+      "bowlStyle": "medium-fast"
+    }
+  }
+}

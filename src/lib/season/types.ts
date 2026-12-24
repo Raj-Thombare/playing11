@@ -1,4 +1,4 @@
-import type { Role, TeamId } from "@/data/teams";
+import type { BatHand, BowlStyle, Role, TeamId } from "@/data/teams";
 import type {
   RatingConfidence,
   RatingSource,
@@ -79,6 +79,8 @@ export interface MatchPlayer {
   id: string;
   name: string;
   role: Role;
+  batHand?: BatHand;
+  bowlStyle?: BowlStyle;
   /** 1–100 current-ability rating from cricket records only (see PlayerRatingProfile). */
   rating: number;
   /** Contract / display data only — never feeds rating, selection or simulation. */

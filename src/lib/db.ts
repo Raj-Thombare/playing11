@@ -7,7 +7,7 @@
  * back from here (scripts/seed-photos.ts, /api/photo).
  */
 import { Pool, types } from "pg";
-import type { Player, Team, Trade, Stats, TeamId, Role, Status } from "@/data/teams";
+import type { BatHand, BowlStyle, Player, Team, Trade, Stats, TeamId, Role, Status } from "@/data/teams";
 import type { PlayerRatingProfile } from "@/lib/ratings/types";
 
 // int8/numeric come back as strings by default — parse them
@@ -87,6 +87,20 @@ export async function tryDb<T>(run: () => Promise<T>): Promise<DbResult<T>> {
 /* ------------------------------------------------------------------ */
 
 const ROLES: Role[] = ["BAT", "WK", "AR", "PACE", "SPIN"];
+const BAT_HANDS: BatHand[] = ["L", "R"];
+const BOWL_STYLES: BowlStyle[] = [
+  "fast",
+  "fast-medium",
+  "medium-fast",
+  "medium",
+  "left-arm-fast",
+  "left-arm-medium-fast",
+  "left-arm-medium",
+  "off-spin",
+  "leg-spin",
+  "left-arm-spin",
+  "chinaman",
+];
 const STATUSES: Status[] = [
   "retained",
   "trade-in",
@@ -130,6 +144,10 @@ function rowToPlayer(r: PlayerRow): Player {
     name: String(r.name),
     team: r.team == null ? undefined : (String(r.team) as TeamId),
     role: asRole(r.role),
+    batHand: BAT_HANDS.includes(r.bat_hand as BatHand) ? (r.bat_hand as BatHand) : undefined,
+    bowlStyle: BOWL_STYLES.includes(r.bowl_style as BowlStyle)
+      ? (r.bowl_style as BowlStyle)
+      : undefined,
     country: String(r.country),
     overseas: Boolean(r.overseas),
     price: Number(r.price),
@@ -149,7 +167,7 @@ function rowToPlayer(r: PlayerRow): Player {
 
 const PLAYER_COLS = `id, name, team, role, country, overseas, price, status, note,
        release_watch, retired, on_auction_list, capped, set_no, set_code,
-       prev_team, photo, stats`;
+       prev_team, photo, stats, bat_hand, bowl_style`;
 
 /** every player, in the canonical source order (auction-list groups last) */
 export async function getPlayers(): Promise<Player[]> {

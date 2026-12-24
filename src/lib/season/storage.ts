@@ -5,7 +5,7 @@ import {
   activeSquad,
   buildSquadImpactPlan,
   defaultSubstituteIds,
-  impactPlayerAllowed,
+  impactPlayerFitsXI,
   overseasCount,
   toMatchImpactPlan,
   toMatchPlayers,
@@ -21,7 +21,7 @@ function cleanSavedImpactPlan(
   const clean = (p: MatchPlayer | null | undefined) =>
     p &&
     !xi.some((x) => x.id === p.id) &&
-    impactPlayerAllowed(xi, p)
+    impactPlayerFitsXI(xi, p)
       ? p
       : null;
   return { chase: clean(plan.chase), defend: clean(plan.defend) };
@@ -39,10 +39,10 @@ function repairImpactNominee(
 ): MatchPlayer | null {
   if (!nominee) return null;
   const inXI = (p: MatchPlayer) => xi.some((x) => x.id === p.id);
-  if (!inXI(nominee) && impactPlayerAllowed(xi, nominee)) return nominee;
+  if (!inXI(nominee) && impactPlayerFitsXI(xi, nominee)) return nominee;
   return (
     (substitutes ?? []).find(
-      (p) => !inXI(p) && impactPlayerAllowed(xi, p)
+      (p) => !inXI(p) && impactPlayerFitsXI(xi, p)
     ) ?? null
   );
 }

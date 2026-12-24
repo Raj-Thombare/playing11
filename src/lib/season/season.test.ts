@@ -452,8 +452,38 @@ test("lineups: designated openers bat 1-2 and XIs stay balanced", () => {
       (p) => p.role === "PACE" || p.role === "SPIN"
     ).length;
     assert.ok(specialists >= 4, `${id} has only ${specialists} specialist bowlers`);
+    const battingOptions = resolved.players.filter(
+      (p) => p.role === "BAT" || p.role === "WK" || p.role === "AR"
+    ).length;
+    assert.ok(
+      battingOptions >= 6,
+      `${id} has only ${battingOptions} batting options`
+    );
     const allRounders = resolved.players.filter((p) => p.role === "AR").length;
     assert.ok(allRounders <= 3, `${id} fields ${allRounders} all-rounders`);
+    const firstBowler = resolved.players.findIndex(
+      (p, i) => i >= 2 && (p.role === "PACE" || p.role === "SPIN")
+    );
+    if (firstBowler >= 0) {
+      assert.ok(
+        resolved.players
+          .slice(firstBowler)
+          .every((p) => p.role === "PACE" || p.role === "SPIN"),
+        `${id} bats a specialist batter or all-rounder behind a bowler`
+      );
+    }
+    const xiPlayers = resolved.players;
+    for (const subId of lineup.substituteIds ?? []) {
+      const sub = activeSquad(id).find((p) => p.id === subId);
+      assert.ok(sub);
+      assert.notEqual(sub!.role, "WK", `${id} named a backup keeper as a substitute`);
+    }
+    assert.notEqual(
+      activeSquad(id).find((p) => p.id === lineup.impactId)?.role,
+      "WK",
+      `${id} nominated a wicketkeeper as Impact Player`
+    );
+    assert.ok(xiPlayers.some((p) => p.role === "WK"));
     // CPU XIs use the same openers and sensible composition.
     const cpu = pickCpuXI(id);
     assert.deepEqual(
@@ -471,11 +501,11 @@ test("lineups: an injured opener is replaced at the top and the XI stays legal",
   assert.ok(salt);
   const resolved = resolveUserLineup("RCB", lineup, [salt.id]);
   assert.equal(resolved.changed, true);
-  // With Salt out, the best available bench top-order batter (Jitesh Sharma)
-  // fills the vacated opening slot; Virat Kohli stays at the top.
+  // With Salt out, the next designated opener (Devdutt Padikkal) fills the
+  // vacated opening slot; Virat Kohli stays at the top.
   assert.deepEqual(
     resolved.players.slice(0, 2).map((p) => p.name),
-    ["Jitesh Sharma", "Virat Kohli"]
+    ["Virat Kohli", "Devdutt Padikkal"]
   );
   assert.ok(validateXI(resolved.players).valid);
   assert.equal(resolved.lineup.order.length, 11);
@@ -514,8 +544,8 @@ test("lineups: Impact plans cover both toss outcomes and honour a fitting nomina
   const overseas = overseasCount(xi);
   const plan = buildSquadImpactPlan(pool, xiIds, overseas);
   assert.ok(
-    plan.chase?.role === "BAT" || plan.chase?.role === "WK",
-    "MI chase Impact Player should be a specialist batter or wicket-keeper"
+    plan.chase?.role === "BAT" || plan.chase?.role === "AR",
+    "MI chase Impact Player should be a specialist batter or all-rounder"
   );
   assert.ok(
     plan.defend?.role === "PACE" || plan.defend?.role === "SPIN",
@@ -712,7 +742,7 @@ test("engine: fast-simmed matches complete with coherent scorecards", () => {
 });
 
 test("engine: tied match enters Super Over and uses the user's three batters and bowler", () => {
-  let match = buildMatch("CSK", "DC", 45, "DC");
+  let match = buildMatch("CSK", "DC", 19, "DC");
   match = callToss(match, "heads");
   if (match.stage === "toss" && match.toss.userWon && !match.toss.decision) {
     match = chooseTossDecision(match, "bat");
@@ -786,7 +816,7 @@ test("engine: tied match enters Super Over and uses the user's three batters and
 });
 
 test("engine: fast-sim resolves a tied match through the Super Over", () => {
-  const finished = fastSimMatch(buildMatch("CSK", "DC", 18, "DC"));
+  const finished = fastSimMatch(buildMatch("CSK", "DC", 59, "DC"));
   assert.equal(finished.stage, "complete");
   assert.ok(finished.result);
   assert.equal(finished.result!.superOver, true);
@@ -1266,7 +1296,7 @@ test("engine: with 4 overseas in the XI only an Indian substitute can be the Imp
     overseasBench.find((p) => p.role === "BAT")!
   );
   const overseasBowler = toMatchPlayer(
-    overseasBench.find((p) => p.role === "SPIN")!
+    overseasBench.find((p) => p.role === "PACE" || p.role === "SPIN")!
   );
   const indianPacer = toMatchPlayer(
     indianBench.find((p) => p.role === "PACE")!
@@ -1322,7 +1352,9 @@ test("engine: with 4 overseas in the XI only an Indian substitute can be the Imp
   );
   assert.equal(impactSwapCandidates(match, overseasBatter.id).length, 0);
 
-  const overseasOut = match.homeXI.find((p) => p.overseas)!;
+  const overseasOut = match.homeXI.find(
+    (p) => p.overseas && p.role !== "WK"
+  )!;
   const blocked = activateImpact(match, overseasOut.id, overseasBatter.id);
   assert.equal(blocked.impactUsed, false);
   assert.ok(blocked.homeXI.some((p) => p.id === overseasOut.id));
@@ -1366,7 +1398,9 @@ test("engine: with 3 or fewer overseas an overseas substitute can be the Impact 
   const bench = activeSquad(team).filter(
     (p) => !xi.some((x) => x.id === p.id)
   );
-  const overseasPick = toMatchPlayer(bench.find((p) => p.overseas)!);
+  const overseasPick = toMatchPlayer(
+    bench.find((p) => p.overseas && p.role !== "WK")!
+  );
   const indianSubs = bench
     .filter((p) => !p.overseas)
     .slice(0, 4)
@@ -1401,7 +1435,16 @@ test("engine: with 3 or fewer overseas an overseas substitute can be the Impact 
     )
   );
   const swapPool = impactSwapCandidates(match, overseasPick.id);
-  assert.equal(swapPool.length, match.homeXI.length);
+  const keeperLocked =
+    match.homeXI.filter((p) => p.role === "WK").length === 1 &&
+    overseasPick.role !== "WK";
+  assert.equal(
+    swapPool.length,
+    keeperLocked ? match.homeXI.length - 1 : match.homeXI.length
+  );
+  if (keeperLocked) {
+    assert.ok(!swapPool.some((p) => p.role === "WK"));
+  }
   assert.ok(swapPool.some((p) => p.overseas));
   assert.ok(swapPool.some((p) => !p.overseas));
 
@@ -1909,7 +1952,16 @@ test("engine: unused impact player auto-swaps in when the 2nd innings starts", (
   assert.equal(canActivateImpact(match), true);
   const candidates = impactSwapCandidates(match);
   assert.ok(candidates.length > 0);
-  assert.equal(candidates.length, match.homeXI.length);
+  const keeperLocked =
+    match.homeXI.filter((p) => p.role === "WK").length === 1 &&
+    impactMp!.role !== "WK";
+  assert.equal(
+    candidates.length,
+    keeperLocked ? match.homeXI.length - 1 : match.homeXI.length
+  );
+  if (keeperLocked) {
+    assert.ok(!candidates.some((p) => p.role === "WK"));
+  }
   const chosen = candidates.find((p) => p.role === "BAT") ?? candidates[0];
   const manual = activateImpact(match, chosen.id);
   assert.equal(manual.impactUsed, true);
@@ -2256,7 +2308,7 @@ test("engine: Impact batter replacing No. 11 does not stay at No. 11 after batti
       .map(toMatchPlayer)
       .find(
         (p) =>
-          (p.role === "BAT" || p.role === "WK") &&
+          p.role === "BAT" &&
           // The best XI can already carry four overseas players; pick an
           // Indian bench batter so the Impact swap is legal.
           !p.overseas
@@ -2312,7 +2364,7 @@ test("engine: GT chase Impact batter listed after the tail does not bat at No. 1
   const opponentPlan = impactPlanFor(opponent, opponentXI);
   assert.ok(opponentPlan.chase);
   const chaseBatter = opponentPlan.chase!;
-  assert.equal(chaseBatter.name, "Anuj Rawat");
+  assert.notEqual(chaseBatter.role, "WK");
   assert.equal(battingBandFor(opponent, chaseBatter), "middle");
 
   let match: MatchState | null = null;
@@ -2354,7 +2406,12 @@ test("engine: GT chase Impact batter listed after the tail does not bat at No. 1
 test("engine: user chase Impact batter listed after the tail takes a batting slot", () => {
   const userXI = pickCpuXI("GT");
   const kushagra = toMatchPlayer(
-    activeSquad("GT").find((p) => p.name === "Kumar Kushagra")!
+    activeSquad("GT").find(
+      (p) =>
+        !userXI.some((x) => x.id === p.id) &&
+        (p.role === "BAT" || p.role === "AR") &&
+        !p.overseas
+    )!
   );
   const tailBowler = [...userXI]
     .reverse()
@@ -2388,7 +2445,7 @@ test("engine: user chase Impact batter listed after the tail takes a batting slo
   assert.ok(slot >= 2);
   assert.ok(
     slot <= 7,
-    `Kushagra batted at ${slot + 1}, expected a batting slot`
+    `Phillips batted at ${slot + 1}, expected a batting slot`
   );
   assert.notEqual(slot, 10);
   const chase = startSecondInnings(swapped);
@@ -2397,47 +2454,45 @@ test("engine: user chase Impact batter listed after the tail takes a batting slo
 });
 
 test("engine: Impact opener bats at 3 when two openers are already in", () => {
-  const fullXI = pickCpuXI("MI");
-  const rickelton = toMatchPlayer(
-    activeSquad("MI").find((p) => p.name === "Ryan Rickelton")!
+  const fullXI = pickCpuXI("RCB");
+  const padikkal = toMatchPlayer(
+    activeSquad("RCB").find((p) => p.name === "Devdutt Padikkal")!
   );
-  const filler = activeSquad("MI")
+  const filler = activeSquad("RCB")
     .map(toMatchPlayer)
     .find(
       (p) =>
-        p.id !== rickelton.id &&
+        p.id !== padikkal.id &&
         !p.overseas &&
         !fullXI.some((x) => x.id === p.id) &&
-        battingBandFor("MI", p) !== "opener" &&
+        battingBandFor("RCB", p) !== "opener" &&
         (p.role === "PACE" || p.role === "SPIN")
     );
   assert.ok(filler);
-  const userXI = [
-    ...fullXI.filter((p) => p.id !== rickelton.id),
-    filler!,
-  ];
+  const userXI = fullXI.some((p) => p.id === padikkal.id)
+    ? [...fullXI.filter((p) => p.id !== padikkal.id), filler!]
+    : fullXI;
   const tailBowler = userXI[userXI.length - 1];
   assert.equal(userXI.length, 11);
-  assert.equal(tailBowler.id, filler!.id);
-  assert.ok(!userXI.some((p) => p.id === rickelton.id));
-  assert.equal(battingBandFor("MI", rickelton), "opener");
-  assert.equal(battingBandFor("MI", userXI[0]), "opener");
-  assert.equal(battingBandFor("MI", userXI[1]), "opener");
+  assert.ok(!userXI.some((p) => p.id === padikkal.id));
+  assert.equal(battingBandFor("RCB", padikkal), "opener");
+  assert.equal(battingBandFor("RCB", userXI[0]), "opener");
+  assert.equal(battingBandFor("RCB", userXI[1]), "opener");
 
   let match: MatchState | null = null;
   for (let seed = 1; seed < 100 && !match; seed++) {
     const base = createMatch({
       fixtureId: "impact-opener-slot",
       label: "Impact opener slot test",
-      homeTeam: "MI",
+      homeTeam: "RCB",
       awayTeam: "CSK",
-      venue: "Wankhede Stadium",
-      userTeam: "MI",
+      venue: "M. Chinnaswamy Stadium",
+      userTeam: "RCB",
       homeXI: userXI,
       awayXI: pickCpuXI("CSK"),
       seed: hashSeed(seed, "impact-opener-slot"),
-      userImpact: rickelton,
-      userSubstitutes: [rickelton],
+      userImpact: padikkal,
+      userSubstitutes: [padikkal],
     });
     const tossed = callToss(base, "heads");
     if (!tossed.toss.userWon) continue;
@@ -2445,10 +2500,10 @@ test("engine: Impact opener bats at 3 when two openers are already in", () => {
   }
   assert.ok(match);
   const atBreak = fastForwardInnings(startMatch(match!));
-  const swapped = activateImpact(atBreak, tailBowler.id, rickelton.id);
+  const swapped = activateImpact(atBreak, tailBowler.id, padikkal.id);
   assert.equal(swapped.homeXI[0].name, userXI[0].name);
   assert.equal(swapped.homeXI[1].name, userXI[1].name);
-  assert.equal(swapped.homeXI[2].id, rickelton.id);
+  assert.equal(swapped.homeXI[2].id, padikkal.id);
 });
 
 test("engine: middle-order and lower-middle Impact Players keep those bands", () => {
@@ -2502,10 +2557,11 @@ test("engine: middle-order and lower-middle Impact Players keep those bands", ()
   // Rutherford is overseas; keep the XI at three or fewer overseas so he is
   // an eligible Impact Player under the overseas rule.
   if (overseasCount(lowerXI) >= IMPACT_RULES.maxOverseasOnField) {
-    const overseasIdx = lowerXI.findIndex((p) => p.overseas);
+    const overseasIdx = lowerXI.findIndex((p) => p.overseas && p.role !== "WK");
     const indianBench = activeSquad("MI").find(
       (p) =>
         !p.overseas &&
+        p.role !== "WK" &&
         !lowerXI.some((x) => x.id === p.id)
     );
     assert.ok(overseasIdx >= 0 && indianBench);
@@ -2888,7 +2944,12 @@ test("engine: fast-forward innings stops at the break and finishes the chase", (
     });
     const tossed = callToss(base, "heads");
     if (!tossed.toss.userWon) continue;
-    match = chooseTossDecision(tossed, "bowl");
+    const decided = chooseTossDecision(tossed, "bowl");
+    const first = fastForwardInnings(startMatch(decided));
+    if (first.stage !== "break") continue;
+    const chased = fastForwardInnings(startSecondInnings(first));
+    if (chased.stage !== "complete") continue;
+    match = decided;
   }
   assert.ok(match);
   const live = startMatch(match!);

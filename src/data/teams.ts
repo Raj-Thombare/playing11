@@ -4,6 +4,21 @@ export type TeamId = "MI" | "CSK" | "RCB" | "KKR" | "DC" | "PBKS" | "RR" | "SRH"
 
 export type Role = "BAT" | "WK" | "AR" | "PACE" | "SPIN";
 
+export type BatHand = "L" | "R";
+
+export type BowlStyle =
+  | "fast"
+  | "fast-medium"
+  | "medium-fast"
+  | "medium"
+  | "left-arm-fast"
+  | "left-arm-medium-fast"
+  | "left-arm-medium"
+  | "off-spin"
+  | "leg-spin"
+  | "left-arm-spin"
+  | "chinaman";
+
 export type Status =
   | "retained"
   | "trade-in"
@@ -31,6 +46,10 @@ export interface Player {
    *  IPL 2026 squad; filled in only when a franchise buys them */
   team?: TeamId;
   role: Role;
+  /** Batting hand from the player profile. */
+  batHand?: BatHand;
+  /** Bowling type from the player profile. */
+  bowlStyle?: BowlStyle;
   country: string;
   overseas: boolean;
   price: number; // crore — winning bid for auction signings, reserve for unsold list players

@@ -19,8 +19,10 @@ import {
   battingBandFor,
   battingBandRank,
   battingPlanIndex,
-  impactPlayerAllowed,
+  impactKeepsWicketkeeper,
+  impactPlayerFitsXI,
   impactSwapKeepsOverseasCap,
+  xiHasWicketkeeper,
 } from "./lineup";
 import { hashSeed, nextRandom } from "./rng";
 import {
@@ -150,7 +152,7 @@ function cleanImpactPlan(
   const inXI = (p: MatchPlayer | null | undefined) =>
     !!p && xi.some((x) => x.id === p.id);
   const slot = (p: MatchPlayer | null | undefined): MatchPlayer | null =>
-    p && !inXI(p) && impactPlayerAllowed(xi, p) ? { ...p } : null;
+    p && !inXI(p) && impactPlayerFitsXI(xi, p) ? { ...p } : null;
   const chase = slot(plan.chase);
   const defend = slot(plan.defend);
   if (!chase && !defend) return null;
@@ -166,6 +168,7 @@ function cleanSubstitutes(
   const out: MatchPlayer[] = [];
   const take = (p: MatchPlayer | null | undefined) => {
     if (!p || inXI.has(p.id) || out.some((s) => s.id === p.id)) return;
+    if (p.role === "WK" && xiHasWicketkeeper(xi)) return;
     if (out.length >= IMPACT_RULES.maxSubstitutes) return;
     out.push({ ...p });
   };
@@ -180,7 +183,7 @@ function defaultImpactFromSubs(
   scenario: ImpactScenario | null,
   preferredId?: string | null
 ): MatchPlayer | null {
-  const eligible = subs.filter((p) => impactPlayerAllowed(xi, p));
+  const eligible = subs.filter((p) => impactPlayerFitsXI(xi, p));
   const preferred = preferredId
     ? eligible.find((p) => p.id === preferredId)
     : undefined;
@@ -340,7 +343,7 @@ function resolveImpactForToss(m: MatchState): void {
   } else if (m.userImpactPlan) {
     if (userScenario) {
       const candidate = m.userImpactPlan[userScenario];
-      m.impactPlayer = impactPlayerAllowed(userXI, candidate)
+      m.impactPlayer = impactPlayerFitsXI(userXI, candidate)
         ? clonePlayer(candidate)
         : null;
     }
@@ -363,7 +366,7 @@ function resolveImpactForToss(m: MatchState): void {
   } else if (m.opponentImpactPlan) {
     if (oppScenario) {
       const candidate = m.opponentImpactPlan[oppScenario];
-      m.opponentImpactPlayer = impactPlayerAllowed(oppXI, candidate)
+      m.opponentImpactPlayer = impactPlayerFitsXI(oppXI, candidate)
         ? clonePlayer(candidate)
         : null;
     }
@@ -544,7 +547,7 @@ function startMatchDraft(m: MatchState): void {
   const keptUserImpact =
     m.impactPlayer &&
     (m.userSubstitutes ?? []).some((p) => p.id === m.impactPlayer!.id) &&
-    impactPlayerAllowed(teamXI(m, m.userTeam), m.impactPlayer)
+    impactPlayerFitsXI(teamXI(m, m.userTeam), m.impactPlayer)
       ? { ...m.impactPlayer }
       : null;
   resolveImpactForToss(m);
@@ -1377,7 +1380,7 @@ export function impactIncomingCandidates(match: MatchState): MatchPlayer[] {
     (p) =>
       !xi.some((x) => x.id === p.id) &&
       !(match.userReplacedIds ?? []).includes(p.id) &&
-      impactPlayerAllowed(xi, p)
+      impactPlayerFitsXI(xi, p)
   );
 }
 
@@ -1413,6 +1416,7 @@ function outgoingLegal(
 ): boolean {
   const xi = teamXI(match, teamId);
   if (!impactSwapKeepsOverseasCap(xi, outgoing, incoming)) return false;
+  if (!impactKeepsWicketkeeper(xi, outgoing, incoming)) return false;
   if (match.stage === "break" || match.stage === "ready") return true;
   const inn = currentInningsOf(match);
   if (!inn || inn.closed) return false;
@@ -1821,7 +1825,7 @@ function maybeActivateOpponentImpactDraft(
     m.opponentImpactPlayer?.id
   );
   if (!impact) return;
-  if (!impactPlayerAllowed(xi, impact)) return;
+  if (!impactPlayerFitsXI(xi, impact)) return;
   if (xi.some((p) => p.id === impact.id)) return;
 
   const batting = inn.battingTeam === opponent;

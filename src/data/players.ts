@@ -1,5 +1,6 @@
-import type { Player, Role, Status, Stats, TeamId } from "./teams";
+import type { BatHand, BowlStyle, Player, Role, Status, Stats, TeamId } from "./teams";
 import { TRADE_OVERRIDES } from "./tradeOverrides";
+import playerStyles from "./playerStyles.json";
 
 interface Extra {
   note?: string;
@@ -622,6 +623,16 @@ export const PLAYERS: Player[] = [
   FA("Sumit Sharma", "AR", "India", 0.3, false, 39, "UAL9"),
 
 ];
+
+const STYLE_ROWS = playerStyles.players as Record<
+  string,
+  { batHand?: BatHand; bowlStyle?: BowlStyle }
+>;
+for (const player of PLAYERS) {
+  const style = STYLE_ROWS[player.id];
+  if (style?.batHand) player.batHand = style.batHand;
+  if (style?.bowlStyle) player.bowlStyle = style.bowlStyle;
+}
 
 export function playersOfTeam(team: TeamId): Player[] {
   return PLAYERS.filter((p) => p.team === team && !p.retired);

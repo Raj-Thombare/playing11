@@ -17,7 +17,6 @@ import {
   fmtEcon,
   fmtOvers,
   fmtSr,
-  ROLE_SHORT,
   splitBowlerChoices,
 } from "@/lib/season/ratings";
 import {
@@ -42,6 +41,7 @@ import {
   ROLE_CHIP,
   Segmented,
   TeamTag,
+  seasonPlayerTypeLabel,
   teamOf,
 } from "./shared";
 
@@ -115,7 +115,7 @@ function BowlerPickButton({
           {mark && <ImpactBadge tone={mark} compact />}
         </span>
         <small>
-          {ROLE_SHORT[player.role]} · OVR {player.rating}
+          {seasonPlayerTypeLabel(player)} · OVR {player.rating}
           {card && (card.balls > 0 || card.wickets > 0 || card.runs > 0)
             ? ` · ${fmtOvers(card.balls)} ov · ${card.wickets}/${card.runs}`
             : " · yet to bowl"}
@@ -809,7 +809,10 @@ export function LiveMatch({
                         )}
                       </div>
                       <small>
-                        {ROLE_SHORT[bowlerCard.role]} · {fmtOvers(bowlerCard.balls)} ov
+                        {seasonPlayerTypeLabel({
+                          id: bowlerCard.playerId,
+                          role: bowlerCard.role,
+                        })} · {fmtOvers(bowlerCard.balls)} ov
                         · {bowlerCard.runs} runs · {bowlerCard.wickets} wkt · Econ{" "}
                         {fmtEcon(bowlerCard.runs, bowlerCard.balls)}
                       </small>

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Player, Team, Trade } from "@/data/teams";
 import { TEAM_CARD, CARD_WAVE_PATH } from "@/data/teamCard";
-import { ROLE_LABEL, fmtPrice } from "@/lib/xi";
+import { playerTypeLabel } from "@/lib/playerType";
+import { fmtPrice } from "@/lib/xi";
 import { MetaChip } from "./MetaChip";
 import { PlayerPhoto } from "./PlayerPhoto";
 import { SiteHeader } from "./SiteHeader";
@@ -539,7 +540,7 @@ export function HomeView({
                             </div>
                             <div className='mt-0.5 truncate text-[10px] text-white/40'>
                               {player
-                                ? `${ROLE_LABEL[player.role]} · ${player.country}`
+                                ? `${playerTypeLabel(player)} · ${player.country}`
                                 : "Player movement"}
                             </div>
                           </div>

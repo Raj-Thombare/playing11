@@ -12,10 +12,9 @@ import {
   impactWindow,
   requestImpact,
 } from "@/lib/season/engine";
-import { impactPlayerAllowed } from "@/lib/season/lineup";
-import { ROLE_SHORT } from "@/lib/season/ratings";
+import { impactPlayerFitsXI } from "@/lib/season/lineup";
 import { IMPACT_RULES, type MatchState } from "@/lib/season/types";
-import { Chip, ImpactBadge, PlayerHead, teamOf } from "./shared";
+import { Chip, ImpactBadge, PlayerHead, seasonPlayerTypeLabel, teamOf } from "./shared";
 
 export function ImpactPanel({
   match,
@@ -63,7 +62,7 @@ export function ImpactPanel({
 
   const legalSavedImpact =
     match.impactPlayer &&
-    (match.impactUsed || impactPlayerAllowed(userXI, match.impactPlayer))
+    (match.impactUsed || impactPlayerFitsXI(userXI, match.impactPlayer))
       ? match.impactPlayer
       : null;
   if (!match.impactUsed && incomingPool.length === 0 && !legalSavedImpact) {
@@ -146,7 +145,7 @@ export function ImpactPanel({
             />
             <b>{incoming.name}</b>
             <small>
-              {ROLE_SHORT[incoming.role]} · {incoming.rating}
+              {seasonPlayerTypeLabel(incoming)} · {incoming.rating}
             </small>
           </div>
           <span className='sn-impact-preview-swap' aria-hidden='true'>
@@ -162,7 +161,7 @@ export function ImpactPanel({
             />
             <b>{selected.name}</b>
             <small>
-              {ROLE_SHORT[selected.role]} · {selected.rating}
+              {seasonPlayerTypeLabel(selected)} · {selected.rating}
             </small>
           </div>
         </div>
@@ -181,7 +180,7 @@ export function ImpactPanel({
                 {match.impactUsed && <ImpactBadge />}
               </span>
               <small>
-                {ROLE_SHORT[incoming.role]} · OVR {incoming.rating} ·{" "}
+                {seasonPlayerTypeLabel(incoming)} · OVR {incoming.rating} ·{" "}
                 {incoming.overseas ? "Overseas" : "Indian"}
               </small>
             </div>
@@ -202,7 +201,7 @@ export function ImpactPanel({
               <ImpactBadge tone='out' />
             </span>
             <small>
-              Went off · {ROLE_SHORT[usedSwap.outgoing.role]} · OVR{" "}
+              Went off · {seasonPlayerTypeLabel(usedSwap.outgoing)} · OVR{" "}
               {usedSwap.outgoing.rating}
             </small>
           </div>
@@ -244,7 +243,7 @@ export function ImpactPanel({
                     <span className='sn-impact-opt-info'>
                       <b>{p.name}</b>
                       <small>
-                        {ROLE_SHORT[p.role]} · {p.rating}
+                        {seasonPlayerTypeLabel(p)} · {p.rating}
                         {p.overseas ? " · OS" : ""}
                       </small>
                     </span>
@@ -277,7 +276,7 @@ export function ImpactPanel({
                     <span className='sn-impact-opt-info'>
                       <b>{p.name}</b>
                       <small>
-                        {ROLE_SHORT[p.role]} · {p.rating}
+                        {seasonPlayerTypeLabel(p)} · {p.rating}
                         {p.overseas ? " · OS" : ""}
                       </small>
                     </span>
@@ -353,7 +352,7 @@ export function OpponentImpactPanel({ match }: { match: MatchState }) {
               {used && <ImpactBadge />}
             </span>
             <small>
-              {team.short} · {ROLE_SHORT[impact.role]} · OVR {impact.rating} ·{" "}
+              {team.short} · {seasonPlayerTypeLabel(impact)} · OVR {impact.rating} ·{" "}
               {impact.overseas ? "Overseas" : "Indian"}
             </small>
           </div>
@@ -373,7 +372,7 @@ export function OpponentImpactPanel({ match }: { match: MatchState }) {
               <ImpactBadge tone='out' />
             </span>
             <small>
-              Went off · {ROLE_SHORT[usedSwap.outgoing.role]} · OVR{" "}
+              Went off · {seasonPlayerTypeLabel(usedSwap.outgoing)} · OVR{" "}
               {usedSwap.outgoing.rating}
             </small>
           </div>

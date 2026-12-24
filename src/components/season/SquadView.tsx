@@ -9,20 +9,21 @@ import {
   defaultSubstituteIds,
   defaultUserLineup,
   fullSquad,
-  impactPlayerAllowed,
+  impactPlayerFitsXI,
+  xiHasWicketkeeper,
   impactSwapKeepsOverseasCap,
   overseasCount,
   resolveUserLineup,
   validateLineup,
 } from "@/lib/season/lineup";
-import { playerRating, ROLE_SHORT } from "@/lib/season/ratings";
+import { playerRating } from "@/lib/season/ratings";
 import { conditionLabel, injuredIdsForTeam, teamInjuries } from "@/lib/season/season";
 import {
   IMPACT_RULES,
   type SeasonState,
   type UserLineup,
 } from "@/lib/season/types";
-import { Chip, PlayerHead, ROLE_CHIP, SectionHead, teamOf } from "./shared";
+import { Chip, PlayerHead, ROLE_CHIP, SectionHead, seasonPlayerTypeLabel, teamOf } from "./shared";
 
 type LineupSlot = string | null;
 
@@ -128,7 +129,12 @@ export function SquadView({
       .filter((p): p is Player => !!p);
     const xiOverseas = overseasCount(xiPlayers);
     let substituteIds = (action.substituteIds ?? draft.substituteIds ?? []).filter(
-      (id) => !inXI.has(id) && byId.has(id)
+      (id) => {
+        const p = byId.get(id);
+        if (!p || inXI.has(id)) return false;
+        if (p.role === "WK" && xiHasWicketkeeper(xiPlayers)) return false;
+        return true;
+      }
     );
     if (substituteIds.length < IMPACT_RULES.maxSubstitutes) {
       const filled = defaultSubstituteIds(
@@ -148,12 +154,12 @@ export function SquadView({
         ? byId.get(action.impactId)
         : undefined;
     let impactId =
-      current && impactPlayerAllowed(xiPlayers, current) ? current.id : null;
+      current && impactPlayerFitsXI(xiPlayers, current) ? current.id : null;
     if (!impactId) {
       impactId =
         substituteIds.find((id) => {
           const p = byId.get(id);
-          return !!p && impactPlayerAllowed(xiPlayers, p);
+          return !!p && impactPlayerFitsXI(xiPlayers, p);
         }) ??
         bestImpactPlayer(pool, actionOrder, xiOverseas)?.id ??
         null;
@@ -286,7 +292,7 @@ export function SquadView({
   const nominateImpact = (id: string) => {
     if (locked || order.includes(id)) return;
     const pick = byId.get(id);
-    if (!pick || !impactPlayerAllowed(players, pick)) return;
+    if (!pick || !impactPlayerFitsXI(players, pick)) return;
     const substituteIds = [...(draft.substituteIds ?? [])];
     if (!substituteIds.includes(id)) {
       if (substituteIds.length >= IMPACT_RULES.maxSubstitutes) substituteIds.pop();
@@ -302,6 +308,8 @@ export function SquadView({
 
   const toggleSubstitute = (id: string) => {
     if (locked || order.includes(id)) return;
+    const pick = byId.get(id);
+    if (pick?.role === "WK" && xiHasWicketkeeper(players)) return;
     const current = [...(draft.substituteIds ?? [])];
     let substituteIds: string[];
     if (current.includes(id)) {
@@ -315,11 +323,11 @@ export function SquadView({
         ? draft.impactId
         : null;
     const currentImpact = impactId ? byId.get(impactId) : undefined;
-    if (!currentImpact || !impactPlayerAllowed(players, currentImpact)) {
+    if (!currentImpact || !impactPlayerFitsXI(players, currentImpact)) {
       impactId =
         substituteIds.find((sid) => {
           const p = byId.get(sid);
-          return !!p && impactPlayerAllowed(players, p);
+          return !!p && impactPlayerFitsXI(players, p);
         }) ?? null;
     }
     setDraft({
@@ -331,12 +339,16 @@ export function SquadView({
   };
 
   const impactPick = draft.impactId ? byId.get(draft.impactId) : undefined;
-  const impactLegal = impactPlayerAllowed(players, impactPick);
+  const impactLegal = impactPlayerFitsXI(players, impactPick);
   const xiOverseas = overseasCount(players);
   const substituteIds = draft.substituteIds ?? [];
+  const keeperInXI = xiHasWicketkeeper(players);
+  const eligibleBench = bench.filter(
+    (p) => !(keeperInXI && p.role === "WK")
+  );
   const substitutesReady =
     substituteIds.length ===
-    Math.min(IMPACT_RULES.maxSubstitutes, bench.length);
+    Math.min(IMPACT_RULES.maxSubstitutes, eligibleBench.length);
 
   const save = () => {
     if (
@@ -519,6 +531,7 @@ export function SquadView({
                         <span className={`sn-role-chip is-${p.role.toLowerCase()}`}>
                           {ROLE_CHIP[p.role]}
                         </span>
+                        <span>{seasonPlayerTypeLabel(p)}</span>
                         <span>{fmtPrice(p.price)}</span>
                         <span className='sn-hide-xs'>· {p.country}</span>
                         <span className='sn-formchip'>
@@ -616,6 +629,7 @@ export function SquadView({
                       className={`sn-role-chip is-${impactPick.role.toLowerCase()}`}>
                       {ROLE_CHIP[impactPick.role]}
                     </span>
+                    <span>{seasonPlayerTypeLabel(impactPick)}</span>
                     <span>{fmtPrice(impactPick.price)}</span>
                     <span className='sn-hide-xs'>· {impactPick.country}</span>
                     <span className='sn-formchip'>
@@ -703,7 +717,7 @@ export function SquadView({
               )}
               {validation.valid && !substitutesReady && (
                 <p className='sn-validation-msg'>
-                  Name {Math.min(IMPACT_RULES.maxSubstitutes, bench.length)}{" "}
+                  Name {Math.min(IMPACT_RULES.maxSubstitutes, eligibleBench.length)}{" "}
                   substitutes with the Playing XI.
                 </p>
               )}
@@ -714,13 +728,15 @@ export function SquadView({
             <div className='sn-card-head'>
               <span>Substitutes · Impact Player</span>
               <Chip tone={substitutesReady ? "gold" : "muted"}>
-                {substituteIds.length}/{Math.min(IMPACT_RULES.maxSubstitutes, bench.length)} named
+                {substituteIds.length}/{Math.min(IMPACT_RULES.maxSubstitutes, eligibleBench.length)} named
               </Chip>
             </div>
             <p className='sn-hint'>
-              Name five substitutes with the Playing XI. The first innings
-              uses that XI, with the extra batter or bowler for the toss.
-              In the second innings you can bring on one substitute as the
+              Name five substitutes with the Playing XI. Keep the
+              wicketkeeper in the XI — a backup keeper stays on the bench.
+              The first innings uses that XI, with the extra batter or bowler
+              for the toss. In the second innings you can bring on one
+              substitute as the
               Impact Player. He can bat and bowl a full quota, and the player
               who goes off cannot return. The swap is allowed at the innings
               break, the start of the second innings, the end of an over, or
@@ -744,10 +760,10 @@ export function SquadView({
               </p>
             ) : (
               <div className='sn-impact-grid' role='group' aria-label='Substitute candidates'>
-                {bench.map((p) => {
+                {eligibleBench.map((p) => {
                   const named = substituteIds.includes(p.id);
                   const preferred = draft.impactId === p.id;
-                  const eligibleAsImpact = impactPlayerAllowed(players, p);
+                  const eligibleAsImpact = impactPlayerFitsXI(players, p);
                   const blocked =
                     !named &&
                     substituteIds.length >= IMPACT_RULES.maxSubstitutes;
@@ -784,7 +800,7 @@ export function SquadView({
                       <span className='sn-impact-opt-info'>
                         <b>{p.name}</b>
                         <small>
-                          {ROLE_CHIP[p.role]} · {ROLE_SHORT[p.role]} · {fmtPrice(p.price)}
+                          {ROLE_CHIP[p.role]} · {seasonPlayerTypeLabel(p)} · {fmtPrice(p.price)}
                           {preferred
                             ? " · Default Impact"
                             : named
@@ -833,7 +849,7 @@ export function SquadView({
                         )}
                     </b>
                     <small>
-                      {ROLE_SHORT[p.role]} · {fmtPrice(p.price)} · OVR{" "}
+                      {seasonPlayerTypeLabel(p)} · {fmtPrice(p.price)} · OVR{" "}
                       {playerRating(p)}
                       {p.overseas ? ` · ✈ ${p.country}` : ""}
                     </small>

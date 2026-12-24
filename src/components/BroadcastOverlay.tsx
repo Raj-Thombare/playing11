@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import type { Player, Role, Team } from "@/data/teams";
 import { PlayerPhoto } from "./PlayerPhoto";
 import { TeamLogo } from "./TeamLogo";
-import { fmtPrice, ROLE_LABEL, validateXI } from "@/lib/xi";
+import { playerTypeLabel } from "@/lib/playerType";
+import { fmtPrice, validateXI } from "@/lib/xi";
 import { copyToClipboard } from "@/lib/share";
 
 const NUM_FONT: React.CSSProperties = {
@@ -441,7 +442,7 @@ export function BroadcastOverlay({
                         {impactPlayer.name}
                       </div>
                       <div className='text-[10px] uppercase tracking-wider text-white/50'>
-                        {ROLE_LABEL[impactPlayer.role]}
+                        {playerTypeLabel(impactPlayer)}
                       </div>
                     </div>
                   </div>
@@ -475,7 +476,7 @@ export function BroadcastOverlay({
                         className='mt-0.5 flex items-center gap-1 text-[10px] uppercase tracking-wider text-white/50'
                         style={{ fontFamily: "var(--font-cond)" }}>
                         <RoleGlyph role={p.role} size={12} />
-                        {ROLE_LABEL[p.role]}
+                        {playerTypeLabel(p)}
                       </div>
                     </div>
                   </div>

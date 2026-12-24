@@ -1,4 +1,5 @@
 import type { Role, TeamId } from "@/data/teams";
+import { seasonCatalogReady, seasonPlayers } from "./catalog";
 import {
   bowlingStyleOf,
   isSpinBowlingStyle,
@@ -134,6 +135,11 @@ const VENUE_PITCH: Record<
 };
 
 export function battingHandOf(name: string): "LHB" | "RHB" {
+  if (seasonCatalogReady()) {
+    const player = seasonPlayers().find((p) => p.name === name);
+    if (player?.batHand === "L") return "LHB";
+    if (player?.batHand === "R") return "RHB";
+  }
   return LEFT_HAND_BATTERS.has(name) ? "LHB" : "RHB";
 }
 

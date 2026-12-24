@@ -5,6 +5,7 @@ import {
   impactRoleFitsScenario,
   impactRolePreference,
   playerRating,
+  ratingProfileOf,
   toMatchPlayer,
 } from "./ratings";
 import {
@@ -312,28 +313,6 @@ function plannedOpeners(
   return picked;
 }
 
-function genericBattingRank(a: Player, b: Player): number {
-  const rank = (p: Player): number => {
-    switch (p.role) {
-      case "BAT":
-        return 0;
-      case "WK":
-        return 1;
-      case "AR":
-        return 2;
-      case "PACE":
-        return 3;
-      case "SPIN":
-        return 4;
-    }
-  };
-  return (
-    rank(a) - rank(b) ||
-    playerRating(b) - playerRating(a) ||
-    a.name.localeCompare(b.name)
-  );
-}
-
 interface SelectionState {
   sum: number;
   picks: Player[];
@@ -510,6 +489,18 @@ function solveBestXI(
         if (counts.WK > 2) return;
         if (counts.AR > 3) return;
         if (counts.PACE + counts.SPIN < 4) return;
+        const paceAvailable = forcedCount.PACE + availableByRole.PACE;
+        const spinAvailable = forcedCount.SPIN + availableByRole.SPIN;
+        if (paceAvailable >= 2 && counts.PACE < 2) return;
+        if (spinAvailable >= 1 && counts.SPIN < 1) return;
+        const batAvailable =
+          forcedCount.BAT +
+          forcedCount.WK +
+          forcedCount.AR +
+          availableByRole.BAT +
+          availableByRole.WK +
+          availableByRole.AR;
+        if (batAvailable >= 6 && counts.BAT + counts.WK + counts.AR < 6) return;
       }
       const bowlOpts = counts.PACE + counts.SPIN + counts.AR;
       const batOpts = counts.BAT + counts.WK + counts.AR;
@@ -529,13 +520,29 @@ function solveBestXI(
   searchTemplates(0, 11);
 
   if (results.length === 0) return null;
+  const templateScore = (cand: SelectionState & { battingOptions: number; batters: number }) => {
+    const roleCount = (role: Role) => cand.picks.filter((p) => p.role === role).length;
+    const wk = roleCount("WK");
+    const bat = roleCount("BAT");
+    const ar = roleCount("AR");
+    const pace = roleCount("PACE");
+    const spin = roleCount("SPIN");
+    let bonus = 0;
+    if (wk === 1) bonus += 10;
+    if (bat >= 3) bonus += 6;
+    if (pace >= 2) bonus += 8;
+    if (spin >= 1) bonus += 6;
+    if (ar >= 1 && ar <= 3) bonus += 4;
+    if (cand.battingOptions >= 6) bonus += 6;
+    return cand.sum + bonus;
+  };
   let best = results[0];
   for (const cand of results) {
-    // On equal rating sum, prefer batting depth over an extra specialist
-    // tailender (and a specialist batter over an all-rounder).
+    const candScore = templateScore(cand);
+    const bestScore = templateScore(best);
     const better =
-      cand.sum > best.sum ||
-      (cand.sum === best.sum &&
+      candScore > bestScore ||
+      (candScore === bestScore &&
         (cand.battingOptions > best.battingOptions ||
           (cand.battingOptions === best.battingOptions &&
             cand.batters > best.batters)));
@@ -549,29 +556,53 @@ function solveBestXI(
  * bat 1–2, followed by its curated middle order, with a role/rating fallback
  * for any unlisted players.
  */
+function battingGroup(role: Role): number {
+  if (role === "BAT" || role === "WK") return 0;
+  if (role === "AR") return 1;
+  return 2;
+}
+
+function battingSkill(player: Player): number {
+  return ratingProfileOf(player).batting;
+}
+
 export function autoBattingOrder(xi: Player[]): Player[] {
   const plan = planFor(xi);
-  if (!plan) return [...xi].sort(genericBattingRank);
-
-  const byName = new Map(xi.map((p) => [p.name, p]));
-  const used = new Set<string>();
+  const remaining = [...xi];
   const ordered: Player[] = [];
-  const push = (p: Player | undefined) => {
-    if (!p || used.has(p.id)) return;
-    used.add(p.id);
-    ordered.push(p);
+  const take = (player: Player | undefined) => {
+    if (!player) return;
+    const idx = remaining.findIndex((p) => p.id === player.id);
+    if (idx < 0) return;
+    remaining.splice(idx, 1);
+    ordered.push(player);
   };
 
   // Designated openers in slots 1 and 2 (first two available from the plan).
-  for (const name of plan.openers) {
-    if (ordered.length >= 2) break;
-    push(byName.get(name));
+  if (plan) {
+    for (const name of plan.openers) {
+      if (ordered.length >= 2) break;
+      take(remaining.find((p) => p.name === name));
+    }
   }
-  // Rest of the curated order.
-  for (const name of plan.order) push(byName.get(name));
-  // Any unlisted players (call-ups / custom XIs) fall back to role + rating.
-  for (const p of [...xi].sort(genericBattingRank)) push(p);
 
+  const planPos = (player: Player): number => {
+    const idx = plan?.order.indexOf(player.name) ?? -1;
+    return idx < 0 ? 999 : idx;
+  };
+
+  // Batters and keepers first, then all-rounders, then specialist bowlers.
+  // Backup batters listed after the tail in the franchise plan still bat in
+  // the top/middle, not at 8–11 behind the bowlers.
+  remaining.sort(
+    (a, b) =>
+      battingGroup(a.role) - battingGroup(b.role) ||
+      planPos(a) - planPos(b) ||
+      battingSkill(b) - battingSkill(a) ||
+      playerRating(b) - playerRating(a) ||
+      a.name.localeCompare(b.name)
+  );
+  ordered.push(...remaining);
   return ordered;
 }
 
@@ -649,6 +680,37 @@ export function impactSwapKeepsOverseasCap(
   return next <= IMPACT_RULES.maxOverseasOnField;
 }
 
+export function xiHasWicketkeeper(xi: Array<{ role: Role }>): boolean {
+  return xi.some((p) => p.role === "WK");
+}
+
+/** A backup keeper cannot come on while the XI already has a wicketkeeper. */
+export function impactKeepsWicketkeeper(
+  xi: Array<{ id?: string; role: Role }>,
+  outgoing: { id?: string; role: Role },
+  incoming: { role: Role }
+): boolean {
+  const keepers = xi.filter((p) => p.role === "WK").length;
+  const next =
+    keepers - (outgoing.role === "WK" ? 1 : 0) + (incoming.role === "WK" ? 1 : 0);
+  return next >= 1;
+}
+
+export function impactPlayerFitsXI(
+  xi: Array<{ overseas: boolean; role: Role }>,
+  impact: { overseas: boolean; role: Role } | null | undefined
+): boolean {
+  if (!impact) return true;
+  if (!impactPlayerAllowed(xi, impact)) return false;
+  if (impact.role === "WK" && xiHasWicketkeeper(xi)) return false;
+  return true;
+}
+
+function benchHasWicketkeeper(pool: Player[], excludeIds: Iterable<string>): boolean {
+  const excluded = new Set(excludeIds);
+  return pool.some((p) => excluded.has(p.id) && p.role === "WK");
+}
+
 /** Pick the best unused bench player to nominate as Impact Player. */
 export function bestImpactPlayer(
   pool: Player[],
@@ -656,10 +718,12 @@ export function bestImpactPlayer(
   xiOverseas = 0
 ): Player | null {
   const excluded = new Set(excludeIds);
+  const xiHasKeeper = benchHasWicketkeeper(pool, excluded);
   const candidates = pool.filter(
     (p) =>
       !excluded.has(p.id) &&
-      (!p.overseas || xiOverseas < IMPACT_RULES.maxOverseasOnField)
+      (!p.overseas || xiOverseas < IMPACT_RULES.maxOverseasOnField) &&
+      !(xiHasKeeper && p.role === "WK")
   );
   if (candidates.length === 0) return null;
   const impactScore = (p: Player) =>
@@ -683,11 +747,13 @@ export function bestScenarioImpactPlayer(
   scenario: ImpactScenario
 ): Player | null {
   const excluded = new Set(excludeIds);
+  const xiHasKeeper = benchHasWicketkeeper(pool, excluded);
   const candidates = pool.filter(
     (p) =>
       !excluded.has(p.id) &&
       (!p.overseas || xiOverseas < IMPACT_RULES.maxOverseasOnField) &&
-      impactRoleFitsScenario(p.role, scenario)
+      impactRoleFitsScenario(p.role, scenario) &&
+      !(xiHasKeeper && p.role === "WK")
   );
   if (candidates.length === 0) return null;
   candidates.sort(
@@ -717,12 +783,14 @@ export function buildSquadImpactPlan(
   preferredId?: string | null
 ): SquadImpactPlan {
   const excluded = new Set(excludeIds);
+  const xiHasKeeper = benchHasWicketkeeper(pool, excluded);
   const preferred = preferredId
     ? pool.find(
         (p) =>
           p.id === preferredId &&
           !excluded.has(p.id) &&
-          (!p.overseas || xiOverseas < IMPACT_RULES.maxOverseasOnField)
+          (!p.overseas || xiOverseas < IMPACT_RULES.maxOverseasOnField) &&
+          !(xiHasKeeper && p.role === "WK")
       )
     : undefined;
   const pick = (scenario: ImpactScenario): Player | null =>
@@ -748,10 +816,12 @@ export function defaultSubstituteIds(
 ): string[] {
   const excluded = new Set(excludeIds);
   const picked: Player[] = [];
+  const xiHasKeeper = benchHasWicketkeeper(pool, excluded);
   const take = (player: Player | null | undefined) => {
     if (!player || excluded.has(player.id)) return;
     if (picked.some((p) => p.id === player.id)) return;
     if (picked.length >= IMPACT_RULES.maxSubstitutes) return;
+    if (xiHasKeeper && player.role === "WK") return;
     picked.push(player);
   };
   const preferred = preferredId
@@ -759,7 +829,8 @@ export function defaultSubstituteIds(
     : undefined;
   take(
     preferred &&
-      (!preferred.overseas || xiOverseas < IMPACT_RULES.maxOverseasOnField)
+      (!preferred.overseas || xiOverseas < IMPACT_RULES.maxOverseasOnField) &&
+      !(xiHasKeeper && preferred.role === "WK")
       ? preferred
       : undefined
   );
@@ -767,9 +838,20 @@ export function defaultSubstituteIds(
   take(plan.chase);
   take(plan.defend);
   const rest = pool
-    .filter((p) => !excluded.has(p.id) && !picked.some((s) => s.id === p.id))
+    .filter(
+      (p) =>
+        !excluded.has(p.id) &&
+        !picked.some((s) => s.id === p.id) &&
+        !(xiHasKeeper && p.role === "WK")
+    )
     .sort(byRatingDesc);
   for (const p of rest) take(p);
+  if (picked.length < IMPACT_RULES.maxSubstitutes) {
+    const leftover = pool
+      .filter((p) => !excluded.has(p.id) && !picked.some((s) => s.id === p.id))
+      .sort(byRatingDesc);
+    for (const p of leftover) take(p);
+  }
   return picked.map((p) => p.id);
 }
 
@@ -1007,11 +1089,18 @@ export function resolveUserLineup(
   for (const id of savedSubs) {
     if (substituteIds.length >= IMPACT_RULES.maxSubstitutes) break;
     if (!id || xiIds.has(id) || substituteIds.includes(id)) continue;
-    if (!byId.has(id)) continue;
+    const savedSub = byId.get(id);
+    if (!savedSub) continue;
+    if (savedSub.role === "WK" && xiHasWicketkeeper(chosen)) continue;
     substituteIds.push(id);
   }
   if (saved.impactId && !xiIds.has(saved.impactId) && byId.has(saved.impactId)) {
-    if (!substituteIds.includes(saved.impactId)) {
+    const savedImpact = byId.get(saved.impactId);
+    if (
+      savedImpact &&
+      impactPlayerFitsXI(chosen, savedImpact) &&
+      !substituteIds.includes(saved.impactId)
+    ) {
       substituteIds.unshift(saved.impactId);
       if (substituteIds.length > IMPACT_RULES.maxSubstitutes) substituteIds.pop();
     }
@@ -1044,12 +1133,12 @@ export function resolveUserLineup(
     !impactPlayer ||
     xiIds.has(impactId!) ||
     !substituteIds.includes(impactId!) ||
-    !impactPlayerAllowed(chosen, impactPlayer);
+    !impactPlayerFitsXI(chosen, impactPlayer);
   if (impactIllegal) {
     const nextImpact =
       substituteIds
         .map((id) => byId.get(id))
-        .find((p): p is Player => !!p && impactPlayerAllowed(chosen, p)) ??
+        .find((p): p is Player => !!p && impactPlayerFitsXI(chosen, p)) ??
       bestImpactPlayer(pool, xiIds, xiOverseas);
     const nextId = nextImpact?.id ?? null;
     if (nextId && !substituteIds.includes(nextId)) {

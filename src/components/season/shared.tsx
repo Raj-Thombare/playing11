@@ -2,7 +2,9 @@
 
 import type { ReactNode } from "react";
 import type { Role, TeamId } from "@/data/teams";
+import { playerTypeLabel } from "@/lib/playerType";
 import { seasonPlayer, seasonTeams } from "@/lib/season/catalog";
+import type { MatchPlayer } from "@/lib/season/types";
 import { impactSwapForTeam } from "@/lib/season/engine";
 import type { MatchState } from "@/lib/season/types";
 import { initials } from "@/lib/xi";
@@ -16,6 +18,12 @@ export const ROLE_CHIP: Record<Role, string> = {
   PACE: "PACE",
   SPIN: "SPIN",
 };
+
+export function seasonPlayerTypeLabel(
+  player: Pick<MatchPlayer, "id" | "role" | "batHand" | "bowlStyle">
+): string {
+  return playerTypeLabel(seasonPlayer(player.id) ?? player);
+}
 
 export function teamOf(id: TeamId) {
   const teams = seasonTeams();

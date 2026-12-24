@@ -3,7 +3,7 @@
 import type { TeamId } from "@/data/teams";
 import { fmtPrice } from "@/lib/xi";
 import { activeSquad, resolveUserLineup } from "@/lib/season/lineup";
-import { ROLE_SHORT, fmtOvers, playerRating } from "@/lib/season/ratings";
+import { fmtOvers, playerRating } from "@/lib/season/ratings";
 import { pitchReportFor } from "@/lib/season/tactics";
 import {
   computeTable,
@@ -23,6 +23,7 @@ import {
   PlayerHead,
   ROLE_CHIP,
   TeamTag,
+  seasonPlayerTypeLabel,
   teamOf,
 } from "./shared";
 
@@ -256,7 +257,7 @@ export function MatchHub({
                       {team.captain === p.name && <em className='sn-cap-tag'>C</em>}
                     </span>
                     <span className='sn-xi-prev-meta'>
-                      {ROLE_CHIP[p.role]} · {fmtPrice(p.price)}
+                      {ROLE_CHIP[p.role]} · {seasonPlayerTypeLabel(p)} · {fmtPrice(p.price)}
                       {p.overseas ? " · ✈" : ""}
                     </span>
                   </div>
@@ -278,7 +279,7 @@ export function MatchHub({
                   />
                   {impact.name}
                   <small>
-                    {ROLE_CHIP[impact.role]} · {ROLE_SHORT[impact.role]} ·{" "}
+                    {ROLE_CHIP[impact.role]} · {seasonPlayerTypeLabel(impact)} ·{" "}
                     {impact.overseas ? "Overseas" : "Indian"}
                   </small>
                 </span>

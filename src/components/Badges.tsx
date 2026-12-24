@@ -1,4 +1,5 @@
-import type { Role } from "@/data/teams";
+import type { Player, Role } from "@/data/teams";
+import { playerTypeLabel } from "@/lib/playerType";
 import { ROLE_LABEL } from "@/lib/xi";
 
 const GLYPH: Record<Role, string> = {
@@ -9,11 +10,19 @@ const GLYPH: Record<Role, string> = {
   SPIN: "🎯",
 };
 
-export function RoleBadge({ role, compact = false }: { role: Role; compact?: boolean }) {
+export function RoleBadge({
+  role,
+  player,
+  compact = false,
+}: {
+  role: Role;
+  player?: Pick<Player, "role" | "batHand" | "bowlStyle">;
+  compact?: boolean;
+}) {
   return (
     <span className="chip" style={{ gap: compact ? 2 : 6 }}>
       <span aria-hidden>{GLYPH[role]}</span>
-      {!compact && <span>{ROLE_LABEL[role]}</span>}
+      {!compact && <span>{player ? playerTypeLabel(player) : ROLE_LABEL[role]}</span>}
     </span>
   );
 }

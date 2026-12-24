@@ -66,6 +66,8 @@ create table if not exists players (
   prev_team       text references teams(id),
   photo           text,
   stats           jsonb not null default '{}'::jsonb,
+  bat_hand        text,
+  bowl_style      text,
   ord             int  not null
 );
 
@@ -161,6 +163,8 @@ async function main(): Promise<void> {
   });
   try {
     await pool.query(SCHEMA);
+    await pool.query(`alter table players add column if not exists bat_hand text`);
+    await pool.query(`alter table players add column if not exists bowl_style text`);
     const t = await pool.query(
       `select table_name from information_schema.tables
         where table_schema='public' order by table_name`
