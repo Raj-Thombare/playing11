@@ -19,6 +19,7 @@ import {
   fmtEcon,
   fmtOvers,
   fmtSr,
+  skillLabel,
   splitBowlerChoices,
 } from "@/lib/season/ratings";
 import {
@@ -139,7 +140,7 @@ function BowlerPickButton({
           {mark && <ImpactBadge tone={mark} compact />}
         </span>
         <small>
-          {seasonPlayerTypeLabel(player)} · OVR {player.rating}
+          {skillLabel(player, "bowl")} · {seasonPlayerTypeLabel(player)}
           {` · ${conditionLabel(match.playerCondition?.[player.id])}`}
           {card && (card.balls > 0 || card.wickets > 0 || card.runs > 0)
             ? ` · ${fmtOvers(card.balls)} ov · ${card.wickets}/${card.runs}`
@@ -638,8 +639,12 @@ export function LiveMatch({
                                 {mark && <ImpactBadge tone={mark} compact />}
                               </span>
                               <small>
-                                {ROLE_CHIP[p.role]} · OVR {p.rating} ·{" "}
-                                {conditionChip(season, p.playerId)}
+                                {ROLE_CHIP[p.role]} ·{" "}
+                                {skillLabel(
+                                  { id: p.playerId, role: p.role, rating: p.rating },
+                                  "bat"
+                                )}{" "}
+                                · {conditionChip(season, p.playerId)}
                               </small>
                             </span>
                             {selected && (
@@ -736,8 +741,12 @@ export function LiveMatch({
                                 {mark && <ImpactBadge tone={mark} compact />}
                               </span>
                               <small>
-                                {ROLE_CHIP[p.role]} · OVR {p.rating} ·{" "}
-                                {conditionChip(season, p.playerId)}
+                                {ROLE_CHIP[p.role]} ·{" "}
+                                {skillLabel(
+                                  { id: p.playerId, role: p.role, rating: p.rating },
+                                  "bat"
+                                )}{" "}
+                                · {conditionChip(season, p.playerId)}
                               </small>
                             </span>
                           </button>
@@ -791,7 +800,11 @@ export function LiveMatch({
                         )}
                       </div>
                       <div className='sn-batter-role'>
-                        {ROLE_CHIP[b.role]} · OVR {b.rating}
+                        {ROLE_CHIP[b.role]} ·{" "}
+                        {skillLabel(
+                          { id: b.playerId, role: b.role, rating: b.rating },
+                          "bat"
+                        )}
                       </div>
                     </div>
                     <div className='sn-batter-nums'>
@@ -907,6 +920,10 @@ export function LiveMatch({
                 Choose bowler for over {overNo}{" "}
                 <span className='sn-muted'>· max {MAX_OVERS_PER_BOWLER} overs each</span>
               </div>
+              <p className='sn-hint'>
+                Bowl is bowling skill. An all-rounder&apos;s overall rating is not
+                his bowling rating.
+              </p>
               {match.autoBowler ? (
                 <div className='sn-await-note'>
                   The captain is choosing the bowler for this over.

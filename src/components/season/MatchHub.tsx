@@ -3,7 +3,7 @@
 import type { TeamId } from "@/data/teams";
 import { fmtPrice } from "@/lib/xi";
 import { activeSquad, pickCpuXI, resolveUserLineup } from "@/lib/season/lineup";
-import { playerRating } from "@/lib/season/ratings";
+import { skillLabel } from "@/lib/season/ratings";
 import { pitchReportFor } from "@/lib/season/tactics";
 import {
   computeTable,
@@ -256,7 +256,7 @@ export function MatchHub({
                   />
                   <b>{p.name}</b>
                   <small>
-                    {ROLE_CHIP[p.role]} · {p.rating}
+                    {ROLE_CHIP[p.role]} · {skillLabel(p)}
                   </small>
                 </li>
               ))}
@@ -321,7 +321,7 @@ export function MatchHub({
                     </span>
                   </div>
                   <span className='sn-xi-prev-ovr'>
-                    OVR {playerRating(p)}
+                    {skillLabel(p)}
                   </span>
                 </div>
               ))}

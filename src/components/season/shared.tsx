@@ -4,6 +4,11 @@ import type { ReactNode } from "react";
 import type { Role, TeamId } from "@/data/teams";
 import { playerTypeLabel } from "@/lib/playerType";
 import { seasonPlayer, seasonTeams } from "@/lib/season/catalog";
+import {
+  playerSkills,
+  skillLabel,
+  type SkillPlayer,
+} from "@/lib/season/ratings";
 import type { MatchPlayer } from "@/lib/season/types";
 import { impactSwapForTeam } from "@/lib/season/engine";
 import type { MatchState } from "@/lib/season/types";
@@ -260,5 +265,44 @@ export function SectionHead({
       </div>
       {right && <div className='sn-secthead-right'>{right}</div>}
     </div>
+  );
+}
+
+export function SkillText({
+  player,
+  focus = "ovr",
+}: {
+  player: SkillPlayer;
+  focus?: "ovr" | "bat" | "bowl";
+}) {
+  return <>{skillLabel(player, focus)}</>;
+}
+
+/** Squad badge: all-rounders show Bat and Bowl; others keep OVR. */
+export function SkillBadge({ player }: { player: SkillPlayer }) {
+  const skills = playerSkills(player);
+  if (player.role === "AR") {
+    return (
+      <span
+        className='sn-ovr is-split'
+        title={`All-rounder · batting ${skills.batting} · bowling ${skills.bowling} · overall ${skills.ovr}`}>
+        <span>
+          {skills.batting}
+          <small>BAT</small>
+        </span>
+        <span>
+          {skills.bowling}
+          <small>BOWL</small>
+        </span>
+      </span>
+    );
+  }
+  return (
+    <span
+      className='sn-ovr'
+      title='OVR — current ability from career cricket records'>
+      {skills.ovr}
+      <small>OVR</small>
+    </span>
   );
 }

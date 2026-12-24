@@ -14,7 +14,7 @@ import {
   superOverBattingOptions,
   superOverBowlerOptions,
 } from "@/lib/season/engine";
-import { fmtEcon, fmtOvers } from "@/lib/season/ratings";
+import { fmtEcon, fmtOvers, skillLabel } from "@/lib/season/ratings";
 import type {
   MatchPlayer,
   MatchState,
@@ -33,6 +33,7 @@ import {
   PlayerHead,
   ROLE_CHIP,
   Segmented,
+  SkillBadge,
   TeamTag,
   teamOf,
 } from "./shared";
@@ -108,9 +109,7 @@ function XIList({
                   {ROLE_CHIP[p.role]} · {p.overseas ? `${p.country} ✈` : "India"}
                 </span>
               </span>
-              <span className='sn-ovr' title='OVR — current ability from career cricket records'>
-                {p.rating}
-              </span>
+              <SkillBadge player={p} />
             </li>
           );
         })}
@@ -128,7 +127,7 @@ function XIList({
             {impact.name}
             {impactUsed && <ImpactBadge />}
             <small>
-              {ROLE_CHIP[impact.role]} · OVR {impact.rating}
+              {ROLE_CHIP[impact.role]} · {skillLabel(impact)}
               {impactUsed
                 ? replaced
                   ? ` · In for ${replaced.name}`
@@ -771,7 +770,7 @@ function SuperOverStage({
                       {mark && <ImpactBadge tone={mark} compact />}
                     </span>
                     <small>
-                      {ROLE_CHIP[p.role]} · OVR {p.rating}
+                      {ROLE_CHIP[p.role]} · {skillLabel(p, "bat")}
                     </small>
                   </span>
                   {selected && (
@@ -809,7 +808,7 @@ function SuperOverStage({
                       {mark && <ImpactBadge tone={mark} compact />}
                     </span>
                     <small>
-                      {ROLE_CHIP[p.role]} · OVR {p.rating}
+                      {ROLE_CHIP[p.role]} · {skillLabel(p, "bowl")}
                     </small>
                   </span>
                   {selected && <span className='sn-so-order'>★</span>}

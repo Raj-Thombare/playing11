@@ -13,6 +13,7 @@ import {
   requestImpact,
 } from "@/lib/season/engine";
 import { impactPlayerFitsXI } from "@/lib/season/lineup";
+import { skillLabel } from "@/lib/season/ratings";
 import { IMPACT_RULES, type MatchState } from "@/lib/season/types";
 import { Chip, ImpactBadge, PlayerHead, seasonPlayerTypeLabel, teamOf } from "./shared";
 
@@ -188,7 +189,7 @@ export function ImpactPanel({
             />
             <b>{incoming.name}</b>
             <small>
-              {seasonPlayerTypeLabel(incoming)} · {incoming.rating}
+              {seasonPlayerTypeLabel(incoming)} · {skillLabel(incoming)}
             </small>
           </div>
           <span className='sn-impact-preview-swap' aria-hidden='true'>
@@ -204,7 +205,7 @@ export function ImpactPanel({
             />
             <b>{selected.name}</b>
             <small>
-              {seasonPlayerTypeLabel(selected)} · {selected.rating}
+              {seasonPlayerTypeLabel(selected)} · {skillLabel(selected)}
             </small>
           </div>
         </div>
@@ -223,7 +224,7 @@ export function ImpactPanel({
                 {match.impactUsed && <ImpactBadge />}
               </span>
               <small>
-                {seasonPlayerTypeLabel(incoming)} · OVR {incoming.rating} ·{" "}
+                {seasonPlayerTypeLabel(incoming)} · {skillLabel(incoming)} ·{" "}
                 {incoming.overseas ? "Overseas" : "Indian"}
               </small>
             </div>
@@ -244,8 +245,8 @@ export function ImpactPanel({
               <ImpactBadge tone='out' />
             </span>
             <small>
-              Went off · {seasonPlayerTypeLabel(usedSwap.outgoing)} · OVR{" "}
-              {usedSwap.outgoing.rating}
+              Went off · {seasonPlayerTypeLabel(usedSwap.outgoing)} ·{" "}
+              {skillLabel(usedSwap.outgoing)}
             </small>
           </div>
         </div>
@@ -286,7 +287,7 @@ export function ImpactPanel({
                     <span className='sn-impact-opt-info'>
                       <b>{p.name}</b>
                       <small>
-                        {seasonPlayerTypeLabel(p)} · {p.rating}
+                        {seasonPlayerTypeLabel(p)} · {skillLabel(p)}
                         {p.overseas ? " · OS" : ""}
                       </small>
                     </span>
@@ -319,7 +320,7 @@ export function ImpactPanel({
                     <span className='sn-impact-opt-info'>
                       <b>{p.name}</b>
                       <small>
-                        {seasonPlayerTypeLabel(p)} · {p.rating}
+                        {seasonPlayerTypeLabel(p)} · {skillLabel(p)}
                         {p.overseas ? " · OS" : ""}
                       </small>
                     </span>
@@ -395,7 +396,7 @@ export function OpponentImpactPanel({ match }: { match: MatchState }) {
               {used && <ImpactBadge />}
             </span>
             <small>
-              {team.short} · {seasonPlayerTypeLabel(impact)} · OVR {impact.rating} ·{" "}
+              {team.short} · {seasonPlayerTypeLabel(impact)} · {skillLabel(impact)} ·{" "}
               {impact.overseas ? "Overseas" : "Indian"}
             </small>
           </div>
@@ -415,8 +416,8 @@ export function OpponentImpactPanel({ match }: { match: MatchState }) {
               <ImpactBadge tone='out' />
             </span>
             <small>
-              Went off · {seasonPlayerTypeLabel(usedSwap.outgoing)} · OVR{" "}
-              {usedSwap.outgoing.rating}
+              Went off · {seasonPlayerTypeLabel(usedSwap.outgoing)} ·{" "}
+              {skillLabel(usedSwap.outgoing)}
             </small>
           </div>
         </div>

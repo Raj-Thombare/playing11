@@ -13,7 +13,9 @@ import {
   bowlingAptitude,
   fieldingAptitude,
   playerRating,
+  playerSkills,
   ratingProfileOf,
+  skillLabel,
   toMatchPlayer,
 } from "@/lib/season/ratings";
 import type { MatchPlayer } from "@/lib/season/types";
@@ -779,4 +781,19 @@ test("ratings: engine aptitudes use component skills with legacy fallbacks", () 
   assert.equal(mp.bowling, profile.bowling);
   assert.equal(mp.fielding, profile.fielding);
   assert.equal(fieldingAptitude(mp), profile.fielding);
+});
+
+test("ratings: all-rounder labels show batting and bowling separately from OVR", () => {
+  const dhir = PLAYERS.find((p) => p.name === "Naman Dhir");
+  assert.ok(dhir);
+  const skills = playerSkills(dhir!);
+  assert.equal(skills.ovr, 83);
+  assert.equal(skills.batting, 83);
+  assert.equal(skills.bowling, 51);
+  assert.equal(skillLabel(dhir!), "OVR 83 · Bat 83 · Bowl 51");
+  assert.equal(skillLabel(dhir!, "bowl"), "Bowl 51 · Bat 83");
+  assert.equal(skillLabel(dhir!, "bat"), "Bat 83 · Bowl 51");
+  const bumrah = PLAYERS.find((p) => p.name === "Jasprit Bumrah");
+  assert.ok(bumrah);
+  assert.equal(skillLabel(bumrah!, "bowl"), `Bowl ${playerSkills(bumrah!).bowling}`);
 });

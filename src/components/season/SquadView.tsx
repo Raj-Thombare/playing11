@@ -16,7 +16,7 @@ import {
   resolveUserLineup,
   validateLineup,
 } from "@/lib/season/lineup";
-import { playerRating } from "@/lib/season/ratings";
+import { playerRating, skillLabel } from "@/lib/season/ratings";
 import {
   conditionLabel,
   injuredIdsForTeam,
@@ -28,7 +28,7 @@ import {
   type SeasonState,
   type UserLineup,
 } from "@/lib/season/types";
-import { Chip, PlayerHead, ROLE_CHIP, SectionHead, seasonPlayerTypeLabel, teamOf } from "./shared";
+import { Chip, PlayerHead, ROLE_CHIP, SectionHead, SkillBadge, seasonPlayerTypeLabel, teamOf } from "./shared";
 
 type LineupSlot = string | null;
 
@@ -628,12 +628,12 @@ export function SquadView({
                         <span className='sn-formchip'>
                           {conditionLabel(season.playerCondition?.[p.id])}
                         </span>
+                        {p.role === "AR" && (
+                          <span className='sn-skill-split'>{skillLabel(p)}</span>
+                        )}
                       </div>
                     </div>
-                    <span className='sn-ovr' title='OVR — current ability from career cricket records'>
-                      {playerRating(p)}
-                      <small>OVR</small>
-                    </span>
+                    <SkillBadge player={p} />
                     {pendingSwap ? (
                       <button
                         type='button'
@@ -726,12 +726,12 @@ export function SquadView({
                     <span className='sn-formchip'>
                       {conditionLabel(season.playerCondition?.[impactPick.id])}
                     </span>
+                    {impactPick.role === "AR" && (
+                      <span className='sn-skill-split'>{skillLabel(impactPick)}</span>
+                    )}
                   </div>
                 </div>
-                <span className='sn-ovr' title='OVR — current ability from career cricket records'>
-                  {playerRating(impactPick)}
-                  <small>OVR</small>
-                </span>
+                <SkillBadge player={impactPick} />
                 {pendingImpactSwap ? (
                   <button
                     type='button'
@@ -901,7 +901,7 @@ export function SquadView({
                               : ""}
                         </small>
                       </span>
-                      <span className='sn-ovr'>{playerRating(p)}</span>
+                      <SkillBadge player={p} />
                       <span className='sn-impact-opt-mark' aria-hidden='true'>
                         {preferred ? "★" : named ? "☆" : ""}
                       </span>
@@ -966,8 +966,8 @@ export function SquadView({
                         )}
                     </b>
                     <small>
-                      {seasonPlayerTypeLabel(p)} · {fmtPrice(p.price)} · OVR{" "}
-                      {playerRating(p)}
+                      {seasonPlayerTypeLabel(p)} · {fmtPrice(p.price)} ·{" "}
+                      {skillLabel(p)}
                       {p.overseas ? ` · ✈ ${p.country}` : ""}
                     </small>
                   </div>

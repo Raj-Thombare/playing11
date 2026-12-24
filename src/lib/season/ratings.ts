@@ -21,6 +21,51 @@ export function playerRating(player: Pick<Player, "id" | "role">): number {
   return ratingProfileOf(player).ovr;
 }
 
+export type SkillPlayer = Pick<Player, "id" | "role"> & {
+  rating?: number;
+  batting?: number;
+  bowling?: number;
+};
+
+/** Overall, batting and bowling skills for display. */
+export function playerSkills(player: SkillPlayer): {
+  ovr: number;
+  batting: number;
+  bowling: number;
+} {
+  const profile = ratingProfileOf(player);
+  return {
+    ovr: player.rating ?? profile.ovr,
+    batting: player.batting ?? profile.batting,
+    bowling: player.bowling ?? profile.bowling,
+  };
+}
+
+/**
+ * Compact rating text. Bowling and batting pickers show the skill that
+ * matters; all-rounders always show both Bat and Bowl so OVR is not
+ * mistaken for bowling ability.
+ */
+export function skillLabel(
+  player: SkillPlayer,
+  focus: "ovr" | "bat" | "bowl" = "ovr"
+): string {
+  const skills = playerSkills(player);
+  if (focus === "bowl") {
+    return player.role === "AR"
+      ? `Bowl ${skills.bowling} · Bat ${skills.batting}`
+      : `Bowl ${skills.bowling}`;
+  }
+  if (focus === "bat") {
+    return player.role === "AR"
+      ? `Bat ${skills.batting} · Bowl ${skills.bowling}`
+      : `Bat ${skills.batting}`;
+  }
+  return player.role === "AR"
+    ? `OVR ${skills.ovr} · Bat ${skills.batting} · Bowl ${skills.bowling}`
+    : `OVR ${skills.ovr}`;
+}
+
 export function toMatchPlayer(p: Player): MatchPlayer {
   const profile = ratingProfileOf(p);
   return {

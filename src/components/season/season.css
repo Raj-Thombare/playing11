@@ -2546,6 +2546,24 @@
   color: rgba(255, 255, 255, 0.45);
 }
 
+.season-room .sn-ovr.is-split {
+  flex-direction: row;
+  gap: 0.38rem;
+  padding: 0.14rem 0.42rem;
+}
+
+.season-room .sn-ovr.is-split > span {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 1.5rem;
+}
+
+.season-room .sn-skill-split {
+  font-variant-numeric: tabular-nums;
+  color: var(--sn-gold-2);
+}
+
 .season-room .sn-cap-tag {
   display: inline-flex;
   align-items: center;
@@ -7245,6 +7263,10 @@
 
   .season-room .sn-lineup-row .sn-ovr {
     display: none;
+  }
+
+  .season-room .sn-lineup-row .sn-ovr.is-split {
+    display: inline-flex;
   }
 
   .season-room .sn-lineup-row .sn-role-chip + span + span,
