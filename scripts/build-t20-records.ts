@@ -1,5 +1,5 @@
 /**
- * Build `src/data/t20Records.json` for the Mumbai Indians active squad from
+ * Build `src/data/t20Records.json` for the MI, RCB and GT active squads from
  * Cricsheet ball-by-ball JSON (IPL, men's T20Is and other men's T20 leagues).
  *
  * The output is raw, unweighted career evidence keyed by format and season:
@@ -11,8 +11,13 @@
  * sample-size shrinkage and format weights (IPL 60 / T20I 25 / other 15).
  *
  * Data is cached under CRICSHEET_CACHE (default OS temp dir) and downloaded
- * from https://cricsheet.org/downloads/ on demand. Only derived MI records
- * are checked in; raw Cricsheet archives are not committed.
+ * from https://cricsheet.org/downloads/ on demand. Only derived MI/RCB/GT
+ * records are checked in; raw Cricsheet archives are not committed.
+ *
+ * Three-state player identities are matched by scorecard name AND Cricsheet
+ * registry ID, so same-name players (e.g. the three Rashid Khans) are never
+ * merged. Cricsheet withholds Afghanistan men's-team and Afghanistan Premier
+ * League matches, so that coverage gap is documented in the metadata.
  *
  * Run with: npm run build:t20
  */
@@ -22,6 +27,7 @@ import path from "node:path";
 import zlib from "node:zlib";
 import { PLAYERS } from "../src/data/players";
 import type { Player, Role } from "../src/data/teams";
+import { T20_MODEL_TEAMS } from "../src/lib/ratings/t20Model";
 import type {
   T20BattingRecord,
   T20BowlingRecord,
@@ -88,32 +94,105 @@ const DATASETS: Dataset[] = [
   ...OTHER_T20,
 ];
 
-/** Verified Cricsheet scorecard names for the current MI active squad. */
-const CRICSHEET_NAMES: Record<string, string[]> = {
-  "MI-jasprit-bumrah": ["JJ Bumrah"],
-  "MI-arshdeep-singh": ["Arshdeep Singh"],
-  "MI-suryakumar-yadav": ["SA Yadav"],
-  "MI-rohit-sharma": ["RG Sharma"],
-  "MI-tilak-varma": ["Tilak Varma"],
-  "MI-naman-dhir": ["Naman Dhir"],
-  "MI-will-jacks": ["WG Jacks"],
-  "MI-sherfane-rutherford": ["SE Rutherford"],
-  "MI-shardul-thakur": ["SN Thakur"],
-  "MI-mitchell-santner": ["MJ Santner"],
-  "MI-ryan-rickelton": ["RD Rickelton"],
-  "MI-corbin-bosch": ["C Bosch"],
-  "MI-ashwani-kumar": ["Ashwani Kumar"],
-  "MI-krish-bhagat": ["Krish Bhagat"],
-  "MI-raghu-sharma": ["Raghu Sharma"],
-  "MI-quinton-de-kock": ["Q de Kock"],
-  "MI-raj-angad-bawa": ["RA Bawa"],
-  "MI-matheesha-pathirana": ["M Pathirana"],
-  "MI-sdnv-prasad": ["SDNV Prasad"],
-  "MI-jhathavedh-subramanyan": ["J Subramanyan"],
-  "MI-kartik-yadav": ["Kartik Yadav"],
+interface CricsheetIdentity {
+  /** Scorecard name as printed in Cricsheet JSON. */
+  name: string;
+  /** Cricsheet registry ID, used to separate same-name players. */
+  registryId: string;
+}
+
+/** Verified Cricsheet scorecard names + registry IDs for active MI/RCB/GT players. */
+const CRICSHEET_IDENTITIES: Record<string, CricsheetIdentity[]> = {
+  "MI-jasprit-bumrah": [{ name: "JJ Bumrah", registryId: "462411b3" }],
+  "MI-arshdeep-singh": [{ name: "Arshdeep Singh", registryId: "244048f6" }],
+  "MI-suryakumar-yadav": [{ name: "SA Yadav", registryId: "271f83cd" }],
+  "MI-rohit-sharma": [{ name: "RG Sharma", registryId: "740742ef" }],
+  "MI-tilak-varma": [{ name: "Tilak Varma", registryId: "b0482a1d" }],
+  "MI-naman-dhir": [{ name: "Naman Dhir", registryId: "fffa744b" }],
+  "MI-will-jacks": [{ name: "WG Jacks", registryId: "9caf69a1" }],
+  "MI-sherfane-rutherford": [{ name: "SE Rutherford", registryId: "d014d5ac" }],
+  "MI-shardul-thakur": [{ name: "SN Thakur", registryId: "1abb78f8" }],
+  "MI-mitchell-santner": [{ name: "MJ Santner", registryId: "e4a0deae" }],
+  "MI-ryan-rickelton": [{ name: "RD Rickelton", registryId: "e66732f8" }],
+  "MI-corbin-bosch": [{ name: "C Bosch", registryId: "172dff15" }],
+  "MI-ashwani-kumar": [{ name: "Ashwani Kumar", registryId: "d45c29b1" }],
+  "MI-krish-bhagat": [{ name: "Krish Bhagat", registryId: "e48a4814" }],
+  "MI-raghu-sharma": [{ name: "Raghu Sharma", registryId: "5b615e7c" }],
+  "MI-quinton-de-kock": [{ name: "Q de Kock", registryId: "372455c4" }],
+  "MI-raj-angad-bawa": [{ name: "RA Bawa", registryId: "ba6b2f91" }],
+  "MI-matheesha-pathirana": [{ name: "M Pathirana", registryId: "64839cb3" }],
+  "MI-sdnv-prasad": [{ name: "SDNV Prasad", registryId: "5b7c8d40" }],
+  "MI-jhathavedh-subramanyan": [{ name: "J Subramanyan", registryId: "eb19d010" }],
+  "MI-kartik-yadav": [{ name: "Kartik Yadav", registryId: "3f906330" }],
   "MI-navpreet-singh": [],
   "MI-divyansh-joshi": [],
   "MI-rahul-kumar": [],
+  "RCB-virat-kohli": [{ name: "V Kohli", registryId: "ba607b88" }],
+  "RCB-josh-hazlewood": [{ name: "JR Hazlewood", registryId: "03806cf8" }],
+  "RCB-phil-salt": [{ name: "PD Salt", registryId: "3d284ca3" }],
+  "RCB-rajat-patidar": [{ name: "RM Patidar", registryId: "c740ea83" }],
+  "RCB-jitesh-sharma": [{ name: "JM Sharma", registryId: "800d2d97" }],
+  "RCB-bhuvneshwar-kumar": [{ name: "B Kumar", registryId: "2e81a32d" }],
+  "RCB-venkatesh-iyer": [{ name: "VR Iyer", registryId: "a24be938" }],
+  "RCB-rasikh-dar": [{ name: "Rasikh Salam", registryId: "b8527c3d" }],
+  "RCB-krunal-pandya": [{ name: "KH Pandya", registryId: "5b8c830e" }],
+  "RCB-yash-dayal": [{ name: "Yash Dayal", registryId: "7210d461" }],
+  "RCB-tim-david": [{ name: "TH David", registryId: "f1f99156" }],
+  "RCB-suyash-sharma": [{ name: "Suyash Sharma", registryId: "9440ef41" }],
+  "RCB-devdutt-padikkal": [{ name: "D Padikkal", registryId: "2c25d4f5" }],
+  "RCB-jacob-duffy": [{ name: "JA Duffy", registryId: "dadbdb68" }],
+  "RCB-nuwan-thushara": [{ name: "N Thushara", registryId: "ee1b6c27" }],
+  "RCB-romario-shepherd": [{ name: "R Shepherd", registryId: "c5aef772" }],
+  "RCB-jordan-cox": [{ name: "JM Cox", registryId: "ff154ecd" }],
+  "RCB-kanishk-chouhan": [{ name: "K Chouhan", registryId: "4014f320" }],
+  "RCB-vicky-ostwal": [{ name: "VK Ostwal", registryId: "996e8568" }],
+  "RCB-abhinandan-singh": [{ name: "Abhinandan Singh", registryId: "82c10dac" }],
+  "RCB-shahrukh-khan": [{ name: "M Shahrukh Khan", registryId: "7dcb9bc9" }],
+  "RCB-manvanth-kumar": [{ name: "L Manvanth Kumar", registryId: "73aee6dd" }],
+  "RCB-pratyush-kumar": [{ name: "Pratyush Kumar", registryId: "87657dc6" }],
+  "RCB-badal-rawat": [{ name: "Badal Rawat", registryId: "5b437ef5" }],
+  "RCB-tom-curran": [{ name: "TK Curran", registryId: "e86754b2" }],
+  "GT-suryansh-shedge": [{ name: "Suryansh Shedge", registryId: "970ddd24" }],
+  "GT-rashid-khan": [{ name: "Rashid Khan", registryId: "5f547c8b" }],
+  "GT-shubman-gill": [{ name: "Shubman Gill", registryId: "b4b99816" }],
+  "GT-jos-buttler": [{ name: "JC Buttler", registryId: "99b75528" }],
+  "GT-mohammed-siraj": [{ name: "Mohammed Siraj", registryId: "2f49c897" }],
+  "GT-kagiso-rabada": [{ name: "K Rabada", registryId: "e62dd25d" }],
+  "GT-prasidh-krishna": [{ name: "M Prasidh Krishna", registryId: "85e0cf10" }],
+  "GT-harshal-patel": [{ name: "HV Patel", registryId: "f986ca1a" }],
+  "GT-sai-sudharsan": [{ name: "B Sai Sudharsan", registryId: "d5130a30" }],
+  "GT-jason-holder": [{ name: "JO Holder", registryId: "0f721006" }],
+  "GT-rahul-tewatia": [{ name: "R Tewatia", registryId: "39a2dfa8" }],
+  "GT-washington-sundar": [{ name: "Washington Sundar", registryId: "f19ccfad" }],
+  "GT-glenn-phillips": [{ name: "GD Phillips", registryId: "9a46c4e5" }],
+  "GT-r-sai-kishore": [{ name: "R Sai Kishore", registryId: "c7a995d3" }],
+  "GT-arshad-khan": [
+    { name: "Arshad Khan", registryId: "12314277" },
+    { name: "Arshad Khan (2)", registryId: "12314277" },
+  ],
+  "GT-ashok-sharma": [{ name: "Ashok Sharma", registryId: "50c09020" }],
+  "GT-jayant-yadav": [{ name: "J Yadav", registryId: "81049310" }],
+  "GT-kumar-kushagra": [{ name: "Kumar Kushagra", registryId: "57ca01b3" }],
+  "GT-anuj-rawat": [{ name: "Anuj Rawat", registryId: "c8f5f961" }],
+  "GT-nishant-sindhu": [{ name: "N Sindhu", registryId: "3cea23da" }],
+  "GT-manav-suthar": [{ name: "MJ Suthar", registryId: "025c4400" }],
+  "GT-tom-banton": [{ name: "T Banton", registryId: "25f7b7d6" }],
+  "GT-anrich-nortje": [{ name: "A Nortje", registryId: "acdc62f5" }],
+  "GT-md-kounain-quraishi": [
+    { name: "Md Kounain Quraishi", registryId: "26d4bd85" },
+  ],
+  "GT-yash-rathod": [{ name: "YV Rathod", registryId: "5e941faa" }],
+};
+
+/**
+ * Known same-name players that share a scorecard name with a mapped target.
+ * Any other registry ID for a mapped scorecard name fails the build.
+ */
+const ALLOWED_NAMESAKE_REGISTRY_IDS: Record<string, string[]> = {
+  "Rashid Khan": [
+    "69cccff3", // Rashid Khan (Nepal)
+    "1eaac48d", // Rashid Khan (Belgium)
+  ],
 };
 
 const IDENTITY_NOTES: Record<string, string> = {
@@ -127,6 +206,26 @@ const IDENTITY_NOTES: Record<string, string> = {
     "No matching Cricsheet scorecard record found; model returns the role baseline.",
   "MI-rahul-kumar":
     "Cricsheet's only Rahul Kumar (Bihar, Syed Mushtaq Ali Trophy 2020/21) bowled in both matches; probable namesake of this uncapped batter, so excluded and left on the role baseline.",
+  "RCB-rasikh-dar":
+    "Cricsheet scorecards list him as Rasikh Salam (registry ID b8527c3d); the same player, matched by registry ID.",
+  "RCB-kanishk-chouhan":
+    "Matched K Chouhan (Haryana, Syed Mushtaq Ali Trophy 2026/27) by Cricsheet registry ID 4014f320.",
+  "RCB-vicky-ostwal":
+    "Matched VK Ostwal (Maharashtra, Syed Mushtaq Ali Trophy 2026/27) by Cricsheet registry ID 996e8568.",
+  "RCB-manvanth-kumar":
+    "Matched L Manvanth Kumar (Karnataka, Syed Mushtaq Ali Trophy 2026/27) by Cricsheet registry ID 73aee6dd.",
+  "RCB-pratyush-kumar":
+    "Matched Pratyush Kumar (Jharkhand, Syed Mushtaq Ali Trophy 2026/27; born 10 Sep 2007) by Cricsheet registry ID 87657dc6.",
+  "RCB-badal-rawat":
+    "Matched Badal Rawat (Puducherry, Syed Mushtaq Ali Trophy 2026/27) by Cricsheet registry ID 5b437ef5.",
+  "GT-rashid-khan":
+    "Cricsheet registry ID 5f547c8b excludes same-name players Rashid Khan of Nepal (69cccff3) and Belgium (1eaac48d). Cricsheet withholds 166 Afghanistan men's-team/Afghanistan Premier League matches, so his Afghanistan T20Is are absent from the source data; only non-withheld IPL, league and ICC World XI T20 matches are counted.",
+  "GT-arshad-khan":
+    "Cricsheet scorecards use both Arshad Khan and Arshad Khan (2) for the same player (registry ID 12314277); both names are mapped and filtered by registry ID.",
+  "GT-md-kounain-quraishi":
+    "Matched Md Kounain Quraishi (Jharkhand, Syed Mushtaq Ali Trophy 2026/27) by Cricsheet registry ID 26d4bd85.",
+  "GT-yash-rathod":
+    "Matched YV Rathod (Vidarbha, Syed Mushtaq Ali Trophy 2021/22 and 2026/27) by Cricsheet registry ID 5e941faa.",
 };
 
 const PHASE_KEYS: T20PhaseKey[] = ["powerplay", "middle", "death"];
@@ -249,9 +348,11 @@ async function ensureDataset(ds: Dataset): Promise<string> {
 }
 
 function targetPlayers(): Player[] {
-  // Current MI active squad: excludes released and retired players.
-  return PLAYERS.filter(
-    (p) => p.team === "MI" && !p.retired && p.status !== "released"
+  // Active MI, RCB and GT squads (retired/released excluded), in T20 scope order.
+  return T20_MODEL_TEAMS.flatMap((team) =>
+    PLAYERS.filter(
+      (p) => p.team === team && !p.retired && p.status !== "released"
+    )
   );
 }
 
@@ -322,75 +423,67 @@ function sortFormatRecord(fr: T20FormatRecord): T20FormatRecord {
 
 async function main(): Promise<void> {
   const squad = targetPlayers();
-  if (squad.length !== 24) {
+  if (squad.length !== 74) {
     console.warn(
-      `Expected 24 MI active players, found ${squad.length}. Update expectations if roster changed.`
+      `Expected 74 MI/RCB/GT active players, found ${squad.length}. Update expectations if the rosters changed.`
     );
   }
   const byId = new Map(squad.map((p) => [p.id, p]));
-  const reverseNames = new Map<string, string>();
+  const identitiesByName = new Map<
+    string,
+    Array<{ playerId: string; registryId: string }>
+  >();
+  const registryOwner = new Map<string, string>();
   const players: Record<string, T20PlayerRecord> = {};
   for (const p of squad) {
-    if (!Object.prototype.hasOwnProperty.call(CRICSHEET_NAMES, p.id)) {
+    const identities = CRICSHEET_IDENTITIES[p.id];
+    if (!identities) {
       throw new Error(
-        `No Cricsheet identity mapping for active MI player ${p.id} (${p.name}) — verify and add it to CRICSHEET_NAMES in scripts/build-t20-records.ts`
+        `No Cricsheet identity mapping for active T20-scope player ${p.id} (${p.name}) — verify and add it to CRICSHEET_IDENTITIES in scripts/build-t20-records.ts`
       );
     }
-    const names = CRICSHEET_NAMES[p.id] ?? [];
+    for (const identity of identities) {
+      const { name, registryId } = identity;
+      if (!name || !registryId) {
+        throw new Error(
+          `Incomplete Cricsheet identity for ${p.id} (${p.name}): both scorecard name and registry ID are required`
+        );
+      }
+      const owner = registryOwner.get(registryId);
+      if (owner && owner !== p.id) {
+        throw new Error(
+          `Cricsheet registry ID ${registryId} is mapped to both ${owner} and ${p.id} — resolve the namesake conflict`
+        );
+      }
+      registryOwner.set(registryId, p.id);
+      const list = identitiesByName.get(name) ?? [];
+      if (
+        list.some(
+          (e) => e.playerId === p.id && e.registryId === registryId
+        )
+      ) {
+        throw new Error(
+          `Duplicate Cricsheet identity entry: ${p.id} ${name} ${registryId}`
+        );
+      }
+      list.push({ playerId: p.id, registryId });
+      identitiesByName.set(name, list);
+    }
     const rec: T20PlayerRecord = {
       name: p.name,
       role: p.role as Role,
-      cricsheetNames: names,
+      cricsheetNames: identities.map((identity) => identity.name),
       formats: {},
     };
     if (IDENTITY_NOTES[p.id]) rec.identityNote = IDENTITY_NOTES[p.id];
     players[p.id] = rec;
-    for (const n of names) {
-      if (reverseNames.has(n)) {
-        throw new Error(`Duplicate Cricsheet name mapping: ${n}`);
-      }
-      reverseNames.set(n, p.id);
-    }
   }
-
-  const registryIdByName = new Map<string, string>();
-  const registryIdByPlayer = new Map<string, string>();
-  const playerByRegistryId = new Map<string, string>();
-  const validateRegistryIdentity = (
-    present: Array<{ playerId: string; cricsheetName: string }>,
-    registryPeople: Record<string, string>
-  ) => {
-    for (const entry of present) {
-      const registryId = registryPeople[entry.cricsheetName];
-      if (!registryId) continue;
-      const knownNameId = registryIdByName.get(entry.cricsheetName);
-      if (knownNameId && knownNameId !== registryId) {
-        throw new Error(
-          `Cricsheet name "${entry.cricsheetName}" resolves to multiple registry IDs (${knownNameId}, ${registryId}) — verify identity mapping`
-        );
-      }
-      registryIdByName.set(entry.cricsheetName, registryId);
-      const knownPlayerId = registryIdByPlayer.get(entry.playerId);
-      if (knownPlayerId && knownPlayerId !== registryId) {
-        throw new Error(
-          `MI player ${entry.playerId} resolves to multiple Cricsheet registry IDs (${knownPlayerId}, ${registryId}) — verify identity mapping`
-        );
-      }
-      registryIdByPlayer.set(entry.playerId, registryId);
-      const knownPlayer = playerByRegistryId.get(registryId);
-      if (knownPlayer && knownPlayer !== entry.playerId) {
-        throw new Error(
-          `Cricsheet registry ID ${registryId} is mapped to both ${knownPlayer} and ${entry.playerId} — resolve the namesake conflict`
-        );
-      }
-      playerByRegistryId.set(registryId, entry.playerId);
-    }
-  };
 
   const competitionCounts: Record<string, number> = {};
   const seenMatchIds = new Set<string>();
   let matchesScanned = 0;
   let matchesMatched = 0;
+  let namesakeSightings = 0;
 
   for (const ds of DATASETS) {
     const dir = await ensureDataset(ds);
@@ -414,22 +507,42 @@ async function main(): Promise<void> {
       matchesScanned += 1;
       const info = j.info || {};
       const playersByTeam: Record<string, string[]> = info.players || {};
-
-      // Find target players in either XI.
-      const present: Array<{ playerId: string; cricsheetName: string }> = [];
-      for (const teamPlayers of Object.values(playersByTeam)) {
-        for (const name of teamPlayers || []) {
-          const pid = reverseNames.get(name);
-          if (pid) present.push({ playerId: pid, cricsheetName: name });
-        }
-      }
-      if (!present.length) continue;
-
       const registryPeople: Record<string, string> =
         info.registry?.people && typeof info.registry.people === "object"
           ? info.registry.people
           : {};
-      validateRegistryIdentity(present, registryPeople);
+
+      // Find target players in either XI by scorecard name AND registry ID.
+      // Same-name players with a different registry ID are namesakes and are
+      // skipped; only explicitly documented namesake IDs are tolerated.
+      const present = new Map<string, string>(); // playerId -> scorecard name
+      for (const teamPlayers of Object.values(playersByTeam)) {
+        for (const name of teamPlayers || []) {
+          const candidates = identitiesByName.get(name);
+          if (!candidates) continue;
+          const registryId = registryPeople[name];
+          if (!registryId) {
+            throw new Error(
+              `Cricsheet scorecard name "${name}" has no registry ID in ${ds.dir}/${file} — cannot verify identity`
+            );
+          }
+          const match = candidates.find((c) => c.registryId === registryId);
+          if (match) {
+            if (!present.has(match.playerId)) {
+              present.set(match.playerId, name);
+            }
+            continue;
+          }
+          const allowedNamesakes = ALLOWED_NAMESAKE_REGISTRY_IDS[name] ?? [];
+          if (!allowedNamesakes.includes(registryId)) {
+            throw new Error(
+              `Unexpected Cricsheet registry ID ${registryId} for scorecard name "${name}" in ${ds.dir}/${file} (mapped to ${candidates.map((c) => c.registryId).join(", ")})`
+            );
+          }
+          namesakeSightings += 1;
+        }
+      }
+      if (!present.size) continue;
 
       const innings = Array.isArray(j.innings) ? j.innings : [];
       const playingInnings = innings.filter(
@@ -447,11 +560,7 @@ async function main(): Promise<void> {
       seenMatchIds.add(matchId);
       matchesMatched += 1;
 
-      // A player can only appear once in a match.
-      const deduped = new Map<string, string>();
-      for (const entry of present) deduped.set(entry.playerId, entry.cricsheetName);
-
-      for (const [playerId, cricsheetName] of deduped) {
+      for (const [playerId, cricsheetName] of present) {
         const rec = players[playerId];
         if (!rec || !byId.has(playerId)) continue;
         const fr = ensureFormat(rec, ds.format);
@@ -546,7 +655,7 @@ async function main(): Promise<void> {
 
   const payload: T20RecordsFile = {
     meta: {
-      title: "T20 career records for the Mumbai Indians active squad",
+      title: "T20 career records for the MI, RCB and GT active squads",
       source:
         "Cricsheet ball-by-ball JSON (https://cricsheet.org): IPL, men's T20 internationals and men's T20 competitions listed below. Super Overs excluded.",
       generatedAt: new Date().toISOString().slice(0, 10),
@@ -560,7 +669,7 @@ async function main(): Promise<void> {
       },
       players: squad.length,
       notes:
-        "Raw, unweighted career evidence stored by format and calendar season. Recency weighting, sample-shrinkage and the 60/25/15 format blend live in the T20 rating model. Only the MI active squad is updated by this T20 model for now; namesakes with conflicting roles are excluded and documented per player.",
+        "Raw, unweighted career evidence stored by format and calendar season for the MI, RCB and GT active squads. Recency weighting, sample-shrinkage and the 60/25/15 format blend live in the T20 rating model. Players are matched by scorecard name and Cricsheet registry ID; namesakes are excluded and identity/coverage notes are recorded per player. Cricsheet withholds 166 Afghanistan men's-team and Afghanistan Premier League matches, so Afghanistan T20Is (including Rashid Khan's) and Afghan-opposition matches are absent from the source data and are not fabricated.",
     },
     players: orderedPlayers,
   };
@@ -568,10 +677,10 @@ async function main(): Promise<void> {
   const outPath = path.join(process.cwd(), "src", "data", "t20Records.json");
   fs.writeFileSync(outPath, JSON.stringify(payload, null, 2) + "\n", "utf8");
   console.log(
-    `Scanned ${matchesScanned} matches, matched ${matchesMatched} MI-squad matches across ${DATASETS.length} T20 datasets.`
+    `Scanned ${matchesScanned} matches, matched ${matchesMatched} MI/RCB/GT-squad matches across ${DATASETS.length} T20 datasets (skipped ${namesakeSightings} namesake sightings).`
   );
   console.log(
-    `Wrote T20 records for ${squad.length} MI players to ${outPath}.`
+    `Wrote T20 records for ${squad.length} MI/RCB/GT players to ${outPath}.`
   );
   for (const p of squad) {
     const rec = orderedPlayers[p.id];

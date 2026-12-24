@@ -2,25 +2,25 @@
   "meta": {
     "modelVersion": "stats-v1",
     "referenceDate": "2027-04-01",
-    "source": "General model: IPL career records (src/data/players.ts) + international/domestic career records (src/data/careerRecords.json). MI active squad: T20-only model using Cricsheet IPL, men's T20I and other men's T20 records (src/data/t20Records.json).",
+    "source": "General model: IPL career records (src/data/players.ts) + international/domestic career records (src/data/careerRecords.json). MI, RCB and GT active squads: T20-only model using Cricsheet IPL, men's T20I and other men's T20 records (src/data/t20Records.json).",
     "scale": "OVR 1–100 current ability, mapped from role/format-normalised z-scores against T20/first-class benchmarks. Potential and match-day traits are separate fields, never folded into OVR.",
     "players": 489,
     "careerRecords": 349,
     "bySource": {
-      "career-record": 310,
-      "ipl-only": 16,
-      "role-baseline": 163
+      "career-record": 317,
+      "ipl-only": 15,
+      "role-baseline": 157
     },
     "byConfidence": {
-      "low": 266,
-      "medium": 85,
+      "low": 263,
+      "medium": 88,
       "high": 138
     },
-    "notes": "Ratings depend only on cricket records: no auction price, bid, reserve or retention fee is passed to either model. MI active-squad profiles use T20 data only (IPL 60%, T20Is 25%, other T20s 15%, redistributed when missing; recent seasons weighted more; small samples shrunk; role defaults for no usable sample) and carry model t20-stats-v2. All other players keep the general stats-v1 model. Compare-and-rebuild via npm run build:ratings.",
+    "notes": "Ratings depend only on cricket records: no auction price, bid, reserve or retention fee is passed to either model. MI, RCB and GT active-squad profiles use T20 data only (IPL 60%, T20Is 25%, other T20s 15%, redistributed when missing; recent seasons weighted more; small samples shrunk; role defaults for no usable sample) and carry model t20-stats-v2. Cricsheet withholds 166 Afghanistan men's-team/Afghanistan Premier League matches, so Afghanistan T20Is (including Rashid Khan's) and Afghan-opposition matches are absent from the T20 evidence source. All other players keep the general stats-v1 model. Compare-and-rebuild via npm run build:ratings.",
     "t20Model": {
       "version": "t20-stats-v2",
-      "scope": "MI active squad only; all other players retain the general stats-v1 profile",
-      "players": 24,
+      "scope": "MI, RCB and GT active squads only; all other players retain the general stats-v1 profile",
+      "players": 74,
       "recordsFile": "src/data/t20Records.json",
       "source": "Cricsheet ball-by-ball JSON (https://cricsheet.org): IPL, men's T20 internationals and men's T20 competitions listed below. Super Overs excluded.",
       "formatWeights": {
@@ -2262,16 +2262,16 @@
       "sampleMatches": 14
     },
     "RCB-virat-kohli": {
-      "ovr": 90,
-      "batting": 91,
-      "bowling": 46,
-      "fielding": 63,
-      "potential": 90,
-      "xFactor": 37,
-      "consistency": 85,
+      "ovr": 91,
+      "batting": 92,
+      "bowling": 19,
+      "fielding": 70,
+      "potential": 91,
+      "xFactor": 41,
+      "consistency": 84,
       "bigMatch": 77,
-      "adaptability": 73,
-      "experience": 100,
+      "adaptability": 71,
+      "experience": 99,
       "age": 38,
       "ageKnown": true,
       "trajectory": "reinvented",
@@ -2279,47 +2279,144 @@
       "source": "career-record",
       "formats": [
         "ipl",
-        "test",
-        "odi",
         "t20i"
       ],
-      "sampleMatches": 849
+      "sampleMatches": 400,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 898.37,
+            "balls": 598.54,
+            "strikeRate": 150.09
+          },
+          "middle": {
+            "runs": 796.15,
+            "balls": 607.68,
+            "strikeRate": 131.01
+          },
+          "death": {
+            "runs": 233.17,
+            "balls": 121.82,
+            "strikeRate": 191.41
+          }
+        },
+        "bowling": {
+          "middle": {
+            "runs": 3.98,
+            "balls": 2.87,
+            "wickets": 0.05,
+            "economy": 8.32
+          },
+          "death": {
+            "runs": 1.34,
+            "balls": 0.85,
+            "wickets": 0,
+            "economy": 9.46
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.7422,
+          "matches": 282,
+          "weightedBattingBalls": 1642,
+          "weightedBowlingBalls": 3,
+          "batting": 96
+        },
+        "t20i": {
+          "share": 0.2578,
+          "matches": 118,
+          "weightedBattingBalls": 429,
+          "weightedBowlingBalls": 5,
+          "batting": 84
+        }
+      }
     },
     "RCB-josh-hazlewood": {
       "ovr": 84,
-      "batting": 59,
+      "batting": 23,
       "bowling": 85,
-      "fielding": 66,
+      "fielding": 65,
       "potential": 84,
       "xFactor": 42,
-      "consistency": 82,
-      "bigMatch": 75,
-      "adaptability": 70,
-      "experience": 97,
+      "consistency": 74,
+      "bigMatch": 69,
+      "adaptability": 64,
+      "experience": 78,
       "age": 36,
       "ageKnown": true,
-      "trajectory": "reinvented",
+      "trajectory": "declining",
       "confidence": "high",
       "source": "career-record",
       "formats": [
         "ipl",
-        "test",
-        "odi",
         "t20i"
       ],
-      "sampleMatches": 286
+      "sampleMatches": 128,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "middle": {
+            "runs": 0.45,
+            "balls": 2.78,
+            "strikeRate": 16.19
+          },
+          "death": {
+            "runs": 5.71,
+            "balls": 6.99,
+            "strikeRate": 81.69
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 434.89,
+            "balls": 326.61,
+            "wickets": 17.65,
+            "economy": 7.99
+          },
+          "middle": {
+            "runs": 163.65,
+            "balls": 117.22,
+            "wickets": 7.46,
+            "economy": 8.38
+          },
+          "death": {
+            "runs": 270.68,
+            "balls": 162.95,
+            "wickets": 12.09,
+            "economy": 9.97
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.7256,
+          "matches": 52,
+          "weightedBattingBalls": 11,
+          "weightedBowlingBalls": 679,
+          "bowling": 85
+        },
+        "t20i": {
+          "share": 0.2744,
+          "matches": 58,
+          "weightedBattingBalls": 8,
+          "weightedBowlingBalls": 462,
+          "bowling": 88
+        }
+      }
     },
     "RCB-phil-salt": {
-      "ovr": 82,
-      "batting": 83,
+      "ovr": 84,
+      "batting": 85,
       "bowling": 19,
-      "fielding": 70,
-      "potential": 83,
-      "xFactor": 60,
-      "consistency": 76,
-      "bigMatch": 72,
-      "adaptability": 63,
-      "experience": 90,
+      "fielding": 72,
+      "potential": 85,
+      "xFactor": 59,
+      "consistency": 79,
+      "bigMatch": 75,
+      "adaptability": 66,
+      "experience": 97,
       "age": 30,
       "ageKnown": true,
       "trajectory": "plateau",
@@ -2327,23 +2424,66 @@
       "source": "career-record",
       "formats": [
         "ipl",
-        "odi",
         "t20i",
-        "fc"
+        "t20"
       ],
-      "sampleMatches": 199
+      "sampleMatches": 309,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 673.59,
+            "balls": 423.4,
+            "strikeRate": 159.09
+          },
+          "middle": {
+            "runs": 351.19,
+            "balls": 220.01,
+            "strikeRate": 159.62
+          },
+          "death": {
+            "runs": 51.35,
+            "balls": 25.65,
+            "strikeRate": 200.19
+          }
+        },
+        "bowling": {}
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.5724,
+          "matches": 40,
+          "weightedBattingBalls": 482,
+          "weightedBowlingBalls": 0,
+          "batting": 89
+        },
+        "t20i": {
+          "share": 0.2635,
+          "matches": 70,
+          "weightedBattingBalls": 754,
+          "weightedBowlingBalls": 0,
+          "batting": 90
+        },
+        "otherT20": {
+          "share": 0.1641,
+          "matches": 199,
+          "weightedBattingBalls": 1184,
+          "weightedBowlingBalls": 0,
+          "batting": 64
+        }
+      }
     },
     "RCB-rajat-patidar": {
-      "ovr": 68,
-      "batting": 68,
+      "ovr": 85,
+      "batting": 87,
       "bowling": 19,
-      "fielding": 66,
-      "potential": 68,
-      "xFactor": 46,
-      "consistency": 61,
-      "bigMatch": 58,
-      "adaptability": 56,
-      "experience": 56,
+      "fielding": 67,
+      "potential": 85,
+      "xFactor": 62,
+      "consistency": 67,
+      "bigMatch": 66,
+      "adaptability": 59,
+      "experience": 68,
       "age": 33,
       "ageKnown": true,
       "trajectory": "plateau",
@@ -2351,22 +2491,58 @@
       "source": "career-record",
       "formats": [
         "ipl",
-        "test",
-        "odi"
+        "t20"
       ],
-      "sampleMatches": 70
+      "sampleMatches": 98,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 123.39,
+            "balls": 111.82,
+            "strikeRate": 110.35
+          },
+          "middle": {
+            "runs": 667.41,
+            "balls": 378.63,
+            "strikeRate": 176.27
+          },
+          "death": {
+            "runs": 201.95,
+            "balls": 91.26,
+            "strikeRate": 221.29
+          }
+        },
+        "bowling": {}
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.8317,
+          "matches": 57,
+          "weightedBattingBalls": 632,
+          "weightedBowlingBalls": 0,
+          "batting": 87
+        },
+        "otherT20": {
+          "share": 0.1683,
+          "matches": 41,
+          "weightedBattingBalls": 334,
+          "weightedBowlingBalls": 0,
+          "batting": 86
+        }
+      }
     },
     "RCB-jitesh-sharma": {
-      "ovr": 57,
-      "batting": 56,
+      "ovr": 61,
+      "batting": 59,
       "bowling": 19,
-      "fielding": 77,
-      "potential": 57,
-      "xFactor": 42,
-      "consistency": 72,
-      "bigMatch": 65,
+      "fielding": 81,
+      "potential": 61,
+      "xFactor": 43,
+      "consistency": 70,
+      "bigMatch": 64,
       "adaptability": 65,
-      "experience": 86,
+      "experience": 80,
       "age": 33,
       "ageKnown": true,
       "trajectory": "plateau",
@@ -2375,22 +2551,65 @@
       "formats": [
         "ipl",
         "t20i",
-        "fc",
-        "listA"
+        "t20"
       ],
-      "sampleMatches": 166
+      "sampleMatches": 138,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 13.2,
+            "balls": 16.07,
+            "strikeRate": 82.14
+          },
+          "middle": {
+            "runs": 294.16,
+            "balls": 209.44,
+            "strikeRate": 140.45
+          },
+          "death": {
+            "runs": 248.18,
+            "balls": 137.88,
+            "strikeRate": 180
+          }
+        },
+        "bowling": {}
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.7748,
+          "matches": 71,
+          "weightedBattingBalls": 415,
+          "weightedBowlingBalls": 0,
+          "batting": 54
+        },
+        "t20i": {
+          "share": 0.072,
+          "matches": 13,
+          "weightedBattingBalls": 49,
+          "weightedBowlingBalls": 0,
+          "batting": 63
+        },
+        "otherT20": {
+          "share": 0.1532,
+          "matches": 54,
+          "weightedBattingBalls": 252,
+          "weightedBowlingBalls": 0,
+          "batting": 88
+        }
+      }
     },
     "RCB-bhuvneshwar-kumar": {
-      "ovr": 79,
-      "batting": 60,
-      "bowling": 80,
-      "fielding": 62,
-      "potential": 79,
-      "xFactor": 43,
-      "consistency": 82,
-      "bigMatch": 75,
+      "ovr": 75,
+      "batting": 40,
+      "bowling": 76,
+      "fielding": 59,
+      "potential": 75,
+      "xFactor": 37,
+      "consistency": 81,
+      "bigMatch": 73,
       "adaptability": 72,
-      "experience": 99,
+      "experience": 97,
       "age": 37,
       "ageKnown": true,
       "trajectory": "reinvented",
@@ -2398,23 +2617,87 @@
       "source": "career-record",
       "formats": [
         "ipl",
-        "test",
-        "odi",
-        "t20i"
+        "t20i",
+        "t20"
       ],
-      "sampleMatches": 421
+      "sampleMatches": 313,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 0.11,
+            "balls": 0.17,
+            "strikeRate": 64.71
+          },
+          "middle": {
+            "runs": 17.04,
+            "balls": 21.55,
+            "strikeRate": 79.07
+          },
+          "death": {
+            "runs": 58.44,
+            "balls": 57.69,
+            "strikeRate": 101.3
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 665.31,
+            "balls": 557.13,
+            "wickets": 26.71,
+            "economy": 7.17
+          },
+          "middle": {
+            "runs": 122.75,
+            "balls": 74.35,
+            "wickets": 1.67,
+            "economy": 9.91
+          },
+          "death": {
+            "runs": 535.44,
+            "balls": 324.69,
+            "wickets": 21.66,
+            "economy": 9.89
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.6735,
+          "matches": 206,
+          "weightedBattingBalls": 106,
+          "weightedBowlingBalls": 1265,
+          "batting": 58,
+          "bowling": 85
+        },
+        "t20i": {
+          "share": 0.2324,
+          "matches": 91,
+          "weightedBattingBalls": 23,
+          "weightedBowlingBalls": 417,
+          "bowling": 53
+        },
+        "otherT20": {
+          "share": 0.0941,
+          "matches": 16,
+          "weightedBattingBalls": 40,
+          "weightedBowlingBalls": 195,
+          "batting": 60,
+          "bowling": 73
+        }
+      }
     },
     "RCB-venkatesh-iyer": {
-      "ovr": 81,
-      "batting": 82,
-      "bowling": 48,
-      "fielding": 63,
-      "potential": 81,
-      "xFactor": 45,
-      "consistency": 69,
-      "bigMatch": 66,
-      "adaptability": 66,
-      "experience": 70,
+      "ovr": 87,
+      "batting": 88,
+      "bowling": 50,
+      "fielding": 61,
+      "potential": 87,
+      "xFactor": 51,
+      "consistency": 71,
+      "bigMatch": 68,
+      "adaptability": 65,
+      "experience": 74,
       "age": 32,
       "ageKnown": true,
       "trajectory": "plateau",
@@ -2422,44 +2705,157 @@
       "source": "career-record",
       "formats": [
         "ipl",
-        "odi",
-        "t20i",
-        "fc"
+        "t20"
       ],
-      "sampleMatches": 101
+      "sampleMatches": 113,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 257.53,
+            "balls": 167.87,
+            "strikeRate": 153.41
+          },
+          "middle": {
+            "runs": 309.77,
+            "balls": 220.33,
+            "strikeRate": 140.59
+          },
+          "death": {
+            "runs": 137.75,
+            "balls": 82.2,
+            "strikeRate": 167.58
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 4.17,
+            "balls": 3.39,
+            "wickets": 0.12,
+            "economy": 7.38
+          },
+          "middle": {
+            "runs": 35.31,
+            "balls": 19.99,
+            "wickets": 0.77,
+            "economy": 10.6
+          },
+          "death": {
+            "runs": 16.37,
+            "balls": 9.62,
+            "wickets": 0.51,
+            "economy": 10.21
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.4443,
+          "matches": 68,
+          "weightedBattingBalls": 558,
+          "weightedBowlingBalls": 23,
+          "batting": 92
+        },
+        "otherT20": {
+          "share": 0.5557,
+          "matches": 36,
+          "weightedBattingBalls": 145,
+          "weightedBowlingBalls": 97,
+          "batting": 73,
+          "bowling": 60
+        }
+      }
     },
     "RCB-rasikh-dar": {
-      "ovr": 58,
-      "batting": 48,
-      "bowling": 58,
-      "fielding": 58,
-      "potential": 58,
-      "xFactor": 34,
-      "consistency": 44,
-      "bigMatch": 41,
-      "adaptability": 39,
-      "experience": 26,
+      "ovr": 69,
+      "batting": 44,
+      "bowling": 69,
+      "fielding": 62,
+      "potential": 69,
+      "xFactor": 39,
+      "consistency": 52,
+      "bigMatch": 48,
+      "adaptability": 47,
+      "experience": 40,
       "age": null,
       "ageKnown": false,
       "trajectory": "unknown",
       "confidence": "medium",
-      "source": "ipl-only",
+      "source": "career-record",
       "formats": [
-        "ipl"
+        "ipl",
+        "t20"
       ],
-      "sampleMatches": 26
+      "sampleMatches": 44,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 4.14,
+            "balls": 2.56,
+            "strikeRate": 161.72
+          },
+          "middle": {
+            "runs": 29.87,
+            "balls": 22.01,
+            "strikeRate": 135.71
+          },
+          "death": {
+            "runs": 18.16,
+            "balls": 13.13,
+            "strikeRate": 138.31
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 184.53,
+            "balls": 124.7,
+            "wickets": 4.41,
+            "economy": 8.88
+          },
+          "middle": {
+            "runs": 205.8,
+            "balls": 120.23,
+            "wickets": 6.92,
+            "economy": 10.27
+          },
+          "death": {
+            "runs": 176.32,
+            "balls": 112.55,
+            "wickets": 11.68,
+            "economy": 9.4
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.8227,
+          "matches": 25,
+          "weightedBattingBalls": 21,
+          "weightedBowlingBalls": 377,
+          "bowling": 69
+        },
+        "otherT20": {
+          "share": 0.1773,
+          "matches": 19,
+          "weightedBattingBalls": 105,
+          "weightedBowlingBalls": 276,
+          "batting": 80,
+          "bowling": 73
+        }
+      }
     },
     "RCB-krunal-pandya": {
-      "ovr": 80,
-      "batting": 65,
-      "bowling": 79,
-      "fielding": 64,
-      "potential": 80,
-      "xFactor": 35,
-      "consistency": 77,
-      "bigMatch": 74,
-      "adaptability": 78,
-      "experience": 85,
+      "ovr": 78,
+      "batting": 62,
+      "bowling": 78,
+      "fielding": 63,
+      "potential": 78,
+      "xFactor": 33,
+      "consistency": 80,
+      "bigMatch": 76,
+      "adaptability": 83,
+      "experience": 92,
       "age": 36,
       "ageKnown": true,
       "trajectory": "reinvented",
@@ -2467,10 +2863,75 @@
       "source": "career-record",
       "formats": [
         "ipl",
-        "odi",
-        "t20i"
+        "t20i",
+        "t20"
       ],
-      "sampleMatches": 160
+      "sampleMatches": 217,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 27.27,
+            "balls": 30.52,
+            "strikeRate": 89.35
+          },
+          "middle": {
+            "runs": 302.7,
+            "balls": 249.84,
+            "strikeRate": 121.16
+          },
+          "death": {
+            "runs": 214.91,
+            "balls": 137.92,
+            "strikeRate": 155.82
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 192.3,
+            "balls": 140.62,
+            "wickets": 4.65,
+            "economy": 8.21
+          },
+          "middle": {
+            "runs": 763.44,
+            "balls": 612.19,
+            "wickets": 26.05,
+            "economy": 7.48
+          },
+          "death": {
+            "runs": 103.51,
+            "balls": 62.36,
+            "wickets": 4.95,
+            "economy": 9.96
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.8105,
+          "matches": 158,
+          "weightedBattingBalls": 496,
+          "weightedBowlingBalls": 990,
+          "batting": 63,
+          "bowling": 81
+        },
+        "t20i": {
+          "share": 0.0317,
+          "matches": 19,
+          "weightedBattingBalls": 13,
+          "weightedBowlingBalls": 51,
+          "bowling": 70
+        },
+        "otherT20": {
+          "share": 0.1579,
+          "matches": 40,
+          "weightedBattingBalls": 255,
+          "weightedBowlingBalls": 384,
+          "batting": 64,
+          "bowling": 69
+        }
+      }
     },
     "RCB-mangesh-yadav": {
       "ovr": 60,
@@ -2494,39 +2955,89 @@
       "sampleMatches": 9
     },
     "RCB-yash-dayal": {
-      "ovr": 56,
-      "batting": 48,
-      "bowling": 56,
-      "fielding": 62,
-      "potential": 58,
-      "xFactor": 32,
-      "consistency": 64,
-      "bigMatch": 57,
-      "adaptability": 54,
-      "experience": 62,
+      "ovr": 54,
+      "batting": 23,
+      "bowling": 54,
+      "fielding": 59,
+      "potential": 56,
+      "xFactor": 31,
+      "consistency": 60,
+      "bigMatch": 54,
+      "adaptability": 52,
+      "experience": 55,
       "age": 29,
       "ageKnown": true,
       "trajectory": "peak",
-      "confidence": "high",
+      "confidence": "medium",
       "source": "career-record",
       "formats": [
         "ipl",
-        "fc",
-        "listA"
+        "t20"
       ],
-      "sampleMatches": 83
+      "sampleMatches": 67,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "middle": {
+            "runs": 0.07,
+            "balls": 0.79,
+            "strikeRate": 8.86
+          },
+          "death": {
+            "runs": 2.63,
+            "balls": 4.89,
+            "strikeRate": 53.78
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 362.11,
+            "balls": 230.36,
+            "wickets": 7.99,
+            "economy": 9.43
+          },
+          "middle": {
+            "runs": 135.22,
+            "balls": 101.34,
+            "wickets": 4.72,
+            "economy": 8.01
+          },
+          "death": {
+            "runs": 208.26,
+            "balls": 113.89,
+            "wickets": 8.24,
+            "economy": 10.97
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.8666,
+          "matches": 43,
+          "weightedBattingBalls": 6,
+          "weightedBowlingBalls": 486,
+          "bowling": 54
+        },
+        "otherT20": {
+          "share": 0.1334,
+          "matches": 24,
+          "weightedBattingBalls": 2,
+          "weightedBowlingBalls": 184,
+          "bowling": 57
+        }
+      }
     },
     "RCB-tim-david": {
-      "ovr": 66,
-      "batting": 66,
-      "bowling": 40,
-      "fielding": 68,
-      "potential": 67,
-      "xFactor": 52,
-      "consistency": 70,
-      "bigMatch": 65,
-      "adaptability": 60,
-      "experience": 81,
+      "ovr": 78,
+      "batting": 79,
+      "bowling": 44,
+      "fielding": 72,
+      "potential": 79,
+      "xFactor": 58,
+      "consistency": 79,
+      "bigMatch": 74,
+      "adaptability": 67,
+      "experience": 98,
       "age": 31,
       "ageKnown": true,
       "trajectory": "plateau",
@@ -2534,22 +3045,86 @@
       "source": "career-record",
       "formats": [
         "ipl",
-        "odi",
-        "t20i"
+        "t20i",
+        "t20"
       ],
-      "sampleMatches": 139
+      "sampleMatches": 341,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 40.11,
+            "balls": 25.53,
+            "strikeRate": 157.11
+          },
+          "middle": {
+            "runs": 427.55,
+            "balls": 288.34,
+            "strikeRate": 148.28
+          },
+          "death": {
+            "runs": 475.3,
+            "balls": 246.17,
+            "strikeRate": 193.08
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 15.36,
+            "balls": 10.86,
+            "wickets": 0.26,
+            "economy": 8.49
+          },
+          "middle": {
+            "runs": 44.06,
+            "balls": 26.86,
+            "wickets": 0.36,
+            "economy": 9.84
+          },
+          "death": {
+            "runs": 8.43,
+            "balls": 6.17,
+            "wickets": 0.5,
+            "economy": 8.2
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.5752,
+          "matches": 66,
+          "weightedBattingBalls": 413,
+          "weightedBowlingBalls": 6,
+          "batting": 82
+        },
+        "t20i": {
+          "share": 0.251,
+          "matches": 78,
+          "weightedBattingBalls": 471,
+          "weightedBowlingBalls": 23,
+          "batting": 77
+        },
+        "otherT20": {
+          "share": 0.1739,
+          "matches": 197,
+          "weightedBattingBalls": 1177,
+          "weightedBowlingBalls": 200,
+          "batting": 71,
+          "bowling": 61
+        }
+      }
     },
     "RCB-suyash-sharma": {
-      "ovr": 55,
-      "batting": 47,
-      "bowling": 54,
-      "fielding": 57,
-      "potential": 63,
-      "xFactor": 49,
-      "consistency": 44,
-      "bigMatch": 43,
-      "adaptability": 42,
-      "experience": 34,
+      "ovr": 50,
+      "batting": 21,
+      "bowling": 50,
+      "fielding": 51,
+      "potential": 58,
+      "xFactor": 43,
+      "consistency": 50,
+      "bigMatch": 46,
+      "adaptability": 47,
+      "experience": 48,
       "age": 23,
       "ageKnown": true,
       "trajectory": "rising",
@@ -2557,21 +3132,67 @@
       "source": "career-record",
       "formats": [
         "ipl",
-        "listA"
+        "t20"
       ],
-      "sampleMatches": 35
+      "sampleMatches": 55,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "death": {
+            "runs": 0.83,
+            "balls": 1.49,
+            "strikeRate": 55.7
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 24.91,
+            "balls": 19.06,
+            "wickets": 1.86,
+            "economy": 7.84
+          },
+          "middle": {
+            "runs": 674.61,
+            "balls": 456.2,
+            "wickets": 14.74,
+            "economy": 8.87
+          },
+          "death": {
+            "runs": 85.69,
+            "balls": 60.14,
+            "wickets": 2.95,
+            "economy": 8.55
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.8365,
+          "matches": 39,
+          "weightedBattingBalls": 0,
+          "weightedBowlingBalls": 582,
+          "bowling": 44
+        },
+        "otherT20": {
+          "share": 0.1635,
+          "matches": 16,
+          "weightedBattingBalls": 9,
+          "weightedBowlingBalls": 299,
+          "bowling": 84
+        }
+      }
     },
     "RCB-devdutt-padikkal": {
-      "ovr": 67,
-      "batting": 67,
+      "ovr": 63,
+      "batting": 63,
       "bowling": 19,
-      "fielding": 58,
-      "potential": 72,
+      "fielding": 71,
+      "potential": 69,
       "xFactor": 48,
-      "consistency": 57,
-      "bigMatch": 53,
-      "adaptability": 50,
-      "experience": 58,
+      "consistency": 63,
+      "bigMatch": 58,
+      "adaptability": 54,
+      "experience": 74,
       "age": 26,
       "ageKnown": true,
       "trajectory": "peak",
@@ -2579,46 +3200,58 @@
       "source": "career-record",
       "formats": [
         "ipl",
-        "test",
-        "t20i"
+        "t20"
       ],
-      "sampleMatches": 73
+      "sampleMatches": 116,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 451.97,
+            "balls": 310.57,
+            "strikeRate": 145.53
+          },
+          "middle": {
+            "runs": 482.3,
+            "balls": 343.53,
+            "strikeRate": 140.4
+          },
+          "death": {
+            "runs": 50.58,
+            "balls": 33.78,
+            "strikeRate": 149.73
+          }
+        },
+        "bowling": {}
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.9123,
+          "matches": 90,
+          "weightedBattingBalls": 754,
+          "weightedBowlingBalls": 0,
+          "batting": 64
+        },
+        "otherT20": {
+          "share": 0.0877,
+          "matches": 24,
+          "weightedBattingBalls": 110,
+          "weightedBowlingBalls": 0,
+          "batting": 59
+        }
+      }
     },
     "RCB-jacob-duffy": {
-      "ovr": 76,
-      "batting": 59,
-      "bowling": 76,
-      "fielding": 66,
-      "potential": 76,
-      "xFactor": 44,
-      "consistency": 67,
-      "bigMatch": 63,
-      "adaptability": 59,
-      "experience": 66,
-      "age": 32,
-      "ageKnown": true,
-      "trajectory": "plateau",
-      "confidence": "high",
-      "source": "career-record",
-      "formats": [
-        "ipl",
-        "test",
-        "odi",
-        "t20i"
-      ],
-      "sampleMatches": 92
-    },
-    "RCB-nuwan-thushara": {
-      "ovr": 68,
-      "batting": 52,
-      "bowling": 69,
-      "fielding": 54,
-      "potential": 68,
-      "xFactor": 37,
-      "consistency": 64,
-      "bigMatch": 60,
-      "adaptability": 58,
-      "experience": 61,
+      "ovr": 66,
+      "batting": 28,
+      "bowling": 66,
+      "fielding": 65,
+      "potential": 66,
+      "xFactor": 41,
+      "consistency": 71,
+      "bigMatch": 65,
+      "adaptability": 63,
+      "experience": 78,
       "age": 32,
       "ageKnown": true,
       "trajectory": "plateau",
@@ -2627,10 +3260,144 @@
       "formats": [
         "ipl",
         "t20i",
-        "fc",
-        "listA"
+        "t20"
       ],
-      "sampleMatches": 79
+      "sampleMatches": 130,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "middle": {
+            "runs": 0.66,
+            "balls": 0.77,
+            "strikeRate": 85.71
+          },
+          "death": {
+            "runs": 20.82,
+            "balls": 17.58,
+            "strikeRate": 118.43
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 359.18,
+            "balls": 247.64,
+            "wickets": 13.52,
+            "economy": 8.7
+          },
+          "middle": {
+            "runs": 103.62,
+            "balls": 76.58,
+            "wickets": 4.82,
+            "economy": 8.12
+          },
+          "death": {
+            "runs": 177.45,
+            "balls": 109.01,
+            "wickets": 8.17,
+            "economy": 9.77
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.422,
+          "matches": 6,
+          "weightedBattingBalls": 0,
+          "weightedBowlingBalls": 144,
+          "bowling": 61
+        },
+        "t20i": {
+          "share": 0.3685,
+          "matches": 51,
+          "weightedBattingBalls": 28,
+          "weightedBowlingBalls": 699,
+          "bowling": 79
+        },
+        "otherT20": {
+          "share": 0.2095,
+          "matches": 73,
+          "weightedBattingBalls": 37,
+          "weightedBowlingBalls": 543,
+          "batting": 52,
+          "bowling": 52
+        }
+      }
+    },
+    "RCB-nuwan-thushara": {
+      "ovr": 63,
+      "batting": 23,
+      "bowling": 63,
+      "fielding": 58,
+      "potential": 63,
+      "xFactor": 41,
+      "consistency": 67,
+      "bigMatch": 61,
+      "adaptability": 61,
+      "experience": 71,
+      "age": 32,
+      "ageKnown": true,
+      "trajectory": "plateau",
+      "confidence": "high",
+      "source": "career-record",
+      "formats": [
+        "ipl",
+        "t20i",
+        "t20"
+      ],
+      "sampleMatches": 104,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "death": {
+            "runs": 4.89,
+            "balls": 12.06,
+            "strikeRate": 40.55
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 289.88,
+            "balls": 224.03,
+            "wickets": 12.03,
+            "economy": 7.76
+          },
+          "middle": {
+            "runs": 54.05,
+            "balls": 40.89,
+            "wickets": 0.57,
+            "economy": 7.93
+          },
+          "death": {
+            "runs": 220.17,
+            "balls": 130.98,
+            "wickets": 9.1,
+            "economy": 10.09
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.3768,
+          "matches": 8,
+          "weightedBattingBalls": 0,
+          "weightedBowlingBalls": 106,
+          "bowling": 64
+        },
+        "t20i": {
+          "share": 0.37,
+          "matches": 32,
+          "weightedBattingBalls": 18,
+          "weightedBowlingBalls": 440,
+          "bowling": 59
+        },
+        "otherT20": {
+          "share": 0.2532,
+          "matches": 64,
+          "weightedBattingBalls": 22,
+          "weightedBowlingBalls": 761,
+          "bowling": 67
+        }
+      }
     },
     "PBKS-richard-gleeson": {
       "ovr": 57,
@@ -2657,16 +3424,16 @@
       "sampleMatches": 64
     },
     "RCB-romario-shepherd": {
-      "ovr": 72,
-      "batting": 72,
-      "bowling": 64,
-      "fielding": 47,
-      "potential": 72,
-      "xFactor": 45,
-      "consistency": 74,
-      "bigMatch": 68,
-      "adaptability": 75,
-      "experience": 84,
+      "ovr": 71,
+      "batting": 71,
+      "bowling": 55,
+      "fielding": 56,
+      "potential": 71,
+      "xFactor": 44,
+      "consistency": 79,
+      "bigMatch": 72,
+      "adaptability": 73,
+      "experience": 96,
       "age": 32,
       "ageKnown": true,
       "trajectory": "plateau",
@@ -2674,33 +3441,135 @@
       "source": "career-record",
       "formats": [
         "ipl",
-        "odi",
-        "t20i"
+        "t20i",
+        "t20"
       ],
-      "sampleMatches": 156
+      "sampleMatches": 275,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 0.28,
+            "balls": 0.47,
+            "strikeRate": 59.57
+          },
+          "middle": {
+            "runs": 134.63,
+            "balls": 109.49,
+            "strikeRate": 122.96
+          },
+          "death": {
+            "runs": 296.66,
+            "balls": 170.32,
+            "strikeRate": 174.18
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 192.85,
+            "balls": 121.04,
+            "wickets": 6.19,
+            "economy": 9.56
+          },
+          "middle": {
+            "runs": 506.02,
+            "balls": 314.79,
+            "wickets": 12.23,
+            "economy": 9.64
+          },
+          "death": {
+            "runs": 300.08,
+            "balls": 157.53,
+            "wickets": 13.09,
+            "economy": 11.43
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.4508,
+          "matches": 33,
+          "weightedBattingBalls": 109,
+          "weightedBowlingBalls": 271,
+          "batting": 70,
+          "bowling": 52
+        },
+        "t20i": {
+          "share": 0.3304,
+          "matches": 85,
+          "weightedBattingBalls": 388,
+          "weightedBowlingBalls": 799,
+          "batting": 81,
+          "bowling": 62
+        },
+        "otherT20": {
+          "share": 0.2187,
+          "matches": 157,
+          "weightedBattingBalls": 646,
+          "weightedBowlingBalls": 1278,
+          "batting": 60,
+          "bowling": 53
+        }
+      }
     },
     "RCB-jordan-cox": {
-      "ovr": 59,
-      "batting": 58,
+      "ovr": 58,
+      "batting": 57,
       "bowling": 19,
-      "fielding": 82,
-      "potential": 64,
-      "xFactor": 40,
-      "consistency": 45,
-      "bigMatch": 42,
-      "adaptability": 43,
-      "experience": 29,
+      "fielding": 72,
+      "potential": 63,
+      "xFactor": 42,
+      "consistency": 68,
+      "bigMatch": 60,
+      "adaptability": 56,
+      "experience": 84,
       "age": 26,
       "ageKnown": true,
       "trajectory": "peak",
       "confidence": "medium",
       "source": "career-record",
       "formats": [
-        "test",
-        "odi",
-        "t20i"
+        "t20i",
+        "t20"
       ],
-      "sampleMatches": 29
+      "sampleMatches": 158,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 260.46,
+            "balls": 207.65,
+            "strikeRate": 125.43
+          },
+          "middle": {
+            "runs": 551.31,
+            "balls": 419.33,
+            "strikeRate": 131.47
+          },
+          "death": {
+            "runs": 196.49,
+            "balls": 113.78,
+            "strikeRate": 172.69
+          }
+        },
+        "bowling": {}
+      },
+      "formatScores": {
+        "t20i": {
+          "share": 0.3781,
+          "matches": 13,
+          "weightedBattingBalls": 108,
+          "weightedBowlingBalls": 0,
+          "batting": 67
+        },
+        "otherT20": {
+          "share": 0.6219,
+          "matches": 145,
+          "weightedBattingBalls": 1126,
+          "weightedBowlingBalls": 0,
+          "batting": 52
+        }
+      }
     },
     "RCB-swapnil-singh": {
       "ovr": 64,
@@ -2726,23 +3595,63 @@
       "sampleMatches": 167
     },
     "RCB-kanishk-chouhan": {
-      "ovr": 47,
+      "ovr": 51,
       "batting": 45,
-      "bowling": 45,
-      "fielding": 56,
-      "potential": 47,
-      "xFactor": 30,
-      "consistency": 32,
-      "bigMatch": 30,
-      "adaptability": 37,
-      "experience": 0,
+      "bowling": 51,
+      "fielding": 74,
+      "potential": 51,
+      "xFactor": 39,
+      "consistency": 33,
+      "bigMatch": 33,
+      "adaptability": 41,
+      "experience": 6,
       "age": null,
       "ageKnown": false,
       "trajectory": "unknown",
       "confidence": "low",
-      "source": "role-baseline",
-      "formats": [],
-      "sampleMatches": 0
+      "source": "career-record",
+      "formats": [
+        "t20"
+      ],
+      "sampleMatches": 5,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "middle": {
+            "runs": 9,
+            "balls": 5,
+            "strikeRate": 180
+          },
+          "death": {
+            "runs": 36,
+            "balls": 17,
+            "strikeRate": 211.76
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 62,
+            "balls": 54,
+            "wickets": 3,
+            "economy": 6.89
+          },
+          "middle": {
+            "runs": 44,
+            "balls": 36,
+            "wickets": 2,
+            "economy": 7.33
+          }
+        }
+      },
+      "formatScores": {
+        "otherT20": {
+          "share": 1,
+          "matches": 5,
+          "weightedBattingBalls": 22,
+          "weightedBowlingBalls": 90,
+          "bowling": 64
+        }
+      }
     },
     "RCB-satvik-deswal": {
       "ovr": 47,
@@ -2764,23 +3673,70 @@
       "sampleMatches": 0
     },
     "RCB-vicky-ostwal": {
-      "ovr": 47,
-      "batting": 45,
-      "bowling": 45,
-      "fielding": 56,
-      "potential": 47,
-      "xFactor": 30,
-      "consistency": 32,
-      "bigMatch": 30,
-      "adaptability": 37,
-      "experience": 0,
+      "ovr": 59,
+      "batting": 47,
+      "bowling": 61,
+      "fielding": 60,
+      "potential": 59,
+      "xFactor": 50,
+      "consistency": 34,
+      "bigMatch": 35,
+      "adaptability": 42,
+      "experience": 7,
       "age": null,
       "ageKnown": false,
       "trajectory": "unknown",
       "confidence": "low",
-      "source": "role-baseline",
-      "formats": [],
-      "sampleMatches": 0
+      "source": "career-record",
+      "formats": [
+        "t20"
+      ],
+      "sampleMatches": 6,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "middle": {
+            "runs": 8,
+            "balls": 11,
+            "strikeRate": 72.73
+          },
+          "death": {
+            "runs": 44,
+            "balls": 33,
+            "strikeRate": 133.33
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 29,
+            "balls": 24,
+            "wickets": 1,
+            "economy": 7.25
+          },
+          "middle": {
+            "runs": 103,
+            "balls": 114,
+            "wickets": 8,
+            "economy": 5.42
+          },
+          "death": {
+            "runs": 5,
+            "balls": 6,
+            "wickets": 0,
+            "economy": 5
+          }
+        }
+      },
+      "formatScores": {
+        "otherT20": {
+          "share": 1,
+          "matches": 6,
+          "weightedBattingBalls": 44,
+          "weightedBowlingBalls": 144,
+          "batting": 54,
+          "bowling": 77
+        }
+      }
     },
     "RCB-vihaan-malhotra": {
       "ovr": 48,
@@ -2805,23 +3761,58 @@
       "sampleMatches": 11
     },
     "RCB-abhinandan-singh": {
-      "ovr": 47,
+      "ovr": 49,
       "batting": 23,
-      "bowling": 47,
+      "bowling": 48,
       "fielding": 56,
-      "potential": 47,
+      "potential": 49,
       "xFactor": 30,
-      "consistency": 32,
-      "bigMatch": 30,
-      "adaptability": 31,
-      "experience": 0,
+      "consistency": 34,
+      "bigMatch": 32,
+      "adaptability": 35,
+      "experience": 5,
       "age": null,
       "ageKnown": false,
       "trajectory": "unknown",
       "confidence": "low",
-      "source": "role-baseline",
-      "formats": [],
-      "sampleMatches": 0
+      "source": "ipl-only",
+      "formats": [
+        "ipl"
+      ],
+      "sampleMatches": 4,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {},
+        "bowling": {
+          "powerplay": {
+            "runs": 65.35,
+            "balls": 23.07,
+            "wickets": 0.08,
+            "economy": 17
+          },
+          "middle": {
+            "runs": 34.13,
+            "balls": 22.14,
+            "wickets": 0.92,
+            "economy": 9.25
+          },
+          "death": {
+            "runs": 15.07,
+            "balls": 9.69,
+            "wickets": 1.84,
+            "economy": 9.33
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 1,
+          "matches": 3,
+          "weightedBattingBalls": 0,
+          "weightedBowlingBalls": 58,
+          "bowling": 53
+        }
+      }
     },
     "KKR-cameron-green": {
       "ovr": 88,
@@ -4619,27 +5610,91 @@
       "sampleMatches": 24
     },
     "GT-suryansh-shedge": {
-      "ovr": 48,
-      "batting": 49,
-      "bowling": 45,
-      "fielding": 58,
-      "potential": 54,
-      "xFactor": 43,
-      "consistency": 44,
-      "bigMatch": 41,
+      "ovr": 59,
+      "batting": 60,
+      "bowling": 50,
+      "fielding": 61,
+      "potential": 67,
+      "xFactor": 56,
+      "consistency": 39,
+      "bigMatch": 40,
       "adaptability": 50,
-      "experience": 33,
+      "experience": 22,
       "age": 24,
       "ageKnown": true,
       "trajectory": "peak",
-      "confidence": "low",
+      "confidence": "medium",
       "source": "career-record",
       "formats": [
+        "ipl",
         "t20i",
-        "fc",
-        "listA"
+        "t20"
       ],
-      "sampleMatches": 34
+      "sampleMatches": 21,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 11.09,
+            "balls": 6.24,
+            "strikeRate": 177.72
+          },
+          "middle": {
+            "runs": 73.63,
+            "balls": 44.52,
+            "strikeRate": 165.39
+          },
+          "death": {
+            "runs": 41.59,
+            "balls": 25.88,
+            "strikeRate": 160.7
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 1.53,
+            "balls": 0.92,
+            "wickets": 0,
+            "economy": 9.98
+          },
+          "middle": {
+            "runs": 28.19,
+            "balls": 16.6,
+            "wickets": 0.17,
+            "economy": 10.19
+          },
+          "death": {
+            "runs": 18.6,
+            "balls": 6.11,
+            "wickets": 0.41,
+            "economy": 18.27
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.4438,
+          "matches": 12,
+          "weightedBattingBalls": 98,
+          "weightedBowlingBalls": 14,
+          "batting": 77
+        },
+        "t20i": {
+          "share": 0.2915,
+          "matches": 3,
+          "weightedBattingBalls": 11,
+          "weightedBowlingBalls": 42,
+          "bowling": 63
+        },
+        "otherT20": {
+          "share": 0.2647,
+          "matches": 6,
+          "weightedBattingBalls": 45,
+          "weightedBowlingBalls": 51,
+          "batting": 65,
+          "bowling": 54
+        }
+      }
     },
     "PBKS-vishal-nishad": {
       "ovr": 47,
@@ -5863,15 +6918,15 @@
       "sampleMatches": 92
     },
     "GT-rashid-khan": {
-      "ovr": 94,
-      "batting": 67,
-      "bowling": 94,
-      "fielding": 72,
-      "potential": 97,
-      "xFactor": 66,
-      "consistency": 81,
-      "bigMatch": 78,
-      "adaptability": 71,
+      "ovr": 69,
+      "batting": 64,
+      "bowling": 68,
+      "fielding": 69,
+      "potential": 72,
+      "xFactor": 48,
+      "consistency": 79,
+      "bigMatch": 72,
+      "adaptability": 69,
       "experience": 99,
       "age": 28,
       "ageKnown": true,
@@ -5880,23 +6935,79 @@
       "source": "career-record",
       "formats": [
         "ipl",
-        "test",
-        "odi",
-        "t20i"
+        "t20"
       ],
-      "sampleMatches": 381
+      "sampleMatches": 384,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 1,
+            "balls": 1.63,
+            "strikeRate": 61.35
+          },
+          "middle": {
+            "runs": 70.2,
+            "balls": 59.64,
+            "strikeRate": 117.71
+          },
+          "death": {
+            "runs": 221.52,
+            "balls": 137.34,
+            "strikeRate": 161.29
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 170.2,
+            "balls": 140.8,
+            "wickets": 5.5,
+            "economy": 7.25
+          },
+          "middle": {
+            "runs": 1222.67,
+            "balls": 979.33,
+            "wickets": 47.49,
+            "economy": 7.49
+          },
+          "death": {
+            "runs": 374.84,
+            "balls": 238.93,
+            "wickets": 16.79,
+            "economy": 9.41
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.7994,
+          "matches": 153,
+          "weightedBattingBalls": 170,
+          "weightedBowlingBalls": 1288,
+          "batting": 71,
+          "bowling": 66
+        },
+        "otherT20": {
+          "share": 0.2006,
+          "matches": 230,
+          "weightedBattingBalls": 318,
+          "weightedBowlingBalls": 1672,
+          "batting": 64,
+          "bowling": 77
+        }
+      }
     },
     "GT-shubman-gill": {
-      "ovr": 83,
-      "batting": 85,
+      "ovr": 86,
+      "batting": 87,
       "bowling": 19,
-      "fielding": 57,
-      "potential": 90,
-      "xFactor": 58,
-      "consistency": 75,
-      "bigMatch": 70,
-      "adaptability": 62,
-      "experience": 97,
+      "fielding": 68,
+      "potential": 94,
+      "xFactor": 64,
+      "consistency": 71,
+      "bigMatch": 68,
+      "adaptability": 61,
+      "experience": 89,
       "age": 27,
       "ageKnown": true,
       "trajectory": "peak",
@@ -5904,119 +7015,66 @@
       "source": "career-record",
       "formats": [
         "ipl",
-        "test",
-        "odi",
-        "t20i"
+        "t20i",
+        "t20"
       ],
-      "sampleMatches": 294
+      "sampleMatches": 187,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 781.44,
+            "balls": 553.04,
+            "strikeRate": 141.3
+          },
+          "middle": {
+            "runs": 779.11,
+            "balls": 501.61,
+            "strikeRate": 155.32
+          },
+          "death": {
+            "runs": 150.28,
+            "balls": 88.05,
+            "strikeRate": 170.68
+          }
+        },
+        "bowling": {}
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.7105,
+          "matches": 134,
+          "weightedBattingBalls": 1485,
+          "weightedBowlingBalls": 0,
+          "batting": 95
+        },
+        "t20i": {
+          "share": 0.2292,
+          "matches": 35,
+          "weightedBattingBalls": 355,
+          "weightedBowlingBalls": 0,
+          "batting": 67
+        },
+        "otherT20": {
+          "share": 0.0603,
+          "matches": 18,
+          "weightedBattingBalls": 99,
+          "weightedBowlingBalls": 0,
+          "batting": 69
+        }
+      }
     },
     "GT-jos-buttler": {
-      "ovr": 82,
-      "batting": 82,
+      "ovr": 89,
+      "batting": 90,
       "bowling": 19,
-      "fielding": 87,
-      "potential": 82,
-      "xFactor": 43,
+      "fielding": 78,
+      "potential": 89,
+      "xFactor": 48,
       "consistency": 83,
-      "bigMatch": 76,
-      "adaptability": 71,
-      "experience": 100,
-      "age": 36,
-      "ageKnown": true,
-      "trajectory": "reinvented",
-      "confidence": "high",
-      "source": "career-record",
-      "formats": [
-        "ipl",
-        "test",
-        "odi",
-        "t20i"
-      ],
-      "sampleMatches": 546
-    },
-    "GT-mohammed-siraj": {
-      "ovr": 72,
-      "batting": 57,
-      "bowling": 72,
-      "fielding": 69,
-      "potential": 72,
-      "xFactor": 43,
-      "consistency": 78,
-      "bigMatch": 71,
-      "adaptability": 67,
-      "experience": 93,
-      "age": 33,
-      "ageKnown": true,
-      "trajectory": "plateau",
-      "confidence": "high",
-      "source": "career-record",
-      "formats": [
-        "ipl",
-        "test",
-        "odi",
-        "t20i"
-      ],
-      "sampleMatches": 230
-    },
-    "GT-kagiso-rabada": {
-      "ovr": 85,
-      "batting": 60,
-      "bowling": 85,
-      "fielding": 73,
-      "potential": 86,
-      "xFactor": 55,
-      "consistency": 80,
-      "bigMatch": 76,
-      "adaptability": 66,
-      "experience": 98,
-      "age": 31,
-      "ageKnown": true,
-      "trajectory": "plateau",
-      "confidence": "high",
-      "source": "career-record",
-      "formats": [
-        "ipl",
-        "test",
-        "odi",
-        "t20i"
-      ],
-      "sampleMatches": 352
-    },
-    "GT-prasidh-krishna": {
-      "ovr": 69,
-      "batting": 57,
-      "bowling": 70,
-      "fielding": 60,
-      "potential": 70,
-      "xFactor": 42,
-      "consistency": 69,
-      "bigMatch": 64,
-      "adaptability": 60,
-      "experience": 72,
-      "age": 31,
-      "ageKnown": true,
-      "trajectory": "plateau",
-      "confidence": "high",
-      "source": "career-record",
-      "formats": [
-        "ipl",
-        "test",
-        "odi",
-        "t20i"
-      ],
-      "sampleMatches": 109
-    },
-    "GT-harshal-patel": {
-      "ovr": 79,
-      "batting": 64,
-      "bowling": 79,
-      "fielding": 63,
-      "potential": 79,
-      "xFactor": 37,
-      "consistency": 80,
-      "bigMatch": 72,
-      "adaptability": 74,
-      "experience": 92,
+      "bigMatch": 77,
+      "adaptability": 72,
+      "experience": 99,
       "age": 36,
       "ageKnown": true,
       "trajectory": "reinvented",
@@ -6025,19 +7083,398 @@
       "formats": [
         "ipl",
         "t20i",
-        "listA"
+        "t20"
       ],
-      "sampleMatches": 219
+      "sampleMatches": 418,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 683.44,
+            "balls": 472.31,
+            "strikeRate": 144.7
+          },
+          "middle": {
+            "runs": 745.89,
+            "balls": 500.47,
+            "strikeRate": 149.04
+          },
+          "death": {
+            "runs": 242.36,
+            "balls": 127.98,
+            "strikeRate": 189.37
+          }
+        },
+        "bowling": {}
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.6043,
+          "matches": 138,
+          "weightedBattingBalls": 1204,
+          "weightedBowlingBalls": 0,
+          "batting": 90
+        },
+        "t20i": {
+          "share": 0.2504,
+          "matches": 160,
+          "weightedBattingBalls": 1058,
+          "weightedBowlingBalls": 0,
+          "batting": 97
+        },
+        "otherT20": {
+          "share": 0.1452,
+          "matches": 120,
+          "weightedBattingBalls": 744,
+          "weightedBowlingBalls": 0,
+          "batting": 82
+        }
+      }
+    },
+    "GT-mohammed-siraj": {
+      "ovr": 67,
+      "batting": 29,
+      "bowling": 67,
+      "fielding": 66,
+      "potential": 67,
+      "xFactor": 39,
+      "consistency": 74,
+      "bigMatch": 67,
+      "adaptability": 66,
+      "experience": 86,
+      "age": 33,
+      "ageKnown": true,
+      "trajectory": "plateau",
+      "confidence": "high",
+      "source": "career-record",
+      "formats": [
+        "ipl",
+        "t20i",
+        "t20"
+      ],
+      "sampleMatches": 166,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "middle": {
+            "runs": 3.96,
+            "balls": 7.92,
+            "strikeRate": 50
+          },
+          "death": {
+            "runs": 24.65,
+            "balls": 31.01,
+            "strikeRate": 79.49
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 844.1,
+            "balls": 621.35,
+            "wickets": 26.63,
+            "economy": 8.15
+          },
+          "middle": {
+            "runs": 168.7,
+            "balls": 114.9,
+            "wickets": 5.17,
+            "economy": 8.81
+          },
+          "death": {
+            "runs": 421.12,
+            "balls": 237.08,
+            "wickets": 15.26,
+            "economy": 10.66
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.7978,
+          "matches": 125,
+          "weightedBattingBalls": 48,
+          "weightedBowlingBalls": 1195,
+          "batting": 56,
+          "bowling": 65
+        },
+        "t20i": {
+          "share": 0.1546,
+          "matches": 17,
+          "weightedBattingBalls": 7,
+          "weightedBowlingBalls": 149,
+          "bowling": 73
+        },
+        "otherT20": {
+          "share": 0.0476,
+          "matches": 24,
+          "weightedBattingBalls": 3,
+          "weightedBowlingBalls": 65,
+          "bowling": 72
+        }
+      }
+    },
+    "GT-kagiso-rabada": {
+      "ovr": 74,
+      "batting": 45,
+      "bowling": 74,
+      "fielding": 69,
+      "potential": 75,
+      "xFactor": 45,
+      "consistency": 79,
+      "bigMatch": 72,
+      "adaptability": 66,
+      "experience": 95,
+      "age": 31,
+      "ageKnown": true,
+      "trajectory": "plateau",
+      "confidence": "high",
+      "source": "career-record",
+      "formats": [
+        "ipl",
+        "t20i",
+        "t20"
+      ],
+      "sampleMatches": 255,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 0.05,
+            "balls": 0.14,
+            "strikeRate": 35.71
+          },
+          "middle": {
+            "runs": 19.49,
+            "balls": 18.17,
+            "strikeRate": 107.26
+          },
+          "death": {
+            "runs": 61.55,
+            "balls": 51.42,
+            "strikeRate": 119.7
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 635.8,
+            "balls": 432.7,
+            "wickets": 24.19,
+            "economy": 8.82
+          },
+          "middle": {
+            "runs": 228.28,
+            "balls": 169.97,
+            "wickets": 7.99,
+            "economy": 8.06
+          },
+          "death": {
+            "runs": 341.15,
+            "balls": 204.52,
+            "wickets": 15.52,
+            "economy": 10.01
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.6159,
+          "matches": 101,
+          "weightedBattingBalls": 83,
+          "weightedBowlingBalls": 939,
+          "batting": 62,
+          "bowling": 84
+        },
+        "t20i": {
+          "share": 0.2387,
+          "matches": 76,
+          "weightedBattingBalls": 49,
+          "weightedBowlingBalls": 582,
+          "batting": 68,
+          "bowling": 54
+        },
+        "otherT20": {
+          "share": 0.1454,
+          "matches": 78,
+          "weightedBattingBalls": 48,
+          "weightedBowlingBalls": 623,
+          "batting": 48,
+          "bowling": 66
+        }
+      }
+    },
+    "GT-prasidh-krishna": {
+      "ovr": 75,
+      "batting": 23,
+      "bowling": 75,
+      "fielding": 65,
+      "potential": 76,
+      "xFactor": 44,
+      "consistency": 69,
+      "bigMatch": 65,
+      "adaptability": 61,
+      "experience": 72,
+      "age": 31,
+      "ageKnown": true,
+      "trajectory": "plateau",
+      "confidence": "high",
+      "source": "career-record",
+      "formats": [
+        "ipl",
+        "t20i",
+        "t20"
+      ],
+      "sampleMatches": 107,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "death": {
+            "runs": 6.94,
+            "balls": 10.45,
+            "strikeRate": 66.41
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 221.81,
+            "balls": 157.8,
+            "wickets": 5.36,
+            "economy": 8.43
+          },
+          "middle": {
+            "runs": 384.55,
+            "balls": 275.92,
+            "wickets": 16.69,
+            "economy": 8.36
+          },
+          "death": {
+            "runs": 335.29,
+            "balls": 184.41,
+            "wickets": 15.32,
+            "economy": 10.91
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.7986,
+          "matches": 78,
+          "weightedBattingBalls": 13,
+          "weightedBowlingBalls": 748,
+          "bowling": 81
+        },
+        "t20i": {
+          "share": 0.134,
+          "matches": 8,
+          "weightedBattingBalls": 3,
+          "weightedBowlingBalls": 117,
+          "bowling": 52
+        },
+        "otherT20": {
+          "share": 0.0674,
+          "matches": 21,
+          "weightedBattingBalls": 1,
+          "weightedBowlingBalls": 94,
+          "bowling": 55
+        }
+      }
+    },
+    "GT-harshal-patel": {
+      "ovr": 67,
+      "batting": 50,
+      "bowling": 67,
+      "fielding": 63,
+      "potential": 67,
+      "xFactor": 28,
+      "consistency": 77,
+      "bigMatch": 68,
+      "adaptability": 69,
+      "experience": 88,
+      "age": 36,
+      "ageKnown": true,
+      "trajectory": "reinvented",
+      "confidence": "high",
+      "source": "career-record",
+      "formats": [
+        "ipl",
+        "t20i",
+        "t20"
+      ],
+      "sampleMatches": 178,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 18.05,
+            "balls": 11.37,
+            "strikeRate": 158.75
+          },
+          "middle": {
+            "runs": 22.08,
+            "balls": 22.52,
+            "strikeRate": 98.05
+          },
+          "death": {
+            "runs": 45.52,
+            "balls": 41.47,
+            "strikeRate": 109.77
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 134.57,
+            "balls": 78.65,
+            "wickets": 2.74,
+            "economy": 10.27
+          },
+          "middle": {
+            "runs": 431.84,
+            "balls": 303.93,
+            "wickets": 12.03,
+            "economy": 8.53
+          },
+          "death": {
+            "runs": 397.98,
+            "balls": 233.58,
+            "wickets": 21.69,
+            "economy": 10.22
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.7467,
+          "matches": 123,
+          "weightedBattingBalls": 74,
+          "weightedBowlingBalls": 802,
+          "batting": 58,
+          "bowling": 71
+        },
+        "t20i": {
+          "share": 0.1558,
+          "matches": 25,
+          "weightedBattingBalls": 17,
+          "weightedBowlingBalls": 158,
+          "bowling": 66
+        },
+        "otherT20": {
+          "share": 0.0975,
+          "matches": 30,
+          "weightedBattingBalls": 152,
+          "weightedBowlingBalls": 168,
+          "batting": 83,
+          "bowling": 45
+        }
+      }
     },
     "GT-sai-sudharsan": {
-      "ovr": 80,
-      "batting": 81,
+      "ovr": 93,
+      "batting": 95,
       "bowling": 19,
-      "fielding": 60,
-      "potential": 92,
-      "xFactor": 59,
-      "consistency": 56,
-      "bigMatch": 55,
+      "fielding": 58,
+      "potential": 97,
+      "xFactor": 67,
+      "consistency": 58,
+      "bigMatch": 58,
       "adaptability": 49,
       "experience": 55,
       "age": 25,
@@ -6047,21 +7484,57 @@
       "source": "career-record",
       "formats": [
         "ipl",
-        "test",
-        "odi"
+        "t20"
       ],
-      "sampleMatches": 67
+      "sampleMatches": 67,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 744.31,
+            "balls": 525.89,
+            "strikeRate": 141.53
+          },
+          "middle": {
+            "runs": 766.78,
+            "balls": 503.03,
+            "strikeRate": 152.43
+          },
+          "death": {
+            "runs": 187.97,
+            "balls": 89.81,
+            "strikeRate": 209.3
+          }
+        },
+        "bowling": {}
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.9493,
+          "matches": 57,
+          "weightedBattingBalls": 1175,
+          "weightedBowlingBalls": 0,
+          "batting": 97
+        },
+        "otherT20": {
+          "share": 0.0507,
+          "matches": 9,
+          "weightedBattingBalls": 57,
+          "weightedBowlingBalls": 0,
+          "batting": 56
+        }
+      }
     },
     "GT-jason-holder": {
-      "ovr": 79,
-      "batting": 60,
-      "bowling": 78,
+      "ovr": 85,
+      "batting": 62,
+      "bowling": 84,
       "fielding": 74,
-      "potential": 79,
-      "xFactor": 31,
+      "potential": 85,
+      "xFactor": 38,
       "consistency": 83,
-      "bigMatch": 78,
-      "adaptability": 76,
+      "bigMatch": 80,
+      "adaptability": 84,
       "experience": 99,
       "age": 35,
       "ageKnown": true,
@@ -6070,23 +7543,88 @@
       "source": "career-record",
       "formats": [
         "ipl",
-        "test",
-        "odi",
-        "t20i"
+        "t20i",
+        "t20"
       ],
-      "sampleMatches": 374
+      "sampleMatches": 357,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 8.96,
+            "balls": 14.08,
+            "strikeRate": 63.64
+          },
+          "middle": {
+            "runs": 145.47,
+            "balls": 115.95,
+            "strikeRate": 125.46
+          },
+          "death": {
+            "runs": 243.1,
+            "balls": 148.14,
+            "strikeRate": 164.1
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 423.73,
+            "balls": 303.42,
+            "wickets": 13.05,
+            "economy": 8.38
+          },
+          "middle": {
+            "runs": 419.89,
+            "balls": 322.39,
+            "wickets": 18.03,
+            "economy": 7.81
+          },
+          "death": {
+            "runs": 388.09,
+            "balls": 236.64,
+            "wickets": 21.3,
+            "economy": 9.84
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.4723,
+          "matches": 57,
+          "weightedBattingBalls": 99,
+          "weightedBowlingBalls": 464,
+          "batting": 52,
+          "bowling": 90
+        },
+        "t20i": {
+          "share": 0.3081,
+          "matches": 95,
+          "weightedBattingBalls": 320,
+          "weightedBowlingBalls": 965,
+          "batting": 77,
+          "bowling": 78
+        },
+        "otherT20": {
+          "share": 0.2196,
+          "matches": 205,
+          "weightedBattingBalls": 858,
+          "weightedBowlingBalls": 2134,
+          "batting": 58,
+          "bowling": 71
+        }
+      }
     },
     "RCB-shahrukh-khan": {
-      "ovr": 52,
-      "batting": 51,
-      "bowling": 20,
-      "fielding": 64,
-      "potential": 52,
-      "xFactor": 33,
-      "consistency": 69,
-      "bigMatch": 61,
-      "adaptability": 59,
-      "experience": 79,
+      "ovr": 53,
+      "batting": 52,
+      "bowling": 27,
+      "fielding": 66,
+      "potential": 54,
+      "xFactor": 39,
+      "consistency": 65,
+      "bigMatch": 59,
+      "adaptability": 57,
+      "experience": 70,
       "age": 31,
       "ageKnown": true,
       "trajectory": "plateau",
@@ -6094,22 +7632,78 @@
       "source": "career-record",
       "formats": [
         "ipl",
-        "fc",
-        "listA"
+        "t20"
       ],
-      "sampleMatches": 133
+      "sampleMatches": 102,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 9.62,
+            "balls": 9.31,
+            "strikeRate": 103.33
+          },
+          "middle": {
+            "runs": 174.52,
+            "balls": 119.92,
+            "strikeRate": 145.53
+          },
+          "death": {
+            "runs": 170.23,
+            "balls": 102.58,
+            "strikeRate": 165.95
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 3.35,
+            "balls": 1.06,
+            "wickets": 0,
+            "economy": 18.96
+          },
+          "middle": {
+            "runs": 29.92,
+            "balls": 16.02,
+            "wickets": 0.79,
+            "economy": 11.21
+          },
+          "death": {
+            "runs": 3.45,
+            "balls": 2.9,
+            "wickets": 0,
+            "economy": 7.14
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.8532,
+          "matches": 64,
+          "weightedBattingBalls": 251,
+          "weightedBowlingBalls": 11,
+          "batting": 53
+        },
+        "otherT20": {
+          "share": 0.1468,
+          "matches": 38,
+          "weightedBattingBalls": 142,
+          "weightedBowlingBalls": 61,
+          "batting": 53,
+          "bowling": 51
+        }
+      }
     },
     "GT-rahul-tewatia": {
-      "ovr": 62,
-      "batting": 60,
-      "bowling": 61,
-      "fielding": 72,
-      "potential": 62,
-      "xFactor": 36,
-      "consistency": 72,
-      "bigMatch": 65,
-      "adaptability": 75,
-      "experience": 82,
+      "ovr": 63,
+      "batting": 64,
+      "bowling": 55,
+      "fielding": 60,
+      "potential": 63,
+      "xFactor": 39,
+      "consistency": 74,
+      "bigMatch": 66,
+      "adaptability": 69,
+      "experience": 86,
       "age": 33,
       "ageKnown": true,
       "trajectory": "plateau",
@@ -6117,22 +7711,79 @@
       "source": "career-record",
       "formats": [
         "ipl",
-        "fc",
-        "listA"
+        "t20"
       ],
-      "sampleMatches": 144
+      "sampleMatches": 166,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 0.54,
+            "balls": 2.43,
+            "strikeRate": 22.22
+          },
+          "middle": {
+            "runs": 148.19,
+            "balls": 135.1,
+            "strikeRate": 109.69
+          },
+          "death": {
+            "runs": 355.22,
+            "balls": 213.16,
+            "strikeRate": 166.64
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 7.76,
+            "balls": 4.91,
+            "wickets": 0.04,
+            "economy": 9.48
+          },
+          "middle": {
+            "runs": 176.09,
+            "balls": 133.57,
+            "wickets": 4.24,
+            "economy": 7.91
+          },
+          "death": {
+            "runs": 20.8,
+            "balls": 14.14,
+            "wickets": 1.41,
+            "economy": 8.83
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.8219,
+          "matches": 124,
+          "weightedBattingBalls": 395,
+          "weightedBowlingBalls": 143,
+          "batting": 65,
+          "bowling": 57
+        },
+        "otherT20": {
+          "share": 0.1781,
+          "matches": 42,
+          "weightedBattingBalls": 138,
+          "weightedBowlingBalls": 196,
+          "batting": 66,
+          "bowling": 61
+        }
+      }
     },
     "GT-washington-sundar": {
-      "ovr": 80,
-      "batting": 65,
-      "bowling": 79,
-      "fielding": 56,
-      "potential": 86,
+      "ovr": 73,
+      "batting": 72,
+      "bowling": 63,
+      "fielding": 64,
+      "potential": 79,
       "xFactor": 49,
-      "consistency": 74,
-      "bigMatch": 67,
+      "consistency": 70,
+      "bigMatch": 64,
       "adaptability": 74,
-      "experience": 92,
+      "experience": 86,
       "age": 27,
       "ageKnown": true,
       "trajectory": "peak",
@@ -6140,23 +7791,88 @@
       "source": "career-record",
       "formats": [
         "ipl",
-        "test",
-        "odi",
-        "t20i"
+        "t20i",
+        "t20"
       ],
-      "sampleMatches": 213
+      "sampleMatches": 170,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 31.13,
+            "balls": 21.24,
+            "strikeRate": 146.56
+          },
+          "middle": {
+            "runs": 184.54,
+            "balls": 148.06,
+            "strikeRate": 124.64
+          },
+          "death": {
+            "runs": 209.56,
+            "balls": 130.25,
+            "strikeRate": 160.89
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 129.37,
+            "balls": 85.06,
+            "wickets": 4.1,
+            "economy": 9.13
+          },
+          "middle": {
+            "runs": 239.3,
+            "balls": 194.72,
+            "wickets": 5.94,
+            "economy": 7.37
+          },
+          "death": {
+            "runs": 61.4,
+            "balls": 36.52,
+            "wickets": 2.15,
+            "economy": 10.09
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.7099,
+          "matches": 83,
+          "weightedBattingBalls": 392,
+          "weightedBowlingBalls": 327,
+          "batting": 78,
+          "bowling": 56
+        },
+        "t20i": {
+          "share": 0.2271,
+          "matches": 60,
+          "weightedBattingBalls": 134,
+          "weightedBowlingBalls": 363,
+          "batting": 63,
+          "bowling": 82
+        },
+        "otherT20": {
+          "share": 0.0629,
+          "matches": 27,
+          "weightedBattingBalls": 69,
+          "weightedBowlingBalls": 87,
+          "batting": 56,
+          "bowling": 55
+        }
+      }
     },
     "GT-glenn-phillips": {
       "ovr": 77,
-      "batting": 76,
-      "bowling": 70,
-      "fielding": 74,
-      "potential": 78,
-      "xFactor": 56,
-      "consistency": 75,
-      "bigMatch": 71,
-      "adaptability": 70,
-      "experience": 89,
+      "batting": 75,
+      "bowling": 69,
+      "fielding": 81,
+      "potential": 77,
+      "xFactor": 49,
+      "consistency": 79,
+      "bigMatch": 73,
+      "adaptability": 73,
+      "experience": 96,
       "age": 30,
       "ageKnown": true,
       "trajectory": "plateau",
@@ -6164,54 +7880,220 @@
       "source": "career-record",
       "formats": [
         "ipl",
-        "test",
-        "odi",
-        "t20i"
+        "t20i",
+        "t20"
       ],
-      "sampleMatches": 186
+      "sampleMatches": 268,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 164.02,
+            "balls": 148.27,
+            "strikeRate": 110.62
+          },
+          "middle": {
+            "runs": 541.37,
+            "balls": 378.27,
+            "strikeRate": 143.12
+          },
+          "death": {
+            "runs": 225.6,
+            "balls": 112.4,
+            "strikeRate": 200.71
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 13.74,
+            "balls": 10.41,
+            "wickets": 0.36,
+            "economy": 7.92
+          },
+          "middle": {
+            "runs": 133.14,
+            "balls": 88.83,
+            "wickets": 2.64,
+            "economy": 8.99
+          },
+          "death": {
+            "runs": 43.05,
+            "balls": 27.78,
+            "wickets": 2.61,
+            "economy": 9.3
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.283,
+          "matches": 14,
+          "weightedBattingBalls": 71,
+          "weightedBowlingBalls": 10,
+          "batting": 51
+        },
+        "t20i": {
+          "share": 0.4459,
+          "matches": 98,
+          "weightedBattingBalls": 839,
+          "weightedBowlingBalls": 146,
+          "batting": 93,
+          "bowling": 83
+        },
+        "otherT20": {
+          "share": 0.271,
+          "matches": 156,
+          "weightedBattingBalls": 968,
+          "weightedBowlingBalls": 231,
+          "batting": 68,
+          "bowling": 78
+        }
+      }
     },
     "GT-r-sai-kishore": {
-      "ovr": 58,
-      "batting": 49,
-      "bowling": 58,
-      "fielding": 58,
-      "potential": 58,
+      "ovr": 65,
+      "batting": 29,
+      "bowling": 65,
+      "fielding": 66,
+      "potential": 65,
       "xFactor": 40,
-      "consistency": 41,
-      "bigMatch": 40,
-      "adaptability": 38,
-      "experience": 22,
+      "consistency": 59,
+      "bigMatch": 53,
+      "adaptability": 51,
+      "experience": 59,
       "age": null,
       "ageKnown": false,
       "trajectory": "unknown",
+      "confidence": "high",
+      "source": "career-record",
+      "formats": [
+        "ipl",
+        "t20"
+      ],
+      "sampleMatches": 76,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 0.35,
+            "balls": 0.28,
+            "strikeRate": 125
+          },
+          "middle": {
+            "runs": 2.82,
+            "balls": 5.46,
+            "strikeRate": 51.65
+          },
+          "death": {
+            "runs": 18.28,
+            "balls": 15.29,
+            "strikeRate": 119.56
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 39.75,
+            "balls": 28.6,
+            "wickets": 1.67,
+            "economy": 8.34
+          },
+          "middle": {
+            "runs": 298.09,
+            "balls": 211.97,
+            "wickets": 12.85,
+            "economy": 8.44
+          },
+          "death": {
+            "runs": 82.6,
+            "balls": 50.75,
+            "wickets": 5.28,
+            "economy": 9.77
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.794,
+          "matches": 28,
+          "weightedBattingBalls": 11,
+          "weightedBowlingBalls": 296,
+          "bowling": 65
+        },
+        "otherT20": {
+          "share": 0.206,
+          "matches": 46,
+          "weightedBattingBalls": 61,
+          "weightedBowlingBalls": 319,
+          "batting": 54,
+          "bowling": 73
+        }
+      }
+    },
+    "GT-arshad-khan": {
+      "ovr": 53,
+      "batting": 49,
+      "bowling": 54,
+      "fielding": 60,
+      "potential": 55,
+      "xFactor": 36,
+      "consistency": 48,
+      "bigMatch": 46,
+      "adaptability": 49,
+      "experience": 29,
+      "age": 29,
+      "ageKnown": true,
+      "trajectory": "peak",
       "confidence": "medium",
       "source": "ipl-only",
       "formats": [
         "ipl"
       ],
-      "sampleMatches": 21
-    },
-    "GT-arshad-khan": {
-      "ovr": 59,
-      "batting": 59,
-      "bowling": 58,
-      "fielding": 60,
-      "potential": 61,
-      "xFactor": 39,
-      "consistency": 47,
-      "bigMatch": 46,
-      "adaptability": 49,
-      "experience": 25,
-      "age": 29,
-      "ageKnown": true,
-      "trajectory": "peak",
-      "confidence": "medium",
-      "source": "career-record",
-      "formats": [
-        "ipl",
-        "listA"
-      ],
-      "sampleMatches": 24
+      "sampleMatches": 29,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "middle": {
+            "runs": 37.12,
+            "balls": 22.76,
+            "strikeRate": 163.09
+          },
+          "death": {
+            "runs": 55.42,
+            "balls": 37.99,
+            "strikeRate": 145.88
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 195.62,
+            "balls": 115.34,
+            "wickets": 4.63,
+            "economy": 10.18
+          },
+          "middle": {
+            "runs": 134.45,
+            "balls": 78.52,
+            "wickets": 3.76,
+            "economy": 10.27
+          },
+          "death": {
+            "runs": 138.37,
+            "balls": 68.9,
+            "wickets": 4.49,
+            "economy": 12.05
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 1,
+          "matches": 27,
+          "weightedBattingBalls": 62,
+          "weightedBowlingBalls": 269,
+          "batting": 62,
+          "bowling": 57
+        }
+      }
     },
     "PBKS-gurnoor-brar": {
       "ovr": 52,
@@ -6237,25 +8119,77 @@
       "sampleMatches": 41
     },
     "GT-ashok-sharma": {
-      "ovr": 48,
-      "batting": 29,
-      "bowling": 47,
-      "fielding": 56,
-      "potential": 48,
+      "ovr": 52,
+      "batting": 23,
+      "bowling": 51,
+      "fielding": 58,
+      "potential": 52,
       "xFactor": 30,
-      "consistency": 33,
-      "bigMatch": 31,
-      "adaptability": 34,
-      "experience": 3,
+      "consistency": 37,
+      "bigMatch": 34,
+      "adaptability": 39,
+      "experience": 9,
       "age": null,
       "ageKnown": false,
       "trajectory": "unknown",
       "confidence": "low",
-      "source": "ipl-only",
+      "source": "career-record",
       "formats": [
-        "ipl"
+        "ipl",
+        "t20i"
       ],
-      "sampleMatches": 3
+      "sampleMatches": 8,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "middle": {
+            "runs": 0.85,
+            "balls": 2.54,
+            "strikeRate": 33.46
+          },
+          "death": {
+            "runs": 0,
+            "balls": 0.85,
+            "strikeRate": 0
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 52.66,
+            "balls": 22.16,
+            "wickets": 0,
+            "economy": 14.26
+          },
+          "middle": {
+            "runs": 67.05,
+            "balls": 49.41,
+            "wickets": 0.85,
+            "economy": 8.14
+          },
+          "death": {
+            "runs": 80.92,
+            "balls": 42.49,
+            "wickets": 4.39,
+            "economy": 11.43
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.8439,
+          "matches": 6,
+          "weightedBattingBalls": 4,
+          "weightedBowlingBalls": 126,
+          "bowling": 53
+        },
+        "t20i": {
+          "share": 0.1561,
+          "matches": 2,
+          "weightedBattingBalls": 0,
+          "weightedBowlingBalls": 48,
+          "bowling": 65
+        }
+      }
     },
     "GT-connor-esterhuizen": {
       "ovr": 69,
@@ -6281,16 +8215,16 @@
       "sampleMatches": 36
     },
     "GT-jayant-yadav": {
-      "ovr": 67,
-      "batting": 54,
-      "bowling": 67,
-      "fielding": 60,
-      "potential": 67,
-      "xFactor": 26,
+      "ovr": 56,
+      "batting": 45,
+      "bowling": 57,
+      "fielding": 65,
+      "potential": 56,
+      "xFactor": 27,
       "consistency": 59,
       "bigMatch": 54,
-      "adaptability": 63,
-      "experience": 44,
+      "adaptability": 64,
+      "experience": 51,
       "age": 37,
       "ageKnown": true,
       "trajectory": "declining",
@@ -6298,10 +8232,61 @@
       "source": "career-record",
       "formats": [
         "ipl",
-        "test",
-        "odi"
+        "t20"
       ],
-      "sampleMatches": 50
+      "sampleMatches": 60,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "middle": {
+            "runs": 4.1,
+            "balls": 5.03,
+            "strikeRate": 81.51
+          },
+          "death": {
+            "runs": 20.23,
+            "balls": 13.22,
+            "strikeRate": 153.03
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 58.84,
+            "balls": 44.33,
+            "wickets": 1.79,
+            "economy": 7.96
+          },
+          "middle": {
+            "runs": 86.16,
+            "balls": 76.54,
+            "wickets": 2.6,
+            "economy": 6.75
+          },
+          "death": {
+            "runs": 26.43,
+            "balls": 14.68,
+            "wickets": 0.87,
+            "economy": 10.8
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.2865,
+          "matches": 20,
+          "weightedBattingBalls": 7,
+          "weightedBowlingBalls": 58,
+          "bowling": 65
+        },
+        "otherT20": {
+          "share": 0.7135,
+          "matches": 40,
+          "weightedBattingBalls": 34,
+          "weightedBowlingBalls": 243,
+          "batting": 49,
+          "bowling": 58
+        }
+      }
     },
     "GT-ishant-sharma": {
       "ovr": 57,
@@ -6352,73 +8337,162 @@
       "sampleMatches": 84
     },
     "GT-kumar-kushagra": {
-      "ovr": 55,
-      "batting": 54,
+      "ovr": 48,
+      "batting": 47,
       "bowling": 19,
-      "fielding": 69,
-      "potential": 63,
-      "xFactor": 43,
-      "consistency": 54,
-      "bigMatch": 50,
-      "adaptability": 49,
-      "experience": 55,
+      "fielding": 59,
+      "potential": 48,
+      "xFactor": 40,
+      "consistency": 30,
+      "bigMatch": 30,
+      "adaptability": 30,
+      "experience": 0,
       "age": 22,
       "ageKnown": true,
-      "trajectory": "rising",
+      "trajectory": "unknown",
       "confidence": "low",
-      "source": "career-record",
-      "formats": [
-        "ipl",
-        "fc",
-        "listA"
-      ],
-      "sampleMatches": 68
+      "source": "role-baseline",
+      "formats": [],
+      "sampleMatches": 0,
+      "model": "t20-stats-v2"
     },
     "GT-anuj-rawat": {
-      "ovr": 52,
-      "batting": 49,
+      "ovr": 54,
+      "batting": 53,
       "bowling": 19,
-      "fielding": 81,
-      "potential": 55,
+      "fielding": 70,
+      "potential": 58,
       "xFactor": 36,
-      "consistency": 62,
-      "bigMatch": 54,
-      "adaptability": 54,
-      "experience": 71,
+      "consistency": 53,
+      "bigMatch": 47,
+      "adaptability": 49,
+      "experience": 49,
       "age": 27,
       "ageKnown": true,
       "trajectory": "peak",
-      "confidence": "high",
+      "confidence": "medium",
       "source": "career-record",
       "formats": [
         "ipl",
-        "fc",
-        "listA"
+        "t20"
       ],
-      "sampleMatches": 106
+      "sampleMatches": 57,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 32.6,
+            "balls": 34.02,
+            "strikeRate": 95.83
+          },
+          "middle": {
+            "runs": 48.52,
+            "balls": 47.42,
+            "strikeRate": 102.32
+          },
+          "death": {
+            "runs": 71.81,
+            "balls": 41.52,
+            "strikeRate": 172.95
+          }
+        },
+        "bowling": {}
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.7526,
+          "matches": 24,
+          "weightedBattingBalls": 111,
+          "weightedBowlingBalls": 0,
+          "batting": 53
+        },
+        "otherT20": {
+          "share": 0.2474,
+          "matches": 33,
+          "weightedBattingBalls": 160,
+          "weightedBowlingBalls": 0,
+          "batting": 62
+        }
+      }
     },
     "GT-nishant-sindhu": {
-      "ovr": 53,
-      "batting": 54,
+      "ovr": 50,
+      "batting": 51,
       "bowling": 48,
-      "fielding": 53,
-      "potential": 61,
-      "xFactor": 44,
-      "consistency": 54,
-      "bigMatch": 49,
-      "adaptability": 55,
-      "experience": 56,
+      "fielding": 62,
+      "potential": 57,
+      "xFactor": 43,
+      "consistency": 39,
+      "bigMatch": 37,
+      "adaptability": 47,
+      "experience": 20,
       "age": 22,
       "ageKnown": true,
       "trajectory": "rising",
-      "confidence": "low",
+      "confidence": "medium",
       "source": "career-record",
       "formats": [
         "ipl",
-        "fc",
-        "listA"
+        "t20"
       ],
-      "sampleMatches": 69
+      "sampleMatches": 19,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 31.91,
+            "balls": 27.16,
+            "strikeRate": 117.49
+          },
+          "middle": {
+            "runs": 44.16,
+            "balls": 38.17,
+            "strikeRate": 115.69
+          },
+          "death": {
+            "runs": 9.45,
+            "balls": 6.4,
+            "strikeRate": 147.66
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 15.58,
+            "balls": 11.7,
+            "wickets": 0.35,
+            "economy": 7.99
+          },
+          "middle": {
+            "runs": 22.47,
+            "balls": 17.48,
+            "wickets": 1.25,
+            "economy": 7.71
+          },
+          "death": {
+            "runs": 6.66,
+            "balls": 4.99,
+            "wickets": 0,
+            "economy": 8.01
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.3422,
+          "matches": 8,
+          "weightedBattingBalls": 50,
+          "weightedBowlingBalls": 0,
+          "batting": 58
+        },
+        "otherT20": {
+          "share": 0.6578,
+          "matches": 11,
+          "weightedBattingBalls": 102,
+          "weightedBowlingBalls": 82,
+          "batting": 52,
+          "bowling": 54
+        }
+      }
     },
     "GT-kulwant-khejroliya": {
       "ovr": 50,
@@ -6444,51 +8518,141 @@
       "sampleMatches": 70
     },
     "GT-manav-suthar": {
-      "ovr": 52,
-      "batting": 30,
-      "bowling": 51,
-      "fielding": 64,
-      "potential": 59,
-      "xFactor": 43,
-      "consistency": 51,
-      "bigMatch": 47,
-      "adaptability": 48,
-      "experience": 49,
+      "ovr": 61,
+      "batting": 21,
+      "bowling": 61,
+      "fielding": 62,
+      "potential": 70,
+      "xFactor": 60,
+      "consistency": 37,
+      "bigMatch": 39,
+      "adaptability": 40,
+      "experience": 17,
       "age": 24,
       "ageKnown": true,
       "trajectory": "peak",
       "confidence": "low",
       "source": "career-record",
       "formats": [
-        "test",
-        "listA",
+        "ipl",
         "t20"
       ],
-      "sampleMatches": 57
+      "sampleMatches": 16,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 4.02,
+            "balls": 3.52,
+            "strikeRate": 114.2
+          },
+          "middle": {
+            "runs": 0,
+            "balls": 2.51,
+            "strikeRate": 0
+          },
+          "death": {
+            "runs": 7.82,
+            "balls": 8.61,
+            "strikeRate": 90.82
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 63.21,
+            "balls": 43.54,
+            "wickets": 2.01,
+            "economy": 8.71
+          },
+          "middle": {
+            "runs": 79.14,
+            "balls": 71.21,
+            "wickets": 4.02,
+            "economy": 6.67
+          },
+          "death": {
+            "runs": 37.02,
+            "balls": 28.56,
+            "wickets": 3.01,
+            "economy": 7.78
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.5064,
+          "matches": 5,
+          "weightedBattingBalls": 1,
+          "weightedBowlingBalls": 43,
+          "bowling": 52
+        },
+        "otherT20": {
+          "share": 0.4936,
+          "matches": 11,
+          "weightedBattingBalls": 28,
+          "weightedBowlingBalls": 243,
+          "bowling": 81
+        }
+      }
     },
     "GT-tom-banton": {
-      "ovr": 66,
-      "batting": 66,
+      "ovr": 70,
+      "batting": 70,
       "bowling": 19,
-      "fielding": 75,
-      "potential": 69,
-      "xFactor": 40,
-      "consistency": 70,
-      "bigMatch": 64,
-      "adaptability": 58,
-      "experience": 76,
+      "fielding": 71,
+      "potential": 73,
+      "xFactor": 47,
+      "consistency": 76,
+      "bigMatch": 70,
+      "adaptability": 60,
+      "experience": 92,
       "age": 28,
       "ageKnown": true,
       "trajectory": "peak",
       "confidence": "high",
       "source": "career-record",
       "formats": [
-        "ipl",
-        "odi",
         "t20i",
-        "fc"
+        "t20"
       ],
-      "sampleMatches": 121
+      "sampleMatches": 210,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 503.91,
+            "balls": 396.71,
+            "strikeRate": 127.02
+          },
+          "middle": {
+            "runs": 563.65,
+            "balls": 363.27,
+            "strikeRate": 155.16
+          },
+          "death": {
+            "runs": 111.53,
+            "balls": 57.82,
+            "strikeRate": 192.89
+          }
+        },
+        "bowling": {}
+      },
+      "formatScores": {
+        "t20i": {
+          "share": 0.5728,
+          "matches": 48,
+          "weightedBattingBalls": 389,
+          "weightedBowlingBalls": 0,
+          "batting": 68
+        },
+        "otherT20": {
+          "share": 0.4272,
+          "matches": 160,
+          "weightedBattingBalls": 1441,
+          "weightedBowlingBalls": 0,
+          "batting": 72
+        }
+      }
     },
     "GT-prithviraj-yarra": {
       "ovr": 47,
@@ -6787,15 +8951,15 @@
       "sampleMatches": 286
     },
     "GT-anrich-nortje": {
-      "ovr": 73,
-      "batting": 57,
-      "bowling": 74,
+      "ovr": 65,
+      "batting": 30,
+      "bowling": 65,
       "fielding": 62,
-      "potential": 73,
-      "xFactor": 43,
-      "consistency": 74,
-      "bigMatch": 68,
-      "adaptability": 65,
+      "potential": 65,
+      "xFactor": 42,
+      "consistency": 73,
+      "bigMatch": 67,
+      "adaptability": 66,
       "experience": 85,
       "age": 33,
       "ageKnown": true,
@@ -6804,11 +8968,69 @@
       "source": "career-record",
       "formats": [
         "ipl",
-        "test",
-        "odi",
-        "t20i"
+        "t20i",
+        "t20"
       ],
-      "sampleMatches": 159
+      "sampleMatches": 163,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "middle": {
+            "runs": 2.22,
+            "balls": 4.34,
+            "strikeRate": 51.15
+          },
+          "death": {
+            "runs": 23.78,
+            "balls": 23.14,
+            "strikeRate": 102.77
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 212.08,
+            "balls": 145.88,
+            "wickets": 6.88,
+            "economy": 8.72
+          },
+          "middle": {
+            "runs": 204.24,
+            "balls": 163.32,
+            "wickets": 7.82,
+            "economy": 7.5
+          },
+          "death": {
+            "runs": 256.95,
+            "balls": 161.48,
+            "wickets": 10.9,
+            "economy": 9.55
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.579,
+          "matches": 49,
+          "weightedBattingBalls": 21,
+          "weightedBowlingBalls": 382,
+          "bowling": 57
+        },
+        "t20i": {
+          "share": 0.2439,
+          "matches": 46,
+          "weightedBattingBalls": 21,
+          "weightedBowlingBalls": 392,
+          "bowling": 71
+        },
+        "otherT20": {
+          "share": 0.1771,
+          "matches": 68,
+          "weightedBattingBalls": 59,
+          "weightedBowlingBalls": 875,
+          "batting": 51,
+          "bowling": 84
+        }
+      }
     },
     "LSG-sam-curran": {
       "ovr": 75,
@@ -7566,23 +9788,75 @@
       "sampleMatches": 0
     },
     "RCB-manvanth-kumar": {
-      "ovr": 47,
-      "batting": 45,
-      "bowling": 45,
-      "fielding": 56,
-      "potential": 47,
-      "xFactor": 30,
-      "consistency": 32,
-      "bigMatch": 30,
-      "adaptability": 37,
-      "experience": 0,
+      "ovr": 57,
+      "batting": 48,
+      "bowling": 58,
+      "fielding": 66,
+      "potential": 57,
+      "xFactor": 45,
+      "consistency": 35,
+      "bigMatch": 35,
+      "adaptability": 42,
+      "experience": 8,
       "age": null,
       "ageKnown": false,
       "trajectory": "unknown",
       "confidence": "low",
-      "source": "role-baseline",
-      "formats": [],
-      "sampleMatches": 0
+      "source": "career-record",
+      "formats": [
+        "t20"
+      ],
+      "sampleMatches": 7,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 9,
+            "balls": 6,
+            "strikeRate": 150
+          },
+          "middle": {
+            "runs": 53,
+            "balls": 42,
+            "strikeRate": 126.19
+          },
+          "death": {
+            "runs": 29,
+            "balls": 16,
+            "strikeRate": 181.25
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 29,
+            "balls": 18,
+            "wickets": 1,
+            "economy": 9.67
+          },
+          "middle": {
+            "runs": 76,
+            "balls": 65,
+            "wickets": 3,
+            "economy": 7.02
+          },
+          "death": {
+            "runs": 46,
+            "balls": 42,
+            "wickets": 6,
+            "economy": 6.57
+          }
+        }
+      },
+      "formatScores": {
+        "otherT20": {
+          "share": 1,
+          "matches": 7,
+          "weightedBattingBalls": 64,
+          "weightedBowlingBalls": 125,
+          "batting": 56,
+          "bowling": 75
+        }
+      }
     },
     "DC-sukhdeep-singh-bajwa": {
       "ovr": 47,
@@ -7791,23 +10065,58 @@
       "sampleMatches": 0
     },
     "RCB-pratyush-kumar": {
-      "ovr": 47,
+      "ovr": 49,
       "batting": 23,
-      "bowling": 47,
+      "bowling": 48,
       "fielding": 56,
-      "potential": 47,
+      "potential": 49,
       "xFactor": 30,
-      "consistency": 36,
-      "bigMatch": 35,
-      "adaptability": 35,
-      "experience": 0,
+      "consistency": 38,
+      "bigMatch": 37,
+      "adaptability": 38,
+      "experience": 3,
       "age": 31,
       "ageKnown": true,
-      "trajectory": "unknown",
+      "trajectory": "plateau",
       "confidence": "low",
-      "source": "role-baseline",
-      "formats": [],
-      "sampleMatches": 0
+      "source": "career-record",
+      "formats": [
+        "t20"
+      ],
+      "sampleMatches": 3,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "death": {
+            "runs": 1,
+            "balls": 1,
+            "strikeRate": 100
+          }
+        },
+        "bowling": {
+          "middle": {
+            "runs": 54,
+            "balls": 42,
+            "wickets": 2,
+            "economy": 7.71
+          },
+          "death": {
+            "runs": 40,
+            "balls": 18,
+            "wickets": 1,
+            "economy": 13.33
+          }
+        }
+      },
+      "formatScores": {
+        "otherT20": {
+          "share": 1,
+          "matches": 3,
+          "weightedBattingBalls": 1,
+          "weightedBowlingBalls": 60,
+          "bowling": 51
+        }
+      }
     },
     "LSG-raj-limbani": {
       "ovr": 47,
@@ -7852,23 +10161,64 @@
       "sampleMatches": 24
     },
     "RCB-badal-rawat": {
-      "ovr": 47,
+      "ovr": 57,
       "batting": 21,
-      "bowling": 47,
-      "fielding": 56,
-      "potential": 47,
-      "xFactor": 30,
-      "consistency": 32,
-      "bigMatch": 30,
-      "adaptability": 31,
-      "experience": 0,
+      "bowling": 57,
+      "fielding": 64,
+      "potential": 57,
+      "xFactor": 48,
+      "consistency": 34,
+      "bigMatch": 35,
+      "adaptability": 36,
+      "experience": 8,
       "age": null,
       "ageKnown": false,
       "trajectory": "unknown",
       "confidence": "low",
-      "source": "role-baseline",
-      "formats": [],
-      "sampleMatches": 0
+      "source": "career-record",
+      "formats": [
+        "t20"
+      ],
+      "sampleMatches": 7,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "death": {
+            "runs": 2,
+            "balls": 4,
+            "strikeRate": 50
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 26,
+            "balls": 30,
+            "wickets": 2,
+            "economy": 5.2
+          },
+          "middle": {
+            "runs": 154,
+            "balls": 120,
+            "wickets": 6,
+            "economy": 7.7
+          },
+          "death": {
+            "runs": 11,
+            "balls": 12,
+            "wickets": 1,
+            "economy": 5.5
+          }
+        }
+      },
+      "formatScores": {
+        "otherT20": {
+          "share": 1,
+          "matches": 7,
+          "weightedBattingBalls": 4,
+          "weightedBowlingBalls": 162,
+          "bowling": 65
+        }
+      }
     },
     "SRH-bailapudi-yeswanth": {
       "ovr": 48,
@@ -8090,26 +10440,91 @@
       "sampleMatches": 33
     },
     "RCB-tom-curran": {
-      "ovr": 53,
-      "batting": 54,
-      "bowling": 54,
-      "fielding": 49,
-      "potential": 53,
-      "xFactor": 32,
-      "consistency": 49,
-      "bigMatch": 46,
-      "adaptability": 53,
-      "experience": 30,
+      "ovr": 65,
+      "batting": 60,
+      "bowling": 65,
+      "fielding": 62,
+      "potential": 65,
+      "xFactor": 42,
+      "consistency": 78,
+      "bigMatch": 74,
+      "adaptability": 80,
+      "experience": 96,
       "age": 32,
       "ageKnown": true,
       "trajectory": "plateau",
-      "confidence": "low",
+      "confidence": "high",
       "source": "career-record",
       "formats": [
-        "test",
-        "odi"
+        "ipl",
+        "t20i",
+        "t20"
       ],
-      "sampleMatches": 30
+      "sampleMatches": 267,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 7.91,
+            "balls": 7.43,
+            "strikeRate": 106.46
+          },
+          "middle": {
+            "runs": 160.04,
+            "balls": 122.11,
+            "strikeRate": 131.06
+          },
+          "death": {
+            "runs": 287.57,
+            "balls": 171.14,
+            "strikeRate": 168.03
+          }
+        },
+        "bowling": {
+          "powerplay": {
+            "runs": 385.82,
+            "balls": 280.23,
+            "wickets": 12.54,
+            "economy": 8.26
+          },
+          "middle": {
+            "runs": 308.61,
+            "balls": 242.65,
+            "wickets": 13.07,
+            "economy": 7.63
+          },
+          "death": {
+            "runs": 346.45,
+            "balls": 209.32,
+            "wickets": 15.58,
+            "economy": 9.93
+          }
+        }
+      },
+      "formatScores": {
+        "ipl": {
+          "share": 0.1481,
+          "matches": 13,
+          "weightedBattingBalls": 18,
+          "weightedBowlingBalls": 42,
+          "bowling": 64
+        },
+        "t20i": {
+          "share": 0.1196,
+          "matches": 30,
+          "weightedBattingBalls": 9,
+          "weightedBowlingBalls": 89,
+          "bowling": 69
+        },
+        "otherT20": {
+          "share": 0.7323,
+          "matches": 224,
+          "weightedBattingBalls": 712,
+          "weightedBowlingBalls": 1697,
+          "batting": 61,
+          "bowling": 64
+        }
+      }
     },
     "fa-wiaan-mulder": {
       "ovr": 68,
@@ -8424,23 +10839,69 @@
       "sampleMatches": 50
     },
     "GT-md-kounain-quraishi": {
-      "ovr": 47,
-      "batting": 45,
-      "bowling": 45,
-      "fielding": 56,
-      "potential": 47,
-      "xFactor": 30,
-      "consistency": 32,
-      "bigMatch": 30,
-      "adaptability": 37,
-      "experience": 0,
+      "ovr": 46,
+      "batting": 47,
+      "bowling": 47,
+      "fielding": 62,
+      "potential": 46,
+      "xFactor": 37,
+      "consistency": 34,
+      "bigMatch": 32,
+      "adaptability": 42,
+      "experience": 8,
       "age": null,
       "ageKnown": false,
       "trajectory": "unknown",
       "confidence": "low",
-      "source": "role-baseline",
-      "formats": [],
-      "sampleMatches": 0
+      "source": "career-record",
+      "formats": [
+        "t20"
+      ],
+      "sampleMatches": 7,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 8,
+            "balls": 6,
+            "strikeRate": 133.33
+          },
+          "middle": {
+            "runs": 40,
+            "balls": 28,
+            "strikeRate": 142.86
+          },
+          "death": {
+            "runs": 32,
+            "balls": 20,
+            "strikeRate": 160
+          }
+        },
+        "bowling": {
+          "middle": {
+            "runs": 31,
+            "balls": 30,
+            "wickets": 2,
+            "economy": 6.2
+          },
+          "death": {
+            "runs": 20,
+            "balls": 18,
+            "wickets": 0,
+            "economy": 6.67
+          }
+        }
+      },
+      "formatScores": {
+        "otherT20": {
+          "share": 1,
+          "matches": 7,
+          "weightedBattingBalls": 54,
+          "weightedBowlingBalls": 48,
+          "batting": 56,
+          "bowling": 55
+        }
+      }
     },
     "fa-nachiket-bhute": {
       "ovr": 47,
@@ -11511,27 +13972,55 @@
       "sampleMatches": 0
     },
     "GT-yash-rathod": {
-      "ovr": 49,
-      "batting": 50,
+      "ovr": 46,
+      "batting": 48,
       "bowling": 45,
-      "fielding": 64,
-      "potential": 53,
-      "xFactor": 36,
-      "consistency": 51,
-      "bigMatch": 46,
-      "adaptability": 53,
-      "experience": 48,
+      "fielding": 56,
+      "potential": 50,
+      "xFactor": 39,
+      "consistency": 31,
+      "bigMatch": 31,
+      "adaptability": 40,
+      "experience": 2,
       "age": 26,
       "ageKnown": true,
       "trajectory": "peak",
       "confidence": "low",
       "source": "career-record",
       "formats": [
-        "fc",
-        "listA",
         "t20"
       ],
-      "sampleMatches": 55
+      "sampleMatches": 2,
+      "model": "t20-stats-v2",
+      "phases": {
+        "batting": {
+          "powerplay": {
+            "runs": 0.24,
+            "balls": 0.47,
+            "strikeRate": 51.06
+          },
+          "middle": {
+            "runs": 21.46,
+            "balls": 17.98,
+            "strikeRate": 119.35
+          },
+          "death": {
+            "runs": 25.85,
+            "balls": 13.9,
+            "strikeRate": 185.97
+          }
+        },
+        "bowling": {}
+      },
+      "formatScores": {
+        "otherT20": {
+          "share": 1,
+          "matches": 2,
+          "weightedBattingBalls": 32,
+          "weightedBowlingBalls": 0,
+          "batting": 64
+        }
+      }
     },
     "fa-ankit-dabas": {
       "ovr": 47,

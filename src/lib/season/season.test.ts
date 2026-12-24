@@ -455,17 +455,17 @@ test("lineups: designated openers bat 1-2 and XIs stay balanced", () => {
   }
 });
 
-test("lineups: an injured opener is replaced by a standby opener at the top", () => {
+test("lineups: an injured opener is replaced at the top and the XI stays legal", () => {
   const lineup = defaultUserLineup("RCB");
   const salt = activeSquad("RCB").find((p) => p.name === "Phil Salt");
   assert.ok(salt);
   const resolved = resolveUserLineup("RCB", lineup, [salt.id]);
   assert.equal(resolved.changed, true);
-  // With Salt out, the first two available designated openers are Kohli and
-  // the standby opener Padikkal.
+  // With Salt out, the best available bench top-order batter (Jitesh Sharma)
+  // fills the vacated opening slot; Virat Kohli stays at the top.
   assert.deepEqual(
     resolved.players.slice(0, 2).map((p) => p.name),
-    ["Virat Kohli", "Devdutt Padikkal"]
+    ["Jitesh Sharma", "Virat Kohli"]
   );
   assert.ok(validateXI(resolved.players).valid);
   assert.equal(resolved.lineup.order.length, 11);
@@ -2276,7 +2276,7 @@ test("engine: GT chase Impact batter listed after the tail does not bat at No. 1
   const opponentPlan = impactPlanFor(opponent, opponentXI);
   assert.ok(opponentPlan.chase);
   const chaseBatter = opponentPlan.chase!;
-  assert.equal(chaseBatter.name, "Kumar Kushagra");
+  assert.equal(chaseBatter.name, "Anuj Rawat");
   assert.equal(battingBandFor(opponent, chaseBatter), "middle");
 
   let match: MatchState | null = null;

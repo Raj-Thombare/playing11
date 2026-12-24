@@ -51,21 +51,28 @@ npx next start -p 3100   # port 3000 is often taken by another app
 Ratings live in `src/data/playerRatings.json` (checked in) and are generated from cricket records
 only — auction price, winning bids, reserve prices and retention fees are never inputs.
 
-- **MI active squad (24 players) — T20-only model** (`src/lib/ratings/t20Model.ts`, model `t20-stats-v2`):
-  Cricsheet ball-by-ball records from `src/data/t20Records.json` covering IPL (60% starting weight),
-  men's T20Is (25%) and other men's T20 leagues (15%). Missing formats have their weights redistributed
-  across formats present. Seasons are recency-weighted from 2026 (×0.75 per year back); rates are shrunk
-  toward role/format benchmarks for sample size, and the blend is shrunk toward a low-confidence role
-  prior. Test, ODI, first-class and List A records never enter these profiles. A format needs 30
-  recency-weighted balls in a discipline to count; profiles with no usable T20 sample return the role
-  baseline (OVR 47–48). Usable profiles store `phases` (powerplay overs 1–6, middle 7–15, death 16–20
-  strike rate/economy) and `formatScores` for manager mode.
+- **MI, RCB and GT active squads (74 players) — T20-only model** (`src/lib/ratings/t20Model.ts`,
+  model `t20-stats-v2`): Cricsheet ball-by-ball records from `src/data/t20Records.json` covering
+  IPL (60% starting weight), men's T20Is (25%) and other men's T20 leagues (15%). Missing formats
+  have their weights redistributed across formats present. Seasons are recency-weighted from 2026
+  (×0.75 per year back); rates are shrunk toward role/format benchmarks for sample size, and the
+  blend is shrunk toward a low-confidence role prior. Test, ODI, first-class and List A records
+  never enter these profiles. A format needs 30 recency-weighted balls in a discipline to count;
+  profiles with no usable T20 sample return the role baseline (OVR 47–48). Usable profiles store
+  `phases` (powerplay overs 1–6, middle 7–15, death 16–20 strike rate/economy) and `formatScores`
+  for manager mode. Players are matched by Cricsheet scorecard name **and** registry ID, so
+  same-name players are never merged (e.g. Rashid Khan `5f547c8b` excludes the Nepal and Belgium
+  namesakes; Arshad Khan maps both `"Arshad Khan"` and `"Arshad Khan (2)"` to `12314277`).
+  **Coverage caveat:** Cricsheet withholds 166 matches involving the Afghanistan men's team or the
+  Afghanistan Premier League, so Afghanistan T20Is (including Rashid Khan's) and matches against
+  Afghanistan are absent from the source data and are not fabricated; missing-format weights
+  redistribute naturally or fall back to the role baseline.
 - **All other players — general stats model** (`src/lib/ratings/model.ts`, `stats-v1`): IPL career stats
   (`src/data/players.ts`) blended with international and domestic career records
   (`src/data/careerRecords.json`), with the same role-baseline fallback.
 
 ```bash
-npm run build:t20       # refresh MI T20 records from Cricsheet (cached/downloaded)
+npm run build:t20       # refresh MI/RCB/GT T20 records from Cricsheet (cached/downloaded)
 npm run build:ratings   # rebuild src/data/playerRatings.json from cricket records
 npm run build:auction   # rebuild src/data/auction2027.json from PLAYERS + ratings
 npm run test:ratings    # rating-model regression tests
@@ -107,9 +114,10 @@ npm run test:ratings   # rating-model tests only
   set order, base prices, roles, countries and capped flags for the 215 unsold lots (the 68 players sold at the
   16 Dec 2026 auction are off the auction list and on their new squads). Within a set the order is base price
   descending then name (official intra-set order is not in the source). Ratings are 1–100 current-ability OVRs from
-  the stats-based models (`src/lib/ratings/model.ts` and, for the MI active squad, `src/lib/ratings/t20Model.ts`;
-  checked-in output `src/data/playerRatings.json`): 96 lots use IPL plus international/domestic career records, 3 use
-  IPL-only records, and 116 get a flagged low-confidence role baseline where no career records exist. Auction/base
+  the stats-based models (`src/lib/ratings/model.ts` and, for the MI, RCB and GT active squads,
+  `src/lib/ratings/t20Model.ts`; checked-in output `src/data/playerRatings.json`): 96 lots use IPL plus
+  international/domestic career records, 3 use IPL-only records, and 116 get a flagged low-confidence
+  role baseline where no career records exist. Auction/base
   price is never an input to any rating. To override a rating manually, edit `rating` and set `ratingSource: "manual"`
   in the JSON, or update `src/data/players.ts` / `src/data/careerRecords.json` / `src/data/t20Records.json` and
   re-run `npm run build:ratings && npm run build:auction`.

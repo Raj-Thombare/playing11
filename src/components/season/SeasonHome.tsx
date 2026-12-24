@@ -235,7 +235,7 @@ export function SeasonHome() {
           </div>
           <span className='sn-pick-note'>
             Squads from the final 2027 rosters · OVR ratings from career
-            cricket records (MI active squad: T20-only data)
+            cricket records (MI, RCB and GT active squads: T20-only data)
           </span>
         </div>
 
@@ -375,8 +375,9 @@ export function SeasonHome() {
             <p className='sn-hint'>
               Player ratings are derived from cricket records only — IPL career
               stats plus international and domestic records for other squads,
-              and T20-only IPL, T20I and league records for MI&apos;s active
-              squad. Match results are weighted by those ratings, player roles,
+              and T20-only IPL, T20I and league records for the MI, RCB and GT
+              active squads. Match results are weighted by those ratings, player
+              roles,
               match phase and your tactics — chasing sides and favourites win
               more often, but every match is played out, not predicted.
             </p>

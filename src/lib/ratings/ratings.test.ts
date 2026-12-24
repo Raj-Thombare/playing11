@@ -20,6 +20,7 @@ import { roleBaselineProfile } from "./baseline";
 import { RATING_MODEL_VERSION, buildPlayerRatingProfile } from "./model";
 import {
   T20_FORMAT_WEIGHTS,
+  T20_MODEL_TEAMS,
   T20_MODEL_VERSION,
   T20_RECENCY_DECAY,
   T20_REFERENCE_SEASON,
@@ -41,10 +42,14 @@ const RATINGS = ratingsJson as PlayerRatingsFile;
 const CAREERS = careerJson as CareerRecordsFile;
 const T20 = t20Json as T20RecordsFile;
 
-/** Current MI active squad — the scope of the T20-only model for now. */
-const MI_T20_IDS = new Set(
+/** Active MI, RCB and GT squads — the scope of the T20-only model. */
+const T20_SCOPE_IDS = new Set(
   PLAYERS.filter(
-    (p) => p.team === "MI" && !p.retired && p.status !== "released"
+    (p) =>
+      p.team != null &&
+      T20_MODEL_TEAMS.includes(p.team) &&
+      !p.retired &&
+      p.status !== "released"
   ).map((p) => p.id)
 );
 
@@ -67,7 +72,7 @@ function t20ModelInput(p: Player) {
 }
 
 function expectedProfile(p: Player) {
-  if (MI_T20_IDS.has(p.id)) {
+  if (T20_SCOPE_IDS.has(p.id)) {
     return buildT20PlayerRatingProfile(
       t20ModelInput(p),
       (T20.players[p.id] as T20PlayerRecord | undefined) ?? null
@@ -167,7 +172,9 @@ test("ratings: checked-in profiles are reproducible from cricket records only", 
   assert.equal(RATINGS.meta.modelVersion, RATING_MODEL_VERSION);
   assert.equal(Object.keys(RATINGS.players).length, PLAYERS.length);
   assert.equal(RATINGS.meta.t20Model?.version, T20_MODEL_VERSION);
-  assert.equal(RATINGS.meta.t20Model?.players, MI_T20_IDS.size);
+  assert.deepEqual(T20_MODEL_TEAMS, ["MI", "RCB", "GT"]);
+  assert.equal(T20_SCOPE_IDS.size, 74);
+  assert.equal(RATINGS.meta.t20Model?.players, T20_SCOPE_IDS.size);
   assert.deepEqual(RATINGS.meta.t20Model?.formatWeights, T20_FORMAT_WEIGHTS);
   assert.equal(RATINGS.meta.t20Model?.recencyDecay, T20_RECENCY_DECAY);
   assert.equal(RATINGS.meta.t20Model?.referenceSeason, T20_REFERENCE_SEASON);
@@ -188,10 +195,10 @@ test("ratings: checked-in profiles are reproducible from cricket records only", 
     // An auction/contract price passed alongside the model input must never
     // change any rating field.
     const withPrice =
-      MI_T20_IDS.has(player.id)
+      T20_SCOPE_IDS.has(player.id)
         ? { ...t20ModelInput(player), price: 123.45 }
         : { ...modelInput(player), price: 123.45 };
-    const builtWithPrice = MI_T20_IDS.has(player.id)
+    const builtWithPrice = T20_SCOPE_IDS.has(player.id)
       ? buildT20PlayerRatingProfile(
           withPrice,
           (T20.players[player.id] as T20PlayerRecord | undefined) ?? null
@@ -235,12 +242,14 @@ test("ratings: checked-in profiles are reproducible from cricket records only", 
       assert.ok(profile.batting <= baseline.batting);
       assert.ok(profile.bowling <= baseline.bowling);
     }
-    if (MI_T20_IDS.has(player.id)) {
+    if (T20_SCOPE_IDS.has(player.id)) {
       assert.equal(profile.model, T20_MODEL_VERSION);
       assert.ok(
         profile.formats.every((f) => f === "ipl" || f === "t20i" || f === "t20"),
         `${player.name} T20 model must only list T20 format evidence`
       );
+    } else {
+      assert.equal(profile.model, undefined);
     }
 
     sourceCounts[profile.source] += 1;
@@ -255,30 +264,47 @@ test("ratings: checked-in profiles are reproducible from cricket records only", 
   assert.equal(RATINGS.meta.careerRecords, Object.keys(CAREERS.players).length);
 });
 
-test("ratings: MI T20-only profiles ignore non-T20 career format records", () => {
-  // The checked-in MI profiles are built from T20 records + birth date only.
-  // A player's ODI/Test/FC/List A numbers never enter the T20 builder.
-  const sample = PLAYERS.find((p) => p.id === "MI-jasprit-bumrah");
-  assert.ok(sample);
-
-  const formats = T20.players[sample!.id]?.formats ?? {};
-  const t20Only = Object.fromEntries(
-    Object.entries(formats).filter(([key]) =>
-      key === "ipl" || key === "t20i" || key === "otherT20"
-    )
-  );
-  const before = buildT20PlayerRatingProfile(
-    t20ModelInput(sample!),
-    T20.players[sample!.id]
-  );
-  const after = buildT20PlayerRatingProfile(t20ModelInput(sample!), {
-    ...T20.players[sample!.id],
-    formats: t20Only as T20PlayerRecord["formats"],
-  });
-  assert.deepEqual(after, before);
+test("ratings: T20-only profiles ignore non-T20 career format records", () => {
+  // The checked-in MI/RCB/GT profiles are built from T20 records + birth date
+  // only. A player's ODI/Test/FC/List A numbers never enter the T20 builder.
+  for (const team of T20_MODEL_TEAMS) {
+    const sample = PLAYERS.find(
+      (p) =>
+        p.team === team &&
+        !p.retired &&
+        p.status !== "released" &&
+        p.role === "BAT"
+    );
+    assert.ok(sample, `${team} should have an active batter`);
+    const formats = T20.players[sample!.id]?.formats ?? {};
+    const t20Only = Object.fromEntries(
+      Object.entries(formats).filter(([key]) =>
+        key === "ipl" || key === "t20i" || key === "otherT20"
+      )
+    );
+    const before = buildT20PlayerRatingProfile(
+      t20ModelInput(sample!),
+      T20.players[sample!.id]
+    );
+    const after = buildT20PlayerRatingProfile(t20ModelInput(sample!), {
+      ...T20.players[sample!.id],
+      formats: t20Only as T20PlayerRecord["formats"],
+    });
+    assert.deepEqual(after, before);
+    // Non-T20 career records exist for these internationals but are ignored.
+    assert.ok(
+      Object.keys(CAREERS.players[sample!.id]?.formats ?? {}).some((k) =>
+        ["test", "odi", "fc", "listA"].includes(k)
+      ),
+      `${sample!.name} should carry non-T20 career records that stay out`
+    );
+    const stored = RATINGS.players[sample!.id];
+    assert.equal(stored.model, T20_MODEL_VERSION);
+    assert.deepEqual(stored, before);
+  }
 
   // MI players with T20 phases carry valid stored phase rates.
-  const bumrah = RATINGS.players[sample!.id];
+  const bumrah = RATINGS.players["MI-jasprit-bumrah"];
   assert.ok(bumrah.phases?.bowling.death);
   assert.ok(bumrah.phases?.bowling.powerplay);
   assert.ok(bumrah.phases?.bowling.middle);
@@ -289,11 +315,71 @@ test("ratings: MI T20-only profiles ignore non-T20 career format records", () =>
   assert.ok(bumrah.formatScores?.ipl);
   assert.ok(bumrah.formatScores?.t20i);
 
+  // RCB/GT stars also carry T20-only format scores and phases.
+  const kohli = RATINGS.players["RCB-virat-kohli"];
+  assert.equal(kohli.model, T20_MODEL_VERSION);
+  assert.ok(kohli.formatScores?.ipl?.batting);
+  assert.ok(kohli.formatScores?.t20i?.batting);
+  assert.ok(kohli.phases?.batting.powerplay);
+  const rashid = RATINGS.players["GT-rashid-khan"];
+  assert.equal(rashid.model, T20_MODEL_VERSION);
+  assert.ok(rashid.formatScores?.ipl?.bowling);
+  assert.ok(rashid.formatScores?.otherT20?.bowling);
+  assert.ok(rashid.phases?.bowling.death);
+
   // No usable T20 record => role baseline with no invented phases.
-  const rahul = RATINGS.players["MI-rahul-kumar"];
-  assert.equal(rahul.source, "role-baseline");
-  assert.equal(rahul.phases, undefined);
-  assert.equal(rahul.formatScores, undefined);
+  for (const id of ["MI-rahul-kumar", "GT-kumar-kushagra"]) {
+    const baseline = RATINGS.players[id];
+    assert.equal(baseline.source, "role-baseline");
+    assert.equal(baseline.model, T20_MODEL_VERSION);
+    assert.equal(baseline.phases, undefined);
+    assert.equal(baseline.formatScores, undefined);
+  }
+});
+
+test("ratings: T20 records cover MI, RCB and GT active squads and guard identities", () => {
+  for (const team of T20_MODEL_TEAMS) {
+    const active = PLAYERS.filter(
+      (p) => p.team === team && !p.retired && p.status !== "released"
+    );
+    assert.equal(
+      active.length,
+      team === "MI" ? 24 : 25,
+      `${team} active squad size`
+    );
+  }
+  assert.deepEqual(
+    Object.keys(T20.players).sort(),
+    [...T20_SCOPE_IDS].sort(),
+    "t20Records.json should contain exactly the active MI/RCB/GT players"
+  );
+  assert.equal(T20.meta.players, T20_SCOPE_IDS.size);
+  assert.equal(RATINGS.meta.t20Model?.recordsFile, "src/data/t20Records.json");
+  assert.equal(Object.keys(RATINGS.players).filter((id) => RATINGS.players[id].model === T20_MODEL_VERSION).length, 74);
+
+  // Same-name players are separated by Cricsheet registry ID: Rashid Khan
+  // (5f547c8b) excludes the Nepal and Belgium namesakes, and Cricsheet's
+  // withheld Afghanistan matches leave his T20I sample below the threshold.
+  const rashid = T20.players["GT-rashid-khan"];
+  assert.deepEqual(rashid.cricsheetNames, ["Rashid Khan"]);
+  assert.ok(rashid.identityNote?.includes("Afghanistan"));
+  const rashidMatches = Object.values(rashid.formats).reduce(
+    (sum, f) => sum + Object.values(f.seasons).reduce((s, x) => s + x.matches, 0),
+    0
+  );
+  assert.equal(rashidMatches, 384);
+  assert.equal(rashid.formats.t20i?.seasons["2018"]?.matches, 1);
+  assert.equal(RATINGS.players["GT-rashid-khan"].formatScores?.t20i, undefined);
+  assert.ok(T20.meta.notes.includes("withholds 166 Afghanistan"));
+
+  // Arshad Khan appears under two scorecard names for the same registry ID.
+  const arshad = T20.players["GT-arshad-khan"];
+  assert.deepEqual(arshad.cricsheetNames, ["Arshad Khan", "Arshad Khan (2)"]);
+  const arshadMatches = Object.values(arshad.formats).reduce(
+    (sum, f) => sum + Object.values(f.seasons).reduce((s, x) => s + x.matches, 0),
+    0
+  );
+  assert.equal(arshadMatches, 29);
 });
 
 test("ratings: OVR is current ability and stays separate from potential and traits", () => {

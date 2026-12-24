@@ -1,4 +1,4 @@
-import type { Role } from "@/data/teams";
+import type { Role, TeamId } from "@/data/teams";
 import type {
   PlayerRatingProfile,
   RatingConfidence,
@@ -34,6 +34,7 @@ import type {
  * ==================================================================== */
 
 export const T20_MODEL_VERSION = "t20-stats-v2";
+export const T20_MODEL_TEAMS: readonly TeamId[] = ["MI", "RCB", "GT"];
 export const T20_REFERENCE_DATE = "2027-04-01";
 export const T20_REFERENCE_SEASON = 2026;
 export const T20_RECENCY_DECAY = 0.75;
