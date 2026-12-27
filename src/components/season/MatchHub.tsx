@@ -2,14 +2,13 @@
 
 import type { TeamId } from "@/data/teams";
 import { fmtPrice } from "@/lib/xi";
-import { activeSquad, pickCpuXI, resolveUserLineup } from "@/lib/season/lineup";
+import { activeSquad, resolveUserLineup } from "@/lib/season/lineup";
 import { skillLabel } from "@/lib/season/ratings";
 import { pitchReportFor } from "@/lib/season/tactics";
 import {
   computeTable,
   injuredIdsForTeam,
   nextUserFixture,
-  qualificationOutlook,
   teamInjuries,
   userFixtures,
 } from "@/lib/season/season";
@@ -96,14 +95,6 @@ export function MatchHub({
   const top4 = table.slice(0, 4);
   const userInTop4 = userRow.position <= 4;
   const gamesLeft = 14 - userGames;
-  const pitch = pitchReportFor(fixture.venue);
-  const opponentInjuries = teamInjuries(season, opponent);
-  const opponentXI = pickCpuXI(
-    opponent,
-    injuredIdsForTeam(season, opponent),
-    fixture.venue
-  );
-  const outlook = qualificationOutlook(season);
 
   return (
     <div className='sn-hub anim-up'>
@@ -206,64 +197,6 @@ export function MatchHub({
               Call the toss, set your tactics and play every ball — or fast-sim
               it instantly. Pick your XI in <b>My team</b> first; any injured
               player is replaced automatically.
-            </p>
-          </section>
-
-          <section className='sn-card sn-briefing'>
-            <div className='sn-card-head'>
-              <span>Pre-match briefing</span>
-              <Chip tone='gold'>{pitch.dew ? "Dew likely" : "Dry night"}</Chip>
-            </div>
-            <p className='sn-hint'>{pitch.summary}</p>
-            <div className='sn-brief-grid'>
-              <div>
-                <div className='sn-control-label'>Pitch</div>
-                <p className='sn-hint'>
-                  Pace {Math.round(pitch.pace * 100)} · Spin {Math.round(pitch.spin * 100)} ·
-                  Bounce {Math.round(pitch.bounce * 100)} · Batting{" "}
-                  {Math.round(pitch.battingEase * 100)}
-                </p>
-              </div>
-              <div>
-                <div className='sn-control-label'>Qualification</div>
-                <p className='sn-hint'>
-                  <b>{outlook.headline}.</b> {outlook.detail}
-                </p>
-              </div>
-            </div>
-            {injuries.length > 0 && (
-              <p className='sn-hint'>
-                Your treatment room:{" "}
-                {injuries.map((i) => i.playerName).join(", ")}.
-              </p>
-            )}
-            {opponentInjuries.length > 0 && (
-              <p className='sn-hint'>
-                {oppTeam.short} injuries:{" "}
-                {opponentInjuries.map((i) => i.playerName).join(", ")}.
-              </p>
-            )}
-            <div className='sn-control-label'>Likely {oppTeam.short} XI</div>
-            <ol className='sn-brief-xi'>
-              {opponentXI.map((p, i) => (
-                <li key={p.id}>
-                  <span>{i + 1}</span>
-                  <PlayerHead
-                    playerId={p.id}
-                    teamId={opponent}
-                    name={p.name}
-                    size={24}
-                  />
-                  <b>{p.name}</b>
-                  <small>
-                    {ROLE_CHIP[p.role]} · {skillLabel(p)}
-                  </small>
-                </li>
-              ))}
-            </ol>
-            <p className='sn-hint'>
-              Recommended XI is the probable batting order below. Edit it in My
-              team before you go to matchday.
             </p>
           </section>
 
