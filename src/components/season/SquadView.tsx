@@ -369,8 +369,21 @@ export function SquadView({
     if (current.includes(id)) {
       substituteIds = current.filter((sid) => sid !== id);
     } else {
-      if (current.length >= IMPACT_RULES.maxSubstitutes) return;
-      substituteIds = [...current, id];
+      // If five substitutes are already named, swap the new pick in for the
+      // last non-impact substitute so any bench player can be chosen in one click.
+      const next = [...current];
+      if (next.length >= IMPACT_RULES.maxSubstitutes) {
+        let replaceIdx = -1;
+        for (let i = next.length - 1; i >= 0; i--) {
+          if (next[i] !== draft.impactId) {
+            replaceIdx = i;
+            break;
+          }
+        }
+        if (replaceIdx < 0) replaceIdx = next.length - 1;
+        if (replaceIdx >= 0) next.splice(replaceIdx, 1);
+      }
+      substituteIds = [...next, id];
     }
     let impactId =
       draft.impactId && substituteIds.includes(draft.impactId)
@@ -833,7 +846,9 @@ export function SquadView({
               break, the start of the second innings, the end of an over, or
               the fall of a wicket, and must happen by the end of the 14th
               over. Click a bench player to name him as a substitute, then
-              click again to make him the default Impact Player. Use{" "}
+              click again to make him the default Impact Player. Once five are
+              named, click another bench player to swap him in for the last
+              substitute. Use{" "}
               <b>Swap with XI</b> in the batting order to put the default
               Impact Player into the Playing XI before the match.
             </p>
@@ -855,8 +870,7 @@ export function SquadView({
                   const named = substituteIds.includes(p.id);
                   const preferred = draft.impactId === p.id;
                   const eligibleAsImpact = impactPlayerFitsXI(players, p);
-                  const blocked =
-                    !named &&
+                  const full =
                     substituteIds.length >= IMPACT_RULES.maxSubstitutes;
                   return (
                     <button
@@ -864,16 +878,16 @@ export function SquadView({
                       type='button'
                       className={`sn-impact-opt ${named ? "is-selected" : ""}`}
                       aria-pressed={named}
-                      disabled={locked || blocked}
+                      disabled={locked}
                       title={
-                        blocked
-                          ? "Five substitutes are already named"
-                          : named
-                            ? preferred
-                              ? "Remove from substitutes"
-                              : !eligibleAsImpact
-                                ? "Overseas substitutes cannot be the Impact Player when the XI has 4 overseas — click to remove from substitutes"
-                                : "Make default Impact Player"
+                        named
+                          ? preferred
+                            ? "Remove from substitutes"
+                            : !eligibleAsImpact
+                              ? "Overseas substitutes cannot be the Impact Player when the XI has 4 overseas — click to remove from substitutes"
+                              : "Make default Impact Player"
+                          : full
+                            ? "Name as a substitute (replaces the last named substitute)"
                             : "Name as a substitute"
                       }
                       onClick={() => {
