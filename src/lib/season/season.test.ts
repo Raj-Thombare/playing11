@@ -14,6 +14,7 @@ import {
   buildSquadImpactPlan,
   defaultUserLineup,
   impactPlayerAllowed,
+  impactPlayerFitsXI,
   impactSwapKeepsOverseasCap,
   overseasCount,
   pickCpuXI,
@@ -539,6 +540,60 @@ test("lineups: designated openers bat 1-2 and XIs stay balanced", () => {
     );
     assert.ok(cpu.filter((p) => p.role === "WK").length <= 2);
   }
+});
+
+test("lineups: a backup wicketkeeper can be named as a substitute and Impact Player", () => {
+  const base = defaultUserLineup("MI");
+  const squad = activeSquad("MI");
+  const prasad = squad.find((p) => p.name === "SDNV Prasad");
+  assert.ok(prasad);
+  assert.equal(prasad!.role, "WK");
+  assert.ok(
+    base.order.some((id) => squad.find((p) => p.id === id)?.role === "WK"),
+    "MI XI already has a wicketkeeper"
+  );
+  const fiveSubs = [
+    prasad!.id,
+    ...(base.substituteIds ?? []).filter((id) => id !== prasad!.id),
+  ].slice(0, 5);
+  assert.equal(fiveSubs.length, 5);
+  assert.equal(impactPlayerFitsXI(base.order.map((id) => squad.find((p) => p.id === id)!), prasad), true);
+
+  const resolved = resolveUserLineup(
+    "MI",
+    { order: base.order, impactId: prasad!.id, substituteIds: fiveSubs },
+    []
+  );
+  assert.equal(resolved.changed, false);
+  assert.deepEqual(resolved.lineup.substituteIds, fiveSubs);
+  assert.equal(resolved.lineup.impactId, prasad!.id);
+
+  const plan = buildSquadImpactPlan(
+    squad,
+    base.order,
+    overseasCount(resolved.players),
+    prasad!.id
+  );
+  assert.equal(plan.chase?.id, prasad!.id);
+
+  const xi = resolved.players.map(toMatchPlayer);
+  const match = createMatch({
+    fixtureId: "wk-impact",
+    label: "WK Impact test",
+    homeTeam: "MI",
+    awayTeam: "CSK",
+    venue: "Wankhede Stadium",
+    userTeam: "MI",
+    homeXI: xi,
+    awayXI: pickCpuXI("CSK"),
+    seed: hashSeed(1, "wk-impact"),
+    userSubstitutes: fiveSubs.map(
+      (id) => toMatchPlayer(squad.find((p) => p.id === id)!)
+    ),
+    userImpact: toMatchPlayer(prasad!),
+  });
+  assert.ok(match.userSubstitutes.some((p) => p.id === prasad!.id));
+  assert.equal(match.impactPlayer?.id, prasad!.id);
 });
 
 test("lineups: an injured opener is replaced at the top and the XI stays legal", () => {

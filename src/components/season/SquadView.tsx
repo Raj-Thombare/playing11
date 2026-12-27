@@ -10,7 +10,6 @@ import {
   defaultUserLineup,
   fullSquad,
   impactPlayerFitsXI,
-  xiHasWicketkeeper,
   impactSwapKeepsOverseasCap,
   overseasCount,
   resolveUserLineup,
@@ -141,7 +140,6 @@ export function SquadView({
       (id) => {
         const p = byId.get(id);
         if (!p || inXI.has(id)) return false;
-        if (p.role === "WK" && xiHasWicketkeeper(xiPlayers)) return false;
         return true;
       }
     );
@@ -362,8 +360,6 @@ export function SquadView({
 
   const toggleSubstitute = (id: string) => {
     if (locked || order.includes(id)) return;
-    const pick = byId.get(id);
-    if (pick?.role === "WK" && xiHasWicketkeeper(players)) return;
     const current = [...(draft.substituteIds ?? [])];
     let substituteIds: string[];
     if (current.includes(id)) {
@@ -409,13 +405,9 @@ export function SquadView({
   const impactLegal = impactPlayerFitsXI(players, impactPick);
   const xiOverseas = overseasCount(players);
   const substituteIds = draft.substituteIds ?? [];
-  const keeperInXI = xiHasWicketkeeper(players);
-  const eligibleBench = bench.filter(
-    (p) => !(keeperInXI && p.role === "WK")
-  );
   const substitutesReady =
     substituteIds.length ===
-    Math.min(IMPACT_RULES.maxSubstitutes, eligibleBench.length);
+    Math.min(IMPACT_RULES.maxSubstitutes, bench.length);
 
   const save = () => {
     if (
@@ -821,7 +813,7 @@ export function SquadView({
               )}
               {validation.valid && !substitutesReady && (
                 <p className='sn-validation-msg'>
-                  Name {Math.min(IMPACT_RULES.maxSubstitutes, eligibleBench.length)}{" "}
+                  Name {Math.min(IMPACT_RULES.maxSubstitutes, bench.length)}{" "}
                   substitutes with the Playing XI.
                 </p>
               )}
@@ -832,13 +824,13 @@ export function SquadView({
             <div className='sn-card-head'>
               <span>Substitutes · Impact Player</span>
               <Chip tone={substitutesReady ? "gold" : "muted"}>
-                {substituteIds.length}/{Math.min(IMPACT_RULES.maxSubstitutes, eligibleBench.length)} named
+                {substituteIds.length}/{Math.min(IMPACT_RULES.maxSubstitutes, bench.length)} named
               </Chip>
             </div>
             <p className='sn-hint'>
-              Name five substitutes with the Playing XI. Keep the
-              wicketkeeper in the XI — a backup keeper stays on the bench.
-              The first innings uses that XI, with the extra batter or bowler
+              Name five substitutes with the Playing XI. Your XI must include
+              a wicketkeeper; a backup keeper can still be named as a
+              substitute or Impact Player. The first innings uses that XI, with the extra batter or bowler
               for the toss. In the second innings you can bring on one
               substitute as the
               Impact Player. He can bat and bowl a full quota, and the player
@@ -866,7 +858,7 @@ export function SquadView({
               </p>
             ) : (
               <div className='sn-impact-grid' role='group' aria-label='Substitute candidates'>
-                {eligibleBench.map((p) => {
+                {bench.map((p) => {
                   const named = substituteIds.includes(p.id);
                   const preferred = draft.impactId === p.id;
                   const eligibleAsImpact = impactPlayerFitsXI(players, p);

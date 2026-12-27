@@ -127,7 +127,8 @@ export function impactRoleFitsScenario(
   role: Role,
   scenario: ImpactScenario
 ): boolean {
-  if (scenario === "chase") return role === "BAT" || role === "AR";
+  if (scenario === "chase")
+    return role === "BAT" || role === "WK" || role === "AR";
   return role === "PACE" || role === "SPIN" || role === "AR";
 }
 
@@ -143,7 +144,7 @@ export function replacementRoleFitsScenario(
 /** 1 for a specialist in the scenario role, 0 for an all-rounder fallback, -1 otherwise. */
 export function impactRolePreference(role: Role, scenario: ImpactScenario): number {
   if (!impactRoleFitsScenario(role, scenario)) return -1;
-  if (scenario === "chase") return role === "BAT" ? 1 : 0;
+  if (scenario === "chase") return role === "BAT" || role === "WK" ? 1 : 0;
   return role === "PACE" || role === "SPIN" ? 1 : 0;
 }
 

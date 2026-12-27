@@ -764,7 +764,6 @@ export function impactPlayerFitsXI(
 ): boolean {
   if (!impact) return true;
   if (!impactPlayerAllowed(xi, impact)) return false;
-  if (impact.role === "WK" && xiHasWicketkeeper(xi)) return false;
   return true;
 }
 
@@ -845,14 +844,12 @@ export function buildSquadImpactPlan(
   preferredId?: string | null
 ): SquadImpactPlan {
   const excluded = new Set(excludeIds);
-  const xiHasKeeper = benchHasWicketkeeper(pool, excluded);
   const preferred = preferredId
     ? pool.find(
         (p) =>
           p.id === preferredId &&
           !excluded.has(p.id) &&
-          (!p.overseas || xiOverseas < IMPACT_RULES.maxOverseasOnField) &&
-          !(xiHasKeeper && p.role === "WK")
+          (!p.overseas || xiOverseas < IMPACT_RULES.maxOverseasOnField)
       )
     : undefined;
   const pick = (scenario: ImpactScenario): Player | null =>
@@ -1157,7 +1154,6 @@ export function resolveUserLineup(
     if (!id || xiIds.has(id) || substituteIds.includes(id)) continue;
     const savedSub = byId.get(id);
     if (!savedSub) continue;
-    if (savedSub.role === "WK" && xiHasWicketkeeper(chosen)) continue;
     substituteIds.push(id);
   }
   if (saved.impactId && !xiIds.has(saved.impactId) && byId.has(saved.impactId)) {

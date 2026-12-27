@@ -22,7 +22,6 @@ import {
   impactKeepsWicketkeeper,
   impactPlayerFitsXI,
   impactSwapKeepsOverseasCap,
-  xiHasWicketkeeper,
 } from "./lineup";
 import { hashSeed, nextRandom } from "./rng";
 import {
@@ -168,7 +167,6 @@ function cleanSubstitutes(
   const out: MatchPlayer[] = [];
   const take = (p: MatchPlayer | null | undefined) => {
     if (!p || inXI.has(p.id) || out.some((s) => s.id === p.id)) return;
-    if (p.role === "WK" && xiHasWicketkeeper(xi)) return;
     if (out.length >= IMPACT_RULES.maxSubstitutes) return;
     out.push({ ...p });
   };
