@@ -830,19 +830,17 @@ export function SquadView({
             <p className='sn-hint'>
               Name five substitutes with the Playing XI. Your XI must include
               a wicketkeeper; a backup keeper can still be named as a
-              substitute or Impact Player. The first innings uses that XI, with the extra batter or bowler
-              for the toss. In the second innings you can bring on one
-              substitute as the
-              Impact Player. He can bat and bowl a full quota, and the player
-              who goes off cannot return. The swap is allowed at the innings
-              break, the start of the second innings, the end of an over, or
-              the fall of a wicket, and must happen by the end of the 14th
-              over. Click a bench player to name him as a substitute, then
-              click again to make him the default Impact Player. Once five are
+              substitute or Impact Player. During the match you can bring on
+              any one of the named substitutes as the Impact Player, in either
+              innings, with your toss nomination as the default pick. He can
+              bat and bowl a full quota, and the player who goes off cannot
+              return. The swap is allowed before the start of an innings, at
+              the innings break, the end of an over, or the fall of a wicket.
+              Click a bench player to name him as a substitute, then click
+              again to make him the default Impact Player. Once five are
               named, click another bench player to swap him in for the last
-              substitute. Use{" "}
-              <b>Swap with XI</b> in the batting order to put the default
-              Impact Player into the Playing XI before the match.
+              substitute. Use <b>Swap with XI</b> in the batting order to put
+              the default Impact Player into the Playing XI before the match.
             </p>
             {xiOverseas >= 4 && (
               <p className='sn-hint'>

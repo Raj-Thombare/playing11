@@ -553,11 +553,12 @@ export const BATTER_PICK_SECONDS = 5;
 
 /**
  * IPL Impact Player playing conditions, kept as config rather than magic numbers.
- * Super Over: no extra substitution — the XI at the end of the match is used.
+ * Any of the named substitutes can be used at the start of an innings, at the
+ * end of an over, or after a wicket. Super Over: no extra substitution — the
+ * XI at the end of the match is used.
  */
 export const IMPACT_RULES = {
   maxOverseasOnField: 4,
-  impactCutoffOver: 14,
   minOversForImpact: 10,
   maxOversPerBowler: MAX_OVERS_PER_BOWLER,
   maxSubstitutes: 5,

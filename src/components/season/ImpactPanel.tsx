@@ -43,7 +43,9 @@ export function ImpactPanel({
       }),
     [match, incomingId, canQueue]
   );
-  const suggestedId = defaultImpactReplaceId(match, incomingId);
+  const suggestedId = defaultImpactReplaceId(match, incomingId, {
+    ignoreWindow: canQueue,
+  });
   const [replaceId, setReplaceId] = useState(suggestedId ?? "");
 
   useEffect(() => {
@@ -96,14 +98,6 @@ export function ImpactPanel({
     : -1;
 
   const selecting = !match.impactUsed && incomingPool.length > 0 && (canImpact || canQueue);
-  const inn = match.innings[match.currentInnings];
-  const currentOver = inn
-    ? inn.balls <= 0
-      ? 0
-      : inn.balls % 6 === 0
-        ? inn.balls / 6
-        : Math.floor(inn.balls / 6) + 1
-    : 0;
   const windowLabel = match.impactUsed
     ? "Used"
     : pending
@@ -114,11 +108,7 @@ export function ImpactPanel({
           : "Legal now · start, over end or wicket"
         : canQueue
           ? "Queue now · applies at the end of the over"
-          : match.currentInnings === 0
-            ? "Closed in the first innings"
-            : currentOver > IMPACT_RULES.impactCutoffOver
-              ? `Closed after over ${IMPACT_RULES.impactCutoffOver}`
-              : "Waiting for a legal window";
+          : "Waiting for a legal window";
   const hint = match.impactUsed
     ? usedSwap?.outgoingName
       ? `${usedSwap.incoming.name} came on as Impact Player for ${usedSwap.outgoingName}${
@@ -133,9 +123,7 @@ export function ImpactPanel({
           : ""
         : canQueue
           ? "The over is in progress. Queue the swap for the end of the over."
-          : match.currentInnings === 0 && match.stage === "live"
-            ? "The first innings XI stays as named. Impact Player comes on in the second innings."
-            : `Available in the second innings at the start, the end of an over, or a wicket, until the end of over ${IMPACT_RULES.impactCutoffOver}.`;
+          : "Available in either innings at the start, the end of an over, or after a wicket. Any named substitute can come on as Impact Player.";
 
   const overseasHint =
     selecting && xiOverseas >= IMPACT_RULES.maxOverseasOnField
@@ -160,11 +148,13 @@ export function ImpactPanel({
       <div className='sn-impact-window'>
         <b>{windowLabel}</b>
         <span>
-          {match.stage === "live" && match.currentInnings === 1
-            ? `Over ${currentOver} of ${IMPACT_RULES.impactCutoffOver} cutoff`
+          {match.impactUsed
+            ? "Impact Player used"
             : match.stage === "break"
               ? "Innings break window is open"
-              : "Impact Player is a second-innings substitution"}
+              : match.stage === "live"
+                ? `${match.currentInnings === 0 ? "First" : "Second"} innings`
+                : "Impact Player can be used in either innings"}
         </span>
         {incomingPool.length > 0 && !match.impactUsed && (
           <span>
@@ -277,7 +267,10 @@ export function ImpactPanel({
                     type='button'
                     className={`sn-impact-opt ${isSelected ? "is-selected" : ""}`}
                     aria-pressed={isSelected}
-                    onClick={() => setIncomingId(p.id)}>
+                    onClick={() => {
+                      setIncomingId(p.id);
+                      setReplaceId("");
+                    }}>
                     <PlayerHead
                       playerId={p.id}
                       teamId={match.userTeam}

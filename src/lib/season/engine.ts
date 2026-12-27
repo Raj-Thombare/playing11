@@ -1279,34 +1279,19 @@ function scheduledOvers(): number {
   return MAX_BALLS / 6;
 }
 
-function impactCutoffOver(): number {
-  return Math.min(
-    IMPACT_RULES.impactCutoffOver,
-    Math.max(0, scheduledOvers() - 6)
-  );
-}
-
 export function impactFeatureEnabled(): boolean {
   return scheduledOvers() >= IMPACT_RULES.minOversForImpact;
-}
-
-function currentImpactOver(inn: InningsState): number {
-  if (inn.balls <= 0) return 0;
-  if (inn.balls % 6 === 0) return inn.balls / 6;
-  return Math.floor(inn.balls / 6) + 1;
 }
 
 export function impactWindow(match: MatchState): ImpactWindow | null {
   if (!impactFeatureEnabled()) return null;
   if (match.stage === "complete") return null;
-  // First innings keeps the extra batter or extra bowler named in the XI.
-  // Impact is a second-innings substitution, including the innings break.
+  // The Impact Player can be used in either innings, including the innings
+  // break, at the start of an innings, the end of an over, or after a wicket.
   if (match.stage === "break") return "break";
   if (match.stage !== "live") return null;
-  if (match.currentInnings !== 1) return null;
   const inn = currentInningsOf(match);
   if (!inn || inn.closed) return null;
-  if (currentImpactOver(inn) > impactCutoffOver()) return null;
   if (inn.balls === 0) return "inningsStart";
   if (inn.balls % 6 === 0) return "overEnd";
   const last = inn.recentBalls[inn.recentBalls.length - 1];
@@ -1486,14 +1471,39 @@ function lowestRated(players: MatchPlayer[]): MatchPlayer | null {
   return players.reduce((low, p) => (p.rating < low.rating ? p : low), players[0]);
 }
 
+/**
+ * Default outgoing-role preference for an Impact swap. A batting impact comes
+ * in for a bowler, while a bowling impact replaces a batter; an all-rounder
+ * follows what the side is doing in the live innings (or its toss scenario).
+ */
+function defaultReplacementScenario(
+  match: MatchState,
+  incoming: MatchPlayer | null
+): ImpactScenario | null {
+  if (incoming) {
+    if (incoming.role === "BAT" || incoming.role === "WK") return "chase";
+    if (incoming.role === "PACE" || incoming.role === "SPIN") return "defend";
+  }
+  if (match.stage === "live") {
+    const inn = currentInningsOf(match);
+    if (inn && !inn.closed) {
+      if (inn.battingTeam === match.userTeam) return "chase";
+      if (inn.bowlingTeam === match.userTeam) return "defend";
+    }
+  }
+  return impactScenarioForTeam(match, match.userTeam);
+}
+
 /** Default XI player to swap out when the user does not pick one. */
 export function defaultImpactReplaceId(
   match: MatchState,
-  incomingId?: string
+  incomingId?: string,
+  opts?: { ignoreWindow?: boolean }
 ): string | null {
-  const candidates = impactSwapCandidates(match, incomingId);
+  const candidates = impactSwapCandidates(match, incomingId, opts);
   if (candidates.length === 0) return null;
-  const scenario = impactScenarioForTeam(match, match.userTeam);
+  const incoming = impactIncomingFor(match, incomingId);
+  const scenario = defaultReplacementScenario(match, incoming);
   if (!scenario) return lowestRated(candidates)?.id ?? null;
   const bestPreference = Math.max(
     ...candidates.map((p) => replacementRolePreference(p.role, scenario))
@@ -1528,11 +1538,12 @@ export function canQueueImpact(match: MatchState): boolean {
   if (match.impactUsed || !userParticipates(match)) return false;
   if (!impactFeatureEnabled()) return false;
   if (match.stage !== "live") return false;
-  if (match.currentInnings !== 1) return false;
   if (impactWindow(match)) return false;
   const inn = currentInningsOf(match);
   if (!inn || inn.closed) return false;
-  return currentImpactOver(inn) <= impactCutoffOver();
+  return impactIncomingCandidates(match).some(
+    (p) => impactSwapCandidates(match, p.id, { ignoreWindow: true }).length > 0
+  );
 }
 
 /** User activates a substitute as Impact Player, swapping out `replacePlayerId`. */
@@ -1819,7 +1830,8 @@ function applyPendingImpactDraft(m: MatchState): void {
  * outcomes. He is brought in at the start of the second innings:
  *  - batting first (defend): a bowler replaces a batter for the defence;
  *  - bowling first (chase): a batter replaces a bowler for the chase.
- * The first innings XI stays as named, with the extra batter or bowler.
+ * The user can bring on any named substitute in either innings, so the CPU
+ * holding its plan back does not block first-innings user swaps.
  */
 function maybeActivateOpponentImpactDraft(
   m: MatchState,
@@ -3484,7 +3496,9 @@ export function fastSimMatch(match: MatchState): MatchState {
     }
     if (m.stage !== "live") break;
     if (m.awaitingBatter) autoResolveBatterPromptDraft(m);
-    if (canActivateImpact(m)) {
+    // Fast simulation still waits for the second innings before using the
+    // pre-match Impact plan; the user can trigger it earlier by hand.
+    if (m.currentInnings === 1 && canActivateImpact(m)) {
       activateImpactDraft(m);
     }
     const inn = currentInningsOf(m);
