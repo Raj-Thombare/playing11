@@ -6,6 +6,11 @@ import { activeSquad, resolveUserLineup } from "@/lib/season/lineup";
 import { skillLabel } from "@/lib/season/ratings";
 import { pitchReportFor } from "@/lib/season/tactics";
 import {
+  venueStatsFor,
+  venueSummaryFor,
+  venueTendency,
+} from "@/lib/season/venues";
+import {
   computeTable,
   injuredIdsForTeam,
   nextUserFixture,
@@ -95,6 +100,9 @@ export function MatchHub({
   const top4 = table.slice(0, 4);
   const userInTop4 = userRow.position <= 4;
   const gamesLeft = 14 - userGames;
+  const venueStats = venueStatsFor(fixture.venue);
+  const venueTrend = venueTendency(venueStats);
+  const venueNote = venueSummaryFor(fixture.venue);
 
   return (
     <div className='sn-hub anim-up'>
@@ -158,6 +166,12 @@ export function MatchHub({
               </span>
               <span className='sn-metachip'>
                 <i>Pitch</i> {pitchReportFor(fixture.venue).dew ? "Dew likely" : "Dry night"}
+              </span>
+              <span className='sn-metachip' title={venueNote}>
+                <i>Avg score</i> {venueStats.averageScore}
+              </span>
+              <span className='sn-metachip' title={venueNote}>
+                <i>{venueTrend.label}</i> {venueTrend.pct}%
               </span>
               <span className='sn-metachip'>
                 <i>Your form</i>

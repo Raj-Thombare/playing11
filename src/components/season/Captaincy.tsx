@@ -2,6 +2,11 @@
 
 import type { TeamId } from "@/data/teams";
 import { momentumLabel } from "@/lib/season/tactics";
+import {
+  venueStatsFor,
+  venueSummaryFor,
+  venueTendency,
+} from "@/lib/season/venues";
 import type { PitchReport } from "@/lib/season/types";
 import { teamOf } from "./shared";
 
@@ -13,6 +18,8 @@ export function PitchReportCard({
   dewLive?: boolean;
 }) {
   if (!pitch) return null;
+  const venueStats = venueStatsFor(pitch.venue);
+  const venueTrend = venueTendency(venueStats);
   return (
     <section className='sn-card sn-pitch-card'>
       <div className='sn-card-head'>
@@ -20,6 +27,27 @@ export function PitchReportCard({
         <span className='sn-muted'>{pitch.venue}</span>
       </div>
       <p className='sn-pitch-summary'>{pitch.summary}</p>
+      <div className='sn-pitch-venue-stats' title={venueSummaryFor(pitch.venue)}>
+        <div className='sn-pitch-fact'>
+          <span>Avg 1st-innings score</span>
+          <b>{venueStats.averageScore}</b>
+        </div>
+        <div className='sn-pitch-fact'>
+          <span>
+            {venueTrend.side === "chasing"
+              ? "Chasing side wins"
+              : "Batting-first side wins"}
+          </span>
+          <b>{venueTrend.pct}%</b>
+        </div>
+      </div>
+      <div className='sn-pitch-split' aria-hidden='true'>
+        <i style={{ width: `${venueStats.chaseWinPct}%` }} />
+      </div>
+      <div className='sn-pitch-split-labels'>
+        <span>Chasing {venueStats.chaseWinPct}%</span>
+        <span>Batting first {venueStats.batFirstWinPct}%</span>
+      </div>
       <div className='sn-pitch-meters'>
         <PitchMeter label='Pace' value={pitch.pace} />
         <PitchMeter label='Spin' value={pitch.spin} />

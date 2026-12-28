@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { fmtOvers } from "@/lib/season/ratings";
 import { nextUserFixture, userTableRow } from "@/lib/season/season";
+import { winModeFor } from "@/lib/season/venues";
 import type {
   MatchResult,
   MatchState,
@@ -16,6 +17,7 @@ import {
   Chip,
   PlayerHead,
   TeamTag,
+  VenueFacts,
   teamOf,
 } from "./shared";
 
@@ -51,6 +53,16 @@ export function PostMatch({
   const seasonDone = season.phase === "complete";
   const pom = result.playerOfMatch;
   const pomTeam = teamOf(pom.team);
+  const winMode = result.superOver
+    ? null
+    : winModeFor(result.winnerTeam, result.inningsSummaries);
+  const outcomeText = result.superOver
+    ? `${winner.short} won the Super Over`
+    : winMode === "chasing"
+      ? `${winner.short} won chasing`
+      : winMode === "batting-first"
+        ? `${winner.short} won batting first`
+        : null;
 
   const sameStage = fixture
     ? season.fixtures.filter(
@@ -167,6 +179,8 @@ export function PostMatch({
               ? `${teamOf(match.toss.winner).short} won and chose to ${match.toss.decision}`
               : "—"}
           </span>
+          {outcomeText && <span>{outcomeText}</span>}
+          <VenueFacts venue={match.venue} />
           <span>
             {userRow.position}
             {userRow.position === 1 ? "st" : userRow.position === 2 ? "nd" : userRow.position === 3 ? "rd" : "th"} in the table ·{" "}

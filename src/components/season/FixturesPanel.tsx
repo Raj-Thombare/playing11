@@ -22,7 +22,14 @@ import {
   type SeasonFixture,
   type SeasonState,
 } from "@/lib/season/types";
-import { Chip, SectionHead, TeamTag, teamOf } from "./shared";
+import {
+  Chip,
+  SectionHead,
+  TeamTag,
+  VenueFacts,
+  WinModePill,
+  teamOf,
+} from "./shared";
 
 type SubTab = "mine" | "rounds" | "playoffs";
 
@@ -109,9 +116,18 @@ function FixtureRow({
         </div>
       </div>
 
+      <VenueFacts venue={fixture.venue} className='sn-fixture-facts' />
+
       {rec && (
         <div className='sn-fixture-result'>
-          <span>{rec.summary}</span>
+          <div className='sn-fixture-result-top'>
+            <span>{rec.summary}</span>
+            <WinModePill
+              winner={rec.winner}
+              innings={rec.innings}
+              superOver={!!rec.superOver}
+            />
+          </div>
           <span className='sn-muted'>
             PoM: {rec.playerOfMatch.name} ({rec.playerOfMatch.line})
           </span>
@@ -193,8 +209,20 @@ function BracketNode({
         />
       </div>
       <div className='sn-bracket-node-foot'>
-        {rec ? rec.summary : note}
+        <div className='sn-bracket-result-line'>
+          <span>{rec ? rec.summary : note}</span>
+          {rec && (
+            <WinModePill
+              winner={rec.winner}
+              innings={rec.innings}
+              superOver={!!rec.superOver}
+            />
+          )}
+        </div>
         {fixture && <span className='sn-bracket-venue'>{fixture.venue}</span>}
+        {fixture && (
+          <VenueFacts venue={fixture.venue} className='sn-bracket-facts' />
+        )}
       </div>
     </div>
   );

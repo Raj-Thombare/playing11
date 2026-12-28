@@ -114,6 +114,13 @@ import {
   writeSeason,
 } from "./storage";
 import {
+  venueBrief,
+  venueStatsFor,
+  venueTendency,
+  winModeFor,
+  winModeLabel,
+} from "./venues";
+import {
   BATTER_PICK_SECONDS,
   IMPACT_RULES,
   LEAGUE_MATCHES,
@@ -4312,4 +4319,43 @@ test("season: qualification outlook, recap and archived user scorecards", () => 
   assert.ok(Array.isArray(recap.orangeRace));
   const resultNews = state.news.find((n) => n.kind === "result" && n.fixtureId === fixtureId);
   assert.ok(resultNews);
+});
+
+test("venues: every IPL venue has average score and chase/bat-first tendency", () => {
+  for (const team of TEAMS) {
+    const stats = venueStatsFor(team.venue);
+    assert.equal(stats.venue, team.venue);
+    assert.ok(stats.averageScore >= 140 && stats.averageScore <= 210, team.venue);
+    assert.ok(stats.chaseWinPct >= 10 && stats.chaseWinPct <= 90, team.venue);
+    assert.equal(stats.chaseWinPct + stats.batFirstWinPct, 100);
+    const trend = venueTendency(stats);
+    assert.ok(trend.pct >= 50);
+    assert.equal(trend.fullLabel.includes(`${trend.pct}%`), true);
+    assert.ok(venueBrief(team.venue).includes(String(stats.averageScore)));
+  }
+  // Fallback venues still produce sensible numbers.
+  const fallback = venueStatsFor("Neutral Venue");
+  assert.equal(fallback.chaseWinPct + fallback.batFirstWinPct, 100);
+  assert.ok(fallback.averageScore > 100);
+});
+
+test("venues: match outcome says whether the winner chased or batted first", () => {
+  assert.equal(
+    winModeFor("MI", [{ team: "MI" }, { team: "CSK" }]),
+    "batting-first"
+  );
+  assert.equal(
+    winModeFor("CSK", [{ team: "MI" }, { team: "CSK" }]),
+    "chasing"
+  );
+  assert.equal(winModeFor("MI", [{ team: "MI" }]), null);
+  assert.equal(
+    winModeLabel(winModeFor("CSK", [{ team: "MI" }, { team: "CSK" }])),
+    "Won chasing"
+  );
+  assert.equal(
+    winModeLabel(winModeFor("MI", [{ team: "MI" }, { team: "CSK" }])),
+    "Won batting first"
+  );
+  assert.equal(winModeLabel(null, true), "Won in Super Over");
 });

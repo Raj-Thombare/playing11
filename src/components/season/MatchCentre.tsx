@@ -15,6 +15,7 @@ import {
   superOverBowlerOptions,
 } from "@/lib/season/engine";
 import { fmtEcon, fmtOvers, skillLabel } from "@/lib/season/ratings";
+import { venueBrief, venueStatsFor } from "@/lib/season/venues";
 import type {
   MatchPlayer,
   MatchState,
@@ -180,7 +181,9 @@ function TossStage({
           <h2 className='sn-stage-title'>
             {teamOf(match.homeTeam).name} <span>vs</span> {teamOf(match.awayTeam).name}
           </h2>
-          <div className='sn-stage-sub'>{match.venue}</div>
+          <div className='sn-stage-sub'>
+            {match.venue} · {venueBrief(match.venue)}
+          </div>
         </div>
         <Chip tone='gold'>Toss</Chip>
       </div>
@@ -325,7 +328,9 @@ function ReadyStage({
           <h2 className='sn-stage-title'>
             {user.name} <span>vs</span> {opp.name}
           </h2>
-          <div className='sn-stage-sub'>{match.venue}</div>
+          <div className='sn-stage-sub'>
+            {match.venue} · {venueBrief(match.venue)}
+          </div>
         </div>
         <Chip tone='gold'>Ready</Chip>
       </div>
@@ -428,6 +433,7 @@ function BreakStage({
     .sort((a, b) => b.wickets - a.wickets || a.runs - b.runs)
     .slice(0, 3);
   const rrr = (target / 20).toFixed(2);
+  const venueStats = venueStatsFor(match.venue);
 
   return (
     <div className='sn-stage anim-up'>
@@ -438,7 +444,7 @@ function BreakStage({
             {batTeam.name} post <span>{first.runs}/{first.wickets}</span>
           </h2>
           <div className='sn-stage-sub'>
-            {fmtOvers(first.balls)} overs · {match.venue}
+            {fmtOvers(first.balls)} overs · {match.venue} · {venueBrief(match.venue)}
           </div>
         </div>
         <Chip tone='gold'>Innings break</Chip>
@@ -556,7 +562,8 @@ function BreakStage({
                 balls
               </b>
               <small>
-                Required rate {rrr} · Target {target}
+                Venue avg {venueStats.averageScore} · Required rate {rrr} ·
+                Target {target}
                 {userBowlingNext ? " · You are defending" : " · You are chasing"}
               </small>
             </div>

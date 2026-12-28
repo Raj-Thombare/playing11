@@ -12,6 +12,13 @@ import {
 import type { MatchPlayer } from "@/lib/season/types";
 import { impactSwapForTeam } from "@/lib/season/engine";
 import type { MatchState } from "@/lib/season/types";
+import {
+  venueStatsFor,
+  venueSummaryFor,
+  venueTendency,
+  winModeFor,
+  winModeLabel,
+} from "@/lib/season/venues";
 import { initials } from "@/lib/xi";
 import { PlayerPhoto } from "../PlayerPhoto";
 import { TeamLogo } from "../TeamLogo";
@@ -245,6 +252,49 @@ export function Chip({
     <span className={`sn-chip is-${tone} ${className}`} title={title}>
       {children}
     </span>
+  );
+}
+
+export function VenueFacts({
+  venue,
+  className = "",
+}: {
+  venue: string;
+  className?: string;
+}) {
+  const stats = venueStatsFor(venue);
+  const trend = venueTendency(stats);
+  return (
+    <span
+      className={`sn-venue-facts ${className}`.trim()}
+      title={venueSummaryFor(venue)}>
+      <span>
+        Avg score <b>{stats.averageScore}</b>
+      </span>
+      <span>
+        {trend.label} <b>{trend.pct}%</b>
+      </span>
+    </span>
+  );
+}
+
+export function WinModePill({
+  winner,
+  innings,
+  superOver = false,
+}: {
+  winner: TeamId;
+  innings: ReadonlyArray<{ team: TeamId }>;
+  superOver?: boolean;
+}) {
+  const mode = superOver ? null : winModeFor(winner, innings);
+  const label = winModeLabel(mode, superOver);
+  if (!label) return null;
+  const tone = superOver ? "purple" : mode === "chasing" ? "blue" : "gold";
+  return (
+    <Chip tone={tone} className='sn-win-mode'>
+      {label}
+    </Chip>
   );
 }
 
